@@ -1,0 +1,71 @@
+{
+    "campaign_name": "Streama Social Streaming Global Launch",
+    "app": "Streama",
+    "value_proposition": "All-in-one music, video, and podcast streaming with watch parties, real-time chat, collaborative queues, and a rewards program.",
+    "target_audience": {
+        "locations": [
+            "Worldwide"
+        ],
+        "interests": [
+            "Music Streaming",
+            "Video Streaming",
+            "Podcasts",
+            "Social Media",
+            "Watch Parties",
+            "Gaming & Community Platforms"
+        ],
+        "age_range": "16-45",
+        "languages": [
+            "English",
+            "Spanish",
+            "French",
+            "German",
+            "Portuguese",
+            "Japanese"
+        ]
+    },
+    "platforms": [
+        {
+            "name": "Google Ads",
+            "ad_types": [
+                "Search",
+                "Display",
+                "YouTube"
+            ],
+            "keywords": [
+                "music streaming app",
+                "watch party app",
+                "listen to music with friends",
+                "social streaming platform",
+                "Streama"
+            ]
+        },
+        {
+            "name": "Meta Ads",
+            "ad_types": [
+                "Facebook Feed",
+                "Instagram Stories",
+                "Reels"
+            ],
+            "objective": "App installs / Sign-ups",
+            "creative_angle": "Watch parties and listening with friends in real time"
+        },
+        {
+            "name": "TikTok Ads",
+            "ad_types": [
+                "In-Feed Video",
+                "Spark Ads"
+            ],
+            "objective": "Reach / Traffic",
+            "creative_angle": "Collaborative music queues and group streaming moments"
+        }
+    ],
+    "key_messages": [
+        "Stream music, videos, and podcasts \u2014 together with friends",
+        "Host watch parties with perfectly synced playback",
+        "Chat, video call, and share without leaving the app",
+        "Earn points, badges, and referral rewards while you stream"
+    ],
+    "call_to_action": "Join Streama free",
+    "budget_strategy": "Optimized for maximum reach and sign-up conversion"
+}

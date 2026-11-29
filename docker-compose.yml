@@ -1,0 +1,139 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: streama-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      MYSQL_DATABASE: ${DB_NAME:-streama}
+      MYSQL_USER: ${DB_USER:-streama_user}
+      MYSQL_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./drizzle/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - streama-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: streama-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - streama-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Streama Application
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.selfhost
+    container_name: streama-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      
+      # Database
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-streama}
+      DB_USER: ${DB_USER:-streama_user}
+      DB_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      DATABASE_URL: mysql://${DB_USER:-streama_user}:${DB_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_URL: redis://redis:6379
+      
+      # JWT & Auth
+      JWT_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      OAUTH_SERVER_URL: ${OAUTH_SERVER_URL}
+      VITE_OAUTH_PORTAL_URL: ${VITE_OAUTH_PORTAL_URL}
+      
+      # Stripe
+      STRIPE_SECRET_KEY: <REDACTED_FOR_USB_HANDOFF>
+      STRIPE_WEBHOOK_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY}
+      
+      # PayPal
+      PAYPAL_MERCHANT_ID: ${PAYPAL_MERCHANT_ID}
+      PAYPAL_MERCHANT_EMAIL: ${PAYPAL_MERCHANT_EMAIL}
+      
+      # App Config
+      VITE_APP_ID: ${VITE_APP_ID}
+      VITE_APP_TITLE: ${VITE_APP_TITLE:-Streama}
+      VITE_APP_LOGO: ${VITE_APP_LOGO}
+      OWNER_NAME: ${OWNER_NAME}
+      OWNER_OPEN_ID: ${OWNER_OPEN_ID}
+      
+      # Analytics
+      VITE_ANALYTICS_ENDPOINT: ${VITE_ANALYTICS_ENDPOINT}
+      VITE_ANALYTICS_WEBSITE_ID: ${VITE_ANALYTICS_WEBSITE_ID}
+      
+      # Forge API
+      BUILT_IN_FORGE_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+      BUILT_IN_FORGE_API_URL: ${BUILT_IN_FORGE_API_URL}
+      VITE_FRONTEND_FORGE_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+      VITE_FRONTEND_FORGE_API_URL: ${VITE_FRONTEND_FORGE_API_URL}
+      
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - streama-network
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+
+  # Nginx Reverse Proxy (optional, for production)
+  nginx:
+    image: nginx:alpine
+    container_name: streama-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./client/dist:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+    networks:
+      - streama-network
+    profiles:
+      - production
+
+networks:
+  streama-network:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
+  redis_data:
+    driver: local

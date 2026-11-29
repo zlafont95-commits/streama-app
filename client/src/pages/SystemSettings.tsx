@@ -1,0 +1,12 @@
+import { Activity, Loader2, Settings2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+
+export default function SystemSettings() {
+  const health = trpc.adminAnalytics.getPlatformHealth.useQuery();
+  if (health.isLoading) return <main className="flex min-h-[420px] items-center justify-center" aria-busy="true"><Loader2 className="h-7 w-7 animate-spin text-cyan-200" /></main>;
+  if (health.error) return <main className="mx-auto max-w-4xl px-5 py-12 text-slate-100"><h1 className="text-3xl font-black">System settings unavailable</h1><p className="mt-3 text-slate-300">This administrator-only health view could not be loaded.</p></main>;
+  const data = health.data?.health;
+  return <main className="mx-auto w-full max-w-4xl px-4 py-10 text-slate-100 sm:px-6 lg:py-14"><header><p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-cyan-200"><Settings2 className="h-4 w-4" /> Administrator</p><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">System settings</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Database aggregates are read from server-owned records. Uptime and service-health telemetry are explicitly unavailable until an operational monitoring provider is configured. Infrastructure credentials and provider secrets are intentionally never displayed or changed here.</p></header><section className="mt-8 grid gap-4 sm:grid-cols-2"><Metric label="Database metrics" value={data?.databaseMetricsAvailable ? "Available" : "Unavailable"} /><Metric label="Operational monitoring" value={data?.operationalMonitoringConfigured ? "Configured" : "Not configured"} /><Metric label="Paid-tier accounts marked active" value={String(data?.activePaidTierAccounts ?? 0)} /><Metric label="Registered accounts" value={String(data?.registeredAccounts ?? 0)} /><Metric label="Payment success rate" value={`${data?.paymentSuccessRate ?? 0}%`} /></section><p className="mt-6 flex items-center gap-2 text-xs text-slate-500"><Activity className="h-4 w-4" />Database metrics checked {data?.checkedAt ? new Date(data.checkedAt).toLocaleString() : "unavailable"}</p></main>;
+}
+
+function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-2xl border border-white/10 bg-slate-950/80 p-5"><p className="text-sm text-slate-400">{label}</p><p className="mt-2 text-2xl font-black capitalize text-cyan-100">{value}</p></div>; }

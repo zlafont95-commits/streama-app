@@ -1,0 +1,55 @@
+{
+  "name": "MusicStream",
+  "short_name": "MusicStream",
+  "description": "Stream music, videos, and podcasts with friends",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FFD700",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/manus-storage/icon-72_0cd04030.png", "sizes": "72x72", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-96_77042788.png", "sizes": "96x96", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-128_5a539fa7.png", "sizes": "128x128", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-144_b5b4658b.png", "sizes": "144x144", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-152_52815685.png", "sizes": "152x152", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-192_27a0ac1a.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-384_ec49b57b.png", "sizes": "384x384", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/manus-storage/icon-512_03e162a9.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "screenshots": [
+    { "src": "/manus-storage/screenshot-mobile-1_9507185a.png", "sizes": "750x1334", "type": "image/png", "form_factor": "narrow" },
+    { "src": "/manus-storage/screenshot-desktop-1_2899671e.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide" }
+  ],
+  "categories": ["music", "entertainment", "social"],
+  "shortcuts": [
+    {
+      "name": "Home",
+      "short_name": "Home",
+      "description": "Go to home page",
+      "url": "/",
+      "icons": [{ "src": "/manus-storage/icon-96_77042788.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Discover",
+      "short_name": "Discover",
+      "description": "Discover new music",
+      "url": "/discover",
+      "icons": [{ "src": "/manus-storage/icon-96_77042788.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Messages",
+      "short_name": "Messages",
+      "description": "View messages",
+      "url": "/messages",
+      "icons": [{ "src": "/manus-storage/icon-96_77042788.png", "sizes": "96x96" }]
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "related_applications": [],
+  "prefer_related_applications": false
+}

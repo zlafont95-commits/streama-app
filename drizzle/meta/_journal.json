@@ -1,0 +1,97 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1786481552731,
+      "tag": "0000_mighty_expediter",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1786510245558,
+      "tag": "0001_eager_smasher",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1786861035812,
+      "tag": "0002_schema_baseline_reconciliation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1786868804982,
+      "tag": "0003_broken_cassandra_nova",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1786870361517,
+      "tag": "0004_greedy_chameleon",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1786876455530,
+      "tag": "0005_normal_kid_colt",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1786877715957,
+      "tag": "0006_fluffy_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1786880477312,
+      "tag": "0007_solid_aaron_stack",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1786884055280,
+      "tag": "0008_brief_spencer_smythe",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1786884871739,
+      "tag": "0009_purple_red_shift",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1787461680365,
+      "tag": "0010_cheerful_selene",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1787514454930,
+      "tag": "0011_harsh_major_mapleleaf",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1787514770329,
+      "tag": "0012_bent_stranger",
+      "breakpoints": true
+    }
+  ]
+}

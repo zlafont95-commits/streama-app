@@ -1,0 +1,16 @@
+import { EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+
+export default function Privacy() {
+  const utils = trpc.useUtils();
+  const privacy = trpc.userProfile.getPrivacySettings.useQuery();
+  const updatePrivacy = trpc.userProfile.updatePrivacySettings.useMutation({
+    onSuccess: async () => { await utils.userProfile.getPrivacySettings.invalidate(); await utils.userProfile.getPreferences.invalidate(); toast.success("Privacy preference saved"); },
+    onError: error => toast.error(error.message || "Privacy preference could not be saved"),
+  });
+  if (privacy.isLoading) return <main className="flex min-h-[55vh] items-center justify-center gap-3 text-slate-200"><Loader2 className="h-5 w-5 animate-spin text-violet-200" /> Loading privacy controls…</main>;
+  if (privacy.error) return <main className="mx-auto w-full max-w-3xl px-4 py-10 text-slate-100"><section className="rounded-2xl border border-rose-300/25 bg-rose-300/10 p-7"><h1 className="text-2xl font-black">Privacy controls are temporarily unavailable.</h1><p className="mt-2 text-sm text-slate-300">No preference changes were made. Refresh to try again.</p></section></main>;
+  const shareListeningActivity = privacy.data?.shareListeningActivity ?? false;
+  return <main className="mx-auto w-full max-w-3xl px-4 py-8 text-slate-100 sm:px-6 lg:py-12"><header><p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-violet-200"><ShieldCheck className="h-4 w-4" /> Account privacy</p><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Choose what you share</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Streama keeps listening history private by default. You can explicitly choose whether your friend-facing activity can use your listening status. This setting never shares precise location or provider credentials.</p></header><section className="mt-8 rounded-2xl border border-white/10 bg-slate-950/80 p-6"><div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="flex items-center gap-2 text-lg font-black"><EyeOff className="h-5 w-5 text-violet-200" /> Share listening activity</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">When enabled, eligible friend-facing activity features may show your current listening status. Your full private listening history remains private.</p></div><button type="button" role="switch" aria-checked={shareListeningActivity} disabled={updatePrivacy.isPending} onClick={() => updatePrivacy.mutate({ shareListeningActivity: !shareListeningActivity })} className={`relative h-8 w-14 rounded-full transition-colors disabled:opacity-50 ${shareListeningActivity ? "bg-emerald-400" : "bg-slate-700"}`}><span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-transform ${shareListeningActivity ? "translate-x-7" : "translate-x-1"}`} /></button></div><p className="mt-5 rounded-xl bg-white/[0.04] px-4 py-3 text-xs text-slate-400">Current status: <span className="font-bold text-slate-200">{shareListeningActivity ? "Sharing allowed" : "Private"}</span></p></section></main>;
+}

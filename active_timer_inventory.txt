@@ -1,0 +1,25 @@
+client/src/components/CompanionExperience.tsx:123:    const interval = window.setInterval(wander, 6200);
+client/src/contexts/WebSocketContext.tsx:67:      const heartbeat = setInterval(() => {
+client/src/contexts/WebSocketContext.tsx:83:    const reconnectInterval = setInterval(() => {
+client/src/hooks/useRealtimeFeatures.ts:45:    { refetchInterval: 5 * 60 * 1000 } // Refetch every 5 minutes
+client/src/hooks/useRealtimeFeatures.ts:57:    { refetchInterval: 5 * 60 * 1000 } // Refetch every 5 minutes
+client/src/hooks/useRealtimeFeatures.ts:79:    { refetchInterval: 60 * 1000 } // Refetch every 1 minute
+client/src/hooks/useRealtimeFeatures.ts:91:    { refetchInterval: 60 * 1000 } // Refetch every 1 minute
+client/src/hooks/useRealtimeFeatures.ts:103:    { refetchInterval: 5 * 60 * 1000 } // Refetch every 5 minutes
+client/src/hooks/useRealtimeFeatures.ts:125:    { refetchInterval: 2 * 60 * 1000 } // Refetch every 2 minutes
+client/src/hooks/useRealtimeFeatures.ts:137:    { refetchInterval: 10 * 60 * 1000 } // Refetch every 10 minutes
+client/src/hooks/useRealtimeFeatures.ts:161:    { refetchInterval: 30 * 1000 } // Refetch every 30 seconds
+client/src/hooks/useRealtimeFeatures.ts:173:    { refetchInterval: 10 * 60 * 1000 } // Refetch every 10 minutes
+client/src/hooks/useRealtimeFeatures.ts:195:    { refetchInterval: 10 * 60 * 1000 } // Refetch every 10 minutes
+client/src/hooks/useServiceWorker.ts:64:        const updateInterval = setInterval(checkForUpdates, 60000);
+client/src/pages/DJMode.tsx:34:  const status = trpc.djMode.getDJModeStatus.useQuery({ queueId: queueId ?? "00000000-0000-0000-0000-000000000000" }, { enabled: queueId !== null, refetchInterval: 12_000 });
+client/src/pages/Messages.tsx:25:  const messages = trpc.chat.getConversation.useQuery({ userId: selectedUserId ?? 0, limit: 50, offset: 0 }, { enabled: selectedUserId !== null, refetchInterval: 15_000 });
+client/src/pages/MusicQueue.tsx:22:  const queue = trpc.collaborativeQueue.get.useQuery({ queueId: selectedQueueId ?? "00000000-0000-0000-0000-000000000000" }, { enabled: selectedQueueId !== null, refetchInterval: 12_000 });
+client/src/pages/StreamingGroups.tsx:23:  const details = trpc.streaming.getGroupDetails.useQuery({ groupId: selectedGroupId ?? 0 }, { enabled: selectedGroupId !== null, refetchInterval: 15_000 });
+client/src/pages/VideoChat.tsx:26:  const calls = trpc.videoCall.listMine.useQuery(undefined, { refetchInterval: 8_000 });
+client/src/pages/WatchParty.tsx:17:  const mine = trpc.watchParty.listMine.useQuery(undefined, { refetchInterval: 5_000 });
+client/src/pages/WatchParty.tsx:18:  const publicRooms = trpc.watchParty.listPublic.useQuery(undefined, { refetchInterval: 10_000 });
+client/src/pages/WatchParty.tsx:22:  const room = trpc.watchParty.getRoom.useQuery({ partyId: selectedPartyId ?? 0 }, { enabled: selectedPartyId !== null, refetchInterval: 3_000 });
+client/src/services/cacheService.ts:103:setInterval(() => {
+client/src/services/notificationService.ts:279:      this.polling = setInterval(async () => {
+client/src/services/socialService.ts:318:    const interval = setInterval(async () => {

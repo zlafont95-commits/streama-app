@@ -1,0 +1,64 @@
+{
+    "app": "Streama",
+    "title": "\ud83c\udfb5 Streama \u2014 Your Music, Your Videos, Your People",
+    "tagline": "Stream together. Music, video, podcasts, and friends \u2014 all in one app.",
+    "overview": "Streama is the all-in-one social streaming platform with 50+ features: stream music, videos, and podcasts; host watch parties and collaborative queues; chat, video call, and share with friends in real time; earn points, achievements, and referral rewards; and cast to any device.",
+    "feature_pillars": {
+        "library": {
+            "name": "All-In-One Streaming Library",
+            "features": [
+                "Music, video, and podcast streaming in one app",
+                "Playlists, liked songs, and listening history",
+                "Playlist import from other platforms",
+                "Smart discovery and advanced search"
+            ]
+        },
+        "social": {
+            "name": "Social by Design",
+            "features": [
+                "Social feed and community hub",
+                "Active users directory and friend sync",
+                "Streaming groups for shared sessions"
+            ]
+        },
+        "together": {
+            "name": "Watch and Listen Together",
+            "features": [
+                "Watch parties with synchronized playback",
+                "Collaborative music queues",
+                "Group streaming sessions and shared listening activity"
+            ]
+        },
+        "communication": {
+            "name": "Rich Communication",
+            "features": [
+                "Direct messages and real-time chat",
+                "Live chat and video calls",
+                "Group chat and unified cross-platform messaging"
+            ]
+        },
+        "rewards": {
+            "name": "Rewards and Gamification",
+            "features": [
+                "Loyalty points dashboard and point gifting",
+                "Achievements and badges",
+                "Referral program with bonuses"
+            ]
+        },
+        "connected": {
+            "name": "Connected Everywhere",
+            "features": [
+                "Device casting (Chromecast/AirPlay)",
+                "Social app integrations and cross-platform sync",
+                "Push notifications so you never miss a beat"
+            ]
+        }
+    },
+    "selling_points": [
+        "Free to start \u2014 Premium unlocks enhanced features",
+        "Secure OAuth 2.0 sign-in and encrypted connections",
+        "Real-time everything: chat, notifications, and synced playback",
+        "Works everywhere: mobile-first design plus Chromecast/AirPlay casting"
+    ],
+    "call_to_action": "Join Streama free and start streaming together!"
+}

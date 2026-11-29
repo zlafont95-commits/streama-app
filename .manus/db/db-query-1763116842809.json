@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM video_invite_pricing;\n\nINSERT INTO video_invite_pricing (durationMinutes, priceUSD, pointsCost, description, isActive) VALUES\n(15, 19, 50, '15-minute video invite', true),\n(30, 29, 75, '30-minute video invite', true),\n(60, 49, 100, '60-minute video invite', true);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4CjGTJEErebyjix.root --database WuwNxXJXH9Ftna4J3R5AX9 --execute DELETE FROM video_invite_pricing;\n\nINSERT INTO video_invite_pricing (durationMinutes, priceUSD, pointsCost, description, isActive) VALUES\n(15, 19, 50, '15-minute video invite', true),\n(30, 29, 75, '30-minute video invite', true),\n(60, 49, 100, '60-minute video invite', true);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 135
+}

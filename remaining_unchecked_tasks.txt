@@ -1,0 +1,244 @@
+4:- [ ] Verify every active Streama feature has persisted or provider-verified deployment functionality, authenticated authorization, test coverage, and an explicit gate for any unresolved external dependency
+16:- [ ] Preserve the current expanded meaningful test baseline through every remaining production hardening change
+17:- [ ] Keep the current expanded meaningful test baseline passing for each remaining production-hardening change until all repository-owned launch work is complete
+34:- [ ] Prepare all safe repository-owned Streama components for production mode and document explicit external activation gates
+35:- [ ] Complete all remaining verified code-owned commercial-launch work while preserving the 1,288-test baseline
+134:- [ ] Connect the existing Streama Stripe integration to the user’s Stripe account and validate the connection without a customer charge
+138:- [ ] Complete the real-device PWA, authorized two-user LiveKit, and payment-webhook release validation checklist
+139:- [ ] Register the deployed PayPal webhook and provide `PAYPAL_WEBHOOK_ID` for signed callback verification
+140:- [ ] Complete PayPal live webhook registration before resuming the paused Stripe account connection
+141:- [ ] Restore a usable PayPal developer-dashboard session to complete the webhook registration
+142:- [ ] Link and verify a bank account directly in the user’s PayPal business account without storing bank details in Streama
+143:- [ ] Reopen the official PayPal Wallet bank-linking entry point for the user
+144:- [ ] Refresh the user-authenticated PayPal Wallet session and confirm the bank-linking option is available
+150:- [ ] Create four matching PayPal live billing plans in the rotated account and update Streama with their new plan IDs
+187:- [ ] Complete the manual two-user LiveKit call and real-device PWA/offline release checks
+189:- [ ] Resolve the confirmed Railway 100-service limit that prevented managed deployment from creating service `wp4chfne2upd5v2g3blu`
+683:- [ ] Restore Device Casting page with Chromecast/AirPlay support
+718:- [ ] Test all features end-to-end
+719:- [ ] Save final production-ready checkpoint
+775:- [ ] Testing & Validation
+906:- [ ] Write unit tests for all 35 tRPC routers
+907:- [ ] Create integration tests for critical user flows
+909:- [ ] Achieve >80% code coverage
+932:- [ ] Batch 3: Integration & Connectivity (7 pages)
+935:- [ ] Batch 4: Advanced Features (8 pages)
+938:- [ ] Batch 5: User Engagement (7 pages)
+941:- [ ] Batch 6: Settings & Preferences (9 pages)
+970:- [ ] Final Checkpoint
+1179:- [ ] Design accent color palette (purple, cyan, pink, green, orange)
+1180:- [ ] Update CSS variables in index.css for accent colors
+1181:- [ ] Create card component library for grid layouts
+1186:- [ ] Add category buttons (Home, Subscriptions, Trending, etc.)
+1187:- [ ] Implement active category highlighting
+1189:- [ ] Style with accent colors
+1197:- [ ] Style with accent colors
+1202:- [ ] Implement voice search functionality
+1203:- [ ] Add quick action buttons
+1204:- [ ] Style with accent colors
+1207:- [ ] Update Home page with card grid
+1208:- [ ] Update Discover page with card grid
+1209:- [ ] Update Playlists page with card grid
+1210:- [ ] Update Search results with card grid
+1211:- [ ] Update Trending page with card grid
+1212:- [ ] Update all content pages to use cards
+1215:- [ ] Apply purple accents to social features
+1216:- [ ] Apply cyan accents to music features
+1217:- [ ] Apply pink accents to engagement features
+1218:- [ ] Apply green accents to achievements
+1219:- [ ] Apply orange accents to trending/popular
+1220:- [ ] Add color transitions and hover effects
+1223:- [ ] Test navigation flow on all pages
+1224:- [ ] Test responsive design on mobile/tablet
+1225:- [ ] Test sidebar collapse/expand
+1226:- [ ] Test voice search
+1374:- [ ] Test all new navigation items
+1397:- [ ] Add progress bars for in-progress achievements
+1401:- [ ] Add achievement unlock animations
+1418:- [ ] Implement card action buttons (play, like, share)
+1463:- [ ] Add payment method management
+1465:- [ ] Implement plan upgrade/downgrade
+1467:- [ ] Add promotional code support
+1470:- [ ] Test all navigation items
+1471:- [ ] Verify all pages load correctly
+1472:- [ ] Test responsive design on mobile
+1473:- [ ] Check performance metrics
+1474:- [ ] Save final checkpoint
+1596:- [ ] Track license activation patterns and trends
+1597:- [ ] Monitor license key usage and instance counts
+1598:- [ ] Build revenue tracking from license sales
+1599:- [ ] Create license expiration alerts
+1600:- [ ] Implement license fraud detection
+1601:- [ ] Build license performance metrics dashboard
+1602:- [ ] Create license usage reports
+1605:- [ ] Implement license renewal procedures
+1606:- [ ] Create license upgrade/downgrade logic
+1607:- [ ] Build license transfer between users
+1608:- [ ] Implement license suspension procedures
+1609:- [ ] Create license reactivation workflows
+1610:- [ ] Build license history and audit trails
+1611:- [ ] Implement license backup and recovery
+1614:- [ ] Test admin license portal functionality
+1615:- [ ] Test batch license generation
+1616:- [ ] Test license analytics accuracy
+1617:- [ ] Test license revocation and expiration
+1618:- [ ] Run full test suite
+1619:- [ ] Save checkpoint for production
+1654:- [ ] Connect Social Feed to real-time activity updates
+1655:- [ ] Implement live friend activity tracking
+1656:- [ ] Add real-time notifications for friend actions
+1657:- [ ] Connect Social Hub to platform integrations
+1658:- [ ] Implement real-time presence for Active Users
+1659:- [ ] Add live friend status indicators
+1660:- [ ] Connect Friends page to real-time friend requests
+1661:- [ ] Implement real-time group chat with WebSocket
+1662:- [ ] Add real-time group notifications
+1665:- [ ] Connect Points Dashboard to real-time point tracking
+1666:- [ ] Implement live leaderboard updates
+1667:- [ ] Add real-time rank notifications
+1668:- [ ] Connect Badges to real-time achievement tracking
+1669:- [ ] Implement live badge unlock notifications
+1670:- [ ] Connect Marketplace to real-time inventory
+1671:- [ ] Add real-time item availability updates
+1672:- [ ] Connect Challenges to real-time progress tracking
+1673:- [ ] Implement live challenge notifications
+1676:- [ ] Connect Profile to real-time user data
+1677:- [ ] Implement live profile update sync
+1678:- [ ] Add real-time settings synchronization
+1679:- [ ] Connect Notifications to real-time notification center
+1680:- [ ] Implement live notification delivery
+1681:- [ ] Connect Payments to real-time transaction tracking
+1682:- [ ] Add real-time payment status updates
+1683:- [ ] Connect Subscriptions to real-time status
+1684:- [ ] Implement live subscription change notifications
+1687:- [ ] Connect Analytics to real-time data visualization
+1688:- [ ] Implement live listening statistics
+1689:- [ ] Add real-time engagement metrics
+1690:- [ ] Connect Admin Dashboard to real-time system stats
+1691:- [ ] Implement live user metrics
+1692:- [ ] Add real-time license usage tracking
+1693:- [ ] Connect API Keys to real-time usage monitoring
+1694:- [ ] Implement live API call tracking
+1697:- [ ] Optimize WebSocket connections for performance
+1698:- [ ] Implement connection pooling and reuse
+1699:- [ ] Add automatic reconnection with exponential backoff
+1700:- [ ] Implement heartbeat/ping-pong mechanism
+1701:- [ ] Add message batching for efficiency
+1702:- [ ] Test all real-time features under load
+1703:- [ ] Verify real-time sync across multiple devices
+1704:- [ ] Test fallback mechanisms for offline scenarios
+1705:- [ ] Save final checkpoint with all real-time features
+1727:- [ ] Connect Home dashboard to real-time user data
+1728:- [ ] Wire Discover page to recommendation engine
+1729:- [ ] Connect Music/Videos/Podcasts to streaming service
+1730:- [ ] Wire Playlists to real-time sync
+1731:- [ ] Connect Social Feed to activity updates
+1732:- [ ] Wire Leaderboards to live rankings
+1733:- [ ] Connect Notifications to real-time alerts
+1737:- [ ] Implement like/unlike real-time sync
+1744:- [ ] Create download/save handlers
+1754:- [ ] Add real-time statistics updates
+1757:- [ ] Test all 60+ sidebar features for real-time updates
+1758:- [ ] Verify search functionality across all content types
+1759:- [ ] Test user interaction sync across devices
+1760:- [ ] Verify activity tracking accuracy
+1761:- [ ] Test performance under load
+1762:- [ ] Verify offline fallback behavior
+1763:- [ ] Save final checkpoint
+1897:- [ ] Integrate WebSocket for all pages
+1898:- [ ] Test real-time data flow across all 60+ pages
+1907:- [ ] Save checkpoint with all pages updated with real-time live data
+1923:- [ ] Save checkpoint with owner and license system
+1936:- [ ] Save checkpoint with license validation system
+1956:- [ ] Build renewal notification system (30, 7, 1 day warnings)
+1957:- [ ] Create advanced license analytics dashboard
+1958:- [ ] Build fraud detection system (unusual activation patterns)
+1959:- [ ] Implement anomaly alerts (multiple IPs, rapid activations)
+1960:- [ ] Create license revocation system with instant enforcement
+1961:- [ ] Build license suspension system with grace periods
+1962:- [ ] Create comprehensive audit logs for all license operations
+1963:- [ ] Save checkpoint with complete licensing system
+1969:- [ ] Music: Implement track search, filtering, sorting, playback history tracking
+1970:- [ ] Videos: Implement video upload, streaming, view counting, recommendation algorithm
+1971:- [ ] Podcasts: Implement episode management, subscription tracking, auto-download
+1972:- [ ] Playlists: Implement create, edit, share, collaborative playlists, sync
+1973:- [ ] MusicQueue: Implement queue management, shuffle, repeat, next/prev logic
+1974:- [ ] WatchParty: Implement synchronized playback, chat, user presence
+1977:- [ ] Chat: Implement direct messaging, read receipts, typing indicators
+1978:- [ ] LiveChat: Implement real-time chat with moderation, emojis, file sharing
+1979:- [ ] GroupChat: Implement group messaging, admin roles, member management
+1980:- [ ] Messages: Implement message threading, search, archive
+1981:- [ ] UnifiedMessaging: Implement cross-platform messaging aggregation
+1982:- [ ] CrossPlatformGroupChat: Implement multi-platform group chat sync
+1985:- [ ] PointsDashboard: Implement point earning, redemption, tier progression
+1986:- [ ] Achievements: Implement achievement tracking, badges, notifications
+1987:- [ ] Leaderboards: Implement global/friend leaderboards, ranking system
+1988:- [ ] GiftPoints: Implement point gifting, transfer limits, notifications
+1989:- [ ] Referrals: Implement referral links, tracking, reward distribution
+1990:- [ ] PointsProgramAdvanced: Implement advanced point mechanics, multipliers
+1993:- [ ] Subscription: Implement subscription plans, auto-renewal, cancellation
+1994:- [ ] Checkout: Implement cart, payment processing, order confirmation
+1995:- [ ] PaymentHistory: Implement transaction history, receipts, refunds
+1996:- [ ] StripeCheckout: Implement Stripe integration, webhooks, error handling
+1997:- [ ] PaymentProducts: Implement product catalog, pricing, inventory
+1998:- [ ] PaymentAnalyticsDashboard: Implement revenue analytics, trends, forecasting
+2001:- [ ] Discover: Implement personalized recommendations, trending content
+2002:- [ ] AdvancedSearch: Implement filters, faceted search, saved searches
+2003:- [ ] Integrations: Implement third-party API integrations, webhooks
+2004:- [ ] ConnectivityHub: Implement connection management, sync status
+2005:- [ ] PlaylistImport: Implement import from Spotify/Apple Music/YouTube
+2006:- [ ] HearingTest: Implement audio frequency testing, hearing profile
+2009:- [ ] AdminLicensePortal: Implement license generation, validation, enforcement
+2010:- [ ] Analytics: Implement user analytics, engagement metrics, dashboards
+2011:- [ ] ActiveUsers: Implement user activity tracking, session management
+2012:- [ ] LicenseManagement: Implement license CRUD, expiry management
+2013:- [ ] ApiKeys: Implement API key generation, rotation, rate limiting
+2014:- [ ] PushNotifications: Implement push notification system, scheduling
+2017:- [ ] PlatformConnections: Implement platform linking, account merging
+2018:- [ ] OAuthConnections: Implement OAuth flows for multiple providers
+2019:- [ ] DeviceCasting: Implement Chromecast/AirPlay support
+2020:- [ ] Casting: Implement device discovery, streaming to devices
+2021:- [ ] FriendSync: Implement friend synchronization across platforms
+2022:- [ ] StreamingGroups: Implement group streaming, shared playlists
+2028:- [ ] ListeningActivity: Implement activity tracking, scrobbling, stats
+2029:- [ ] ListeningHistory: Implement history tracking, replay counts, trends
+2030:- [ ] SocialFeed: Implement activity feed, follows, likes, comments
+2031:- [ ] SocialHub: Implement social discovery, trending users, communities
+2032:- [ ] Referrals: Implement referral program, tracking, rewards
+2035:- [ ] VideoChat: Implement video calling, screen sharing, recording
+2036:- [ ] VideoInvites: Implement video call invitations, scheduling
+2037:- [ ] MassInvite: Implement bulk user invitations, email campaigns
+2039:- [ ] Checkout: Implement shopping cart, payment processing
+2041:- [ ] ConnectivityRewards: Implement rewards for platform connections
+2042:- [ ] EnhancedFeatures: Implement premium feature access, trials
+2043:- [ ] ExpandedSocialApps: Implement social app integrations
+2044:- [ ] CrossApp: Implement cross-app data sharing, sync
+2045:- [ ] LiveMetrics: Implement real-time metrics dashboard
+2046:- [ ] Integrations: Implement third-party integrations
+2047:- [ ] ComponentShowcase: Implement UI component library showcase
+2072:- [ ] Create navigation context for tracking current page state
+2085:- [ ] Enhance page layouts with better visual hierarchy
+2086:- [ ] Add loading states and error handling to all pages
+2087:- [ ] Implement pagination and infinite scroll for large datasets
+2088:- [ ] Add search and filter functionality to all list pages
+2089:- [ ] Create data caching layer for performance optimization
+2099:- [ ] Integrate LoadingSkeleton into all list pages
+2115:- [ ] Integrate caching service into tRPC queries
+2116:- [ ] Add search/filter UI to relevant pages
+2117:- [ ] Optimize performance with memoization
+2130:- [ ] Apply optimizations to high-traffic pages
+2147:- [ ] Test offline functionality
+2148:- [ ] Optimize bundle size analysis
+2162:- [ ] Manual testing of offline mode in browser
+2163:- [ ] Test service worker update notifications
+2164:- [ ] Verify cache persistence across sessions
+2175:- [ ] Implement caching for performance
+2176:- [ ] Test all pages with real database data
+2177:- [ ] Verify data consistency across pages
+2191:- [ ] Test live updates with multiple concurrent users
+2231:- [ ] Create the four PayPal live Billing Plans matching Streama’s server-owned pricing, then provide their plan IDs
+2232:- [ ] Register the deployed PayPal live webhook callback and provide `PAYPAL_WEBHOOK_ID` for signature verification
+2243:- [ ] Add regression coverage for the lazy shell and verify preview startup behavior
+2318:- [ ] Verify the managed preview loads past the previously throttled shell modules (blocked by preview-proxy throttling before application entry)
+2460:- [ ] Complete remaining verified core media, playlist, social, rewards, settings, discovery, and account integrations
+2461:- [ ] Resolve code-owned production readiness gaps and document provider or platform actions that require the owner or support

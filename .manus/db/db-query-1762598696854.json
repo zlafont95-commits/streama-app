@@ -1,0 +1,25 @@
+{
+  "query": "\n-- Clear existing data\nDELETE FROM active_users;\nDELETE FROM video_invite_pricing;\n\n-- Add test active users (using first 5 users)\nINSERT INTO active_users (userId, status, lastActivityAt) \nSELECT id, 'online', NOW() FROM users LIMIT 5;\n\n-- Add video invite pricing tiers\nINSERT INTO video_invite_pricing (durationMinutes, pointsCost, priceUSD) VALUES\n(15, 100, 299),\n(30, 200, 499),\n(60, 350, 899);\n\n-- Verify the data\nSELECT COUNT(*) as active_users_count FROM active_users;\nSELECT * FROM video_invite_pricing;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4CjGTJEErebyjix.root --database WuwNxXJXH9Ftna4J3R5AX9 --execute \n-- Clear existing data\nDELETE FROM active_users;\nDELETE FROM video_invite_pricing;\n\n-- Add test active users (using first 5 users)\nINSERT INTO active_users (userId, status, lastActivityAt) \nSELECT id, 'online', NOW() FROM users LIMIT 5;\n\n-- Add video invite pricing tiers\nINSERT INTO video_invite_pricing (durationMinutes, pointsCost, priceUSD) VALUES\n(15, 100, 299),\n(30, 200, 499),\n(60, 350, 899);\n\n-- Verify the data\nSELECT COUNT(*) as active_users_count FROM active_users;\nSELECT * FROM video_invite_pricing;\n",
+  "rows": [
+    {
+      "active_users_count": "1"
+    },
+    {
+      "active_users_count": "id\tdurationMinutes\tpriceUSD\tpointsCost\tdescription\tisActive\tcreatedAt\tupdatedAt"
+    },
+    {
+      "active_users_count": "30001\t15\t299\t100\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56"
+    },
+    {
+      "active_users_count": "30002\t30\t499\t200\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56"
+    },
+    {
+      "active_users_count": "30003\t60\t899\t350\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56"
+    }
+  ],
+  "messages": [],
+  "stdout": "active_users_count\n1\nid\tdurationMinutes\tpriceUSD\tpointsCost\tdescription\tisActive\tcreatedAt\tupdatedAt\n30001\t15\t299\t100\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56\n30002\t30\t499\t200\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56\n30003\t60\t899\t350\tNULL\t1\t2025-11-08 10:44:56\t2025-11-08 10:44:56\n",
+  "stderr": "",
+  "execution_time_ms": 96
+}
