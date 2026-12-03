@@ -15,10 +15,10 @@ import { initializePayPal } from "../../paypal";
 
 describe("PayPal provider safeguards", () => {
   it("rejects incomplete PayPal API credentials before provider requests", () => {
-    expect(() => initializePayPal({ clientId: "", clientSecret: <REDACTED_FOR_USB_HANDOFF>
+    expect(() => initializePayPal({ clientId: "", clientSecret: string
       "PAYPAL_CLIENT_ID",
     );
-    expect(() => initializePayPal({ clientId: "client", clientSecret: <REDACTED_FOR_USB_HANDOFF>
+    expect(() => initializePayPal({ clientId: "client", clientSecret: string
       "PAYPAL_CLIENT_ID",
     );
   });

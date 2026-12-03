@@ -75,6 +75,12 @@ export default function Music() {
   const liveUpdates = useContentUpdates('track', refreshMusic);
   const playApprovedTrack = useCallback(async (item: GridItem) => {
     const id = Number(item.id);
+    const pubTrack = (tracksData?.data ?? []).find((t: any) => String(t.id) === item.id);
+    const directUrl = pubTrack?.streamUrl || pubTrack?.audioUrl;
+    if (directUrl) {
+      playMedia({ id: item.id, type: "audio", title: item.title, artist: item.subtitle ?? "Jamendo Artist", url: directUrl, thumbnail: item.image });
+      return;
+    }
     if (!Number.isInteger(id) || id <= 0) return;
     setPlaybackError(null);
     try {

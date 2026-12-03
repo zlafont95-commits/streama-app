@@ -559,7 +559,7 @@ export const externalAppIntegrations = mysqlTable("external_app_integrations", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
   appName: varchar("appName", { length: 100 }).notNull(),
-  accessToken: <REDACTED_FOR_USB_HANDOFF>
+  accessToken: text("accessToken"),
   refreshToken: text("refreshToken"),
   expiresAt: timestamp("expiresAt"),
   isConnected: boolean("isConnected").default(true).notNull(),
@@ -908,8 +908,8 @@ export const platformIntegrations = mysqlTable("platform_integrations", {
   platformName: varchar("platform_name", { length: 100 }).notNull().unique(),
   oauthClientId: varchar("oauth_client_id", { length: 500 }),
   oauthClientSecret: varchar("oauth_client_secret", { length: 500 }),
-  apiKey: <REDACTED_FOR_USB_HANDOFF>
-  apiSecret: <REDACTED_FOR_USB_HANDOFF>
+  apiKey: text("apiKey"),
+  apiSecret: text("apiSecret"),
   redirectUri: varchar("redirect_uri", { length: 500 }),
   scopes: text("scopes"),
   isActive: boolean("is_active").default(true),
@@ -924,7 +924,7 @@ export const userPlatformConnections = mysqlTable("user_platform_connections", {
   platformName: varchar("platform_name", { length: 100 }).notNull(),
   platformUserId: varchar("platform_user_id", { length: 255 }).notNull(),
   platformUsername: varchar("platform_username", { length: 255 }),
-  accessToken: <REDACTED_FOR_USB_HANDOFF>
+  accessToken: text("accessToken"),
   refreshToken: text("refresh_token"),
   tokenExpiresAt: timestamp("token_expires_at"),
   isActive: boolean("is_active").default(true),
@@ -1661,3 +1661,26 @@ export const userLegalAcceptances = mysqlTable("user_legal_acceptances", {
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
 export type UserLegalAcceptance = typeof userLegalAcceptances.$inferSelect;
+
+/**
+ * Live audio/DJ sets, video broadcasts, and real-time AI media drops.
+ */
+export const streams = mysqlTable("streams", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  creatorId: int("creator_id").notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  streamType: mysqlEnum("stream_type", ["video", "audio_dj", "ai_drop"]).default("video").notNull(),
+  playbackUrl: text("playback_url").notNull(),
+  protocol: mysqlEnum("protocol", ["hls", "webrtc", "direct"]).default("hls").notNull(),
+  coverArtUrl: text("cover_art_url"),
+  isLive: boolean("is_live").default(false).notNull(),
+  metadata: text("metadata").notNull(), // JSON string storing current_track, prompt, bpm, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  liveStatusIdx: index("streams_is_live_idx").on(table.isLive, table.createdAt),
+  creatorIdx: index("streams_creator_idx").on(table.creatorId),
+}));
+
+export type Stream = typeof streams.$inferSelect;
+export type InsertStream = typeof streams.$inferInsert;

@@ -35,7 +35,7 @@
 
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, protectedProcedure } from "../_core/trpc";
+import { router, protectedProcedure, publicProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { likedSongs, listeningHistory, userTasks } from "../../drizzle/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -164,7 +164,7 @@ export const musicRouter = router({
   // ============================================
 
   // Search is unavailable until a licensed catalog or persisted creator catalog is configured.
-  search: protectedProcedure
+  search: publicProcedure
     .input(z.object({ query: z.string(), type: z.enum(["all", "songs", "artists", "albums"]).optional() }))
     .query(async ({ input }) => {
       return {
@@ -179,7 +179,7 @@ export const musicRouter = router({
     }),
 
   // Recommendation availability depends on a licensed catalog and verified activity pipeline.
-  getRecommendations: protectedProcedure.query(async () => ({
+  getRecommendations: publicProcedure.query(async () => ({
     available: false,
     recommendations: [],
     message: "Recommendations are unavailable until a licensed catalog and verified listening-activity pipeline are configured.",

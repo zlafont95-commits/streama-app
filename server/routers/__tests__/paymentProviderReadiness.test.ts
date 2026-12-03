@@ -27,7 +27,7 @@ describe("payment provider readiness safeguards", () => {
   it("reports PayPal credential and per-plan capability without returning credentials", () => {
     expect(paypalSource).toContain("credentialsConfigured");
     expect(paypalSource).toContain("subscriptionProductsReady");
-    expect(paypalSource).not.toContain("clientSecret: <REDACTED_FOR_USB_HANDOFF>
+    expect(paypalSource).not.toContain("clientSecret: string
   });
 
   it("disables an unavailable provider before provider-side checkout starts", () => {

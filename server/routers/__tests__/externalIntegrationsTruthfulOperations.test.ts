@@ -29,9 +29,9 @@ describe("external integration operation truthfulness", () => {
   it("does not accept browser-provided provider tokens before server-side OAuth configuration exists", () => {
     expect(source).toContain("function providerConfigurationRequired");
     expect(source).toContain("No provider token was accepted or stored.");
-    expect(source).not.toContain("accessToken: <REDACTED_FOR_USB_HANDOFF>
+    expect(source).not.toContain("accessToken: string
     expect(source).not.toContain("refreshToken: z.string().optional()");
     expect(source).not.toContain("newAccessToken: z.string()");
-    expect(source).toContain(".set({ isConnected: false, accessToken: <REDACTED_FOR_USB_HANDOFF>
+    expect(source).toContain(".set({ isConnected: false, accessToken: string
   });
 });

@@ -43,6 +43,7 @@ import { musicRouter } from "./routers/music";
 import { videoRouter } from "./routers/video";
 import { audioRouter } from "./routers/audio";
 import { castingRouter } from "./routers/casting";
+import { liveStreamsRouter } from "./routers/liveStreams";
 import { streamingRouter } from "./routers/streaming";
 import { feedRouter } from "./routers/feed";
 import { usersRouter } from "./routers/users";
@@ -188,6 +189,7 @@ export const appRouter = router({
   petMemeCard: petMemeCardRouter,
   legal: legalRouter,
   externalServiceAdmin: externalServiceAdminRouter,
+  liveStreams: liveStreamsRouter,
 });
 
 export type AppRouter = typeof appRouter;

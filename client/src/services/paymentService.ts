@@ -88,7 +88,7 @@ export interface Payment {
 }
 
 export interface PaymentIntent {
-  clientSecret: <REDACTED_FOR_USB_HANDOFF>
+  clientSecret: string
   amount: number;
   currency: string;
   status: string;

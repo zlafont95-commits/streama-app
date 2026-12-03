@@ -39,17 +39,17 @@ describe("external service administration", () => {
   it("returns configuration presence only and never returns environment values", () => {
     const status = getExternalServiceConfigurationStatus({
       LIVEKIT_URL: "wss://private.example.invalid",
-      LIVEKIT_API_KEY: <REDACTED_FOR_USB_HANDOFF>
-      LIVEKIT_API_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      LIVEKIT_API_KEY: string
+      LIVEKIT_API_SECRET: string
       PINATA_JWT: "pinata-secret-sentinel",
       PAYPAL_CLIENT_ID: "paypal-client-sentinel",
-      PAYPAL_CLIENT_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      PAYPAL_CLIENT_SECRET: string
       PAYPAL_PLAN_FAMILY: "family-plan-sentinel",
       PAYPAL_PLAN_MONTHLY: "monthly-plan-sentinel",
       PAYPAL_PLAN_STUDENT: "student-plan-sentinel",
       PAYPAL_PLAN_YEARLY: "yearly-plan-sentinel",
-      STRIPE_SECRET_KEY: <REDACTED_FOR_USB_HANDOFF>
-      STRIPE_WEBHOOK_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      STRIPE_SECRET_KEY: string
+      STRIPE_WEBHOOK_SECRET: string
       VITE_STRIPE_PUBLISHABLE_KEY: "stripe-publishable-sentinel",
     });
 
@@ -73,7 +73,7 @@ describe("external service administration", () => {
     const livekit = vi.fn().mockResolvedValue(true);
     const result = await testExternalServiceConnection(
       "livekit",
-      { LIVEKIT_URL: "wss://private.example.invalid", LIVEKIT_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+      { LIVEKIT_URL: "wss://private.example.invalid", LIVEKIT_API_KEY: string
       { livekit, ipfs: vi.fn(), paypal: vi.fn(), stripe: vi.fn() },
     );
 

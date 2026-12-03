@@ -36,7 +36,7 @@ export interface OAuthConfig {
 }
 
 export interface OAuthToken {
-  accessToken: <REDACTED_FOR_USB_HANDOFF>
+  accessToken: string
   refreshToken?: string;
   expiresAt: number;
   tokenType: string;

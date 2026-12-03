@@ -18,7 +18,7 @@ describe("LiveKit call production boundary", () => {
   it("issues a short-lived room-scoped token only after accepted-invite and active-room checks", () => {
     expect(router).toContain("await requireAcceptedParticipant(input.callId, ctx.user.id)");
     expect(router).toContain("The host must start this call before you can join.");
-    expect(service).toContain("const TOKEN_TTL_SECONDS= <REDACTED_FOR_USB_HANDOFF>
+    expect(service).toContain("const TOKEN_TTL_SECONDS = 3600
     expect(service).toContain("roomJoin: true");
     expect(service).toContain("room: input.roomName");
   });

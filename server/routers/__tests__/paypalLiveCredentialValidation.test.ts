@@ -13,7 +13,7 @@ const runLiveCredentialValidation = process.env.PAYPAL_MODE === "live" && proces
 describe("PayPal live credential validation", () => {
   it.skipIf(!runLiveCredentialValidation)("obtains a token without creating an order, subscription, or other payment action", async () => {
     const clientId = process.env.PAYPAL_CLIENT_ID;
-    const clientSecret= <REDACTED_FOR_USB_HANDOFF>
+    const clientSecret= ""
 
     expect(clientId).toBeTruthy();
     expect(clientSecret).toBeTruthy();

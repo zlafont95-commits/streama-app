@@ -34,7 +34,7 @@
  */
 
 import { z } from "zod";
-import { router, protectedProcedure } from "../_core/trpc";
+import { router, protectedProcedure, publicProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { collaborativePlaylistActivities, videos, videoMixPlaylists, collaborativePlaylists, playlists, userFriendships, users } from "../../drizzle/schema";
 import { eq, desc, and, or, sql } from "drizzle-orm";
@@ -111,7 +111,7 @@ export const videoRouter = router({
     }),
 
   // Get all videos
-  getAllVideos: protectedProcedure
+  getAllVideos: publicProcedure
     .input(z.object({ limit: z.number().optional() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -140,7 +140,7 @@ export const videoRouter = router({
   }),
 
   // Increment video views
-  incrementViews: protectedProcedure
+  incrementViews: publicProcedure
     .input(z.object({ videoId: z.string() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
@@ -184,7 +184,7 @@ export const videoRouter = router({
     }),
 
   // Get all public video mixes
-  getAllVideoMixes: protectedProcedure.query(async () => {
+  getAllVideoMixes: publicProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database unavailable");
 
@@ -382,7 +382,7 @@ export const videoRouter = router({
     }),
 
   // Get trending videos
-  getTrendingVideos: protectedProcedure.query(async () => {
+  getTrendingVideos: publicProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database unavailable");
 

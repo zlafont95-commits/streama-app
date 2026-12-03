@@ -59,7 +59,7 @@ export interface ExchangeTokenRequest {
 }
 
 export interface ExchangeTokenResponse {
-  accessToken: <REDACTED_FOR_USB_HANDOFF>
+  accessToken: string
   tokenType: string;
   expiresIn: number;
   refreshToken?: string;
@@ -68,7 +68,7 @@ export interface ExchangeTokenResponse {
 }
 
 export interface GetUserInfoRequest {
-  accessToken: <REDACTED_FOR_USB_HANDOFF>
+  accessToken: string
 }
 
 export interface GetUserInfoResponse {

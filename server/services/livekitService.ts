@@ -5,12 +5,12 @@
  */
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 
-const TOKEN_TTL_SECONDS= <REDACTED_FOR_USB_HANDOFF>
+const TOKEN_TTL_SECONDS = 3600
 
 function getLiveKitConfig() {
   const serverUrl = process.env.LIVEKIT_URL?.trim();
-  const apiKey= <REDACTED_FOR_USB_HANDOFF>
-  const apiSecret= <REDACTED_FOR_USB_HANDOFF>
+  const apiKey= ""
+  const apiSecret= ""
 
   if (!serverUrl || !apiKey || !apiSecret) {
     throw new Error("LiveKit is not configured. Add LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.");

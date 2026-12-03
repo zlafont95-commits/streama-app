@@ -84,12 +84,12 @@ export const FacebookAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me?fields=id,name,picture,friends&access_token=${accessToken}`);
     return response.json();
   },
   
-  async sharePost(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sharePost(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/feed`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -98,7 +98,7 @@ export const FacebookAPI = {
     return response.json();
   },
   
-  async getFriends(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getFriends(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/friends?access_token=${accessToken}`);
     return response.json();
   },
@@ -121,12 +121,12 @@ export const InstagramAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me?fields=id,username,account_type,media_count&access_token=${accessToken}`);
     return response.json();
   },
   
-  async getMedia(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getMedia(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/media?fields=id,caption,media_type,media_url,timestamp&access_token=${accessToken}`);
     return response.json();
   },
@@ -151,14 +151,14 @@ export const TwitterAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/me?user.fields=profile_image_url,public_metrics,verified`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async postTweet(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async postTweet(accessToken: string
     const response = await fetch(`${this.baseUrl}/tweets`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -167,7 +167,7 @@ export const TwitterAPI = {
     return response.json();
   },
   
-  async getTimeline(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getTimeline(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/me/tweets`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -192,14 +192,14 @@ export const TikTokAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/user/info/`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getVideos(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getVideos(accessToken: string
     const response = await fetch(`${this.baseUrl}/video/list/`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -224,7 +224,7 @@ export const SnapchatAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -249,14 +249,14 @@ export const LinkedInAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async sharePost(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sharePost(accessToken: string
     const response = await fetch(`${this.baseUrl}/ugcPosts`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -283,14 +283,14 @@ export const PinterestAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/user_account`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getBoards(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getBoards(accessToken: string
     const response = await fetch(`${this.baseUrl}/boards`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -316,14 +316,14 @@ export const RedditAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/api/v1/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getSubscriptions(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getSubscriptions(accessToken: string
     const response = await fetch(`${this.baseUrl}/subreddits/mine/subscriber`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -348,7 +348,7 @@ export const ThreadsAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me?fields=id,username,threads_profile_picture_url&access_token=${accessToken}`);
     return response.json();
   },
@@ -359,7 +359,7 @@ export const BeRealAPI = {
   name: 'BeReal',
   baseUrl: 'https://mobile.bereal.com/api',
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/person/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -407,28 +407,28 @@ export const SpotifyAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getPlaylists(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getPlaylists(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/playlists`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async searchTracks(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async searchTracks(accessToken: string
     const response = await fetch(`${this.baseUrl}/search?q=${encodeURIComponent(query)}&type=track&limit=20`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async play(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async play(accessToken: string
     await fetch(`${this.baseUrl}/me/player/play`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -436,14 +436,14 @@ export const SpotifyAPI = {
     });
   },
   
-  async pause(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async pause(accessToken: string
     await fetch(`${this.baseUrl}/me/player/pause`, {
       method: 'PUT',
       headers: { Authorization: `Bearer ${accessToken}` },
     });
   },
   
-  async getRecommendations(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getRecommendations(accessToken: string
     const response = await fetch(`${this.baseUrl}/recommendations?seed_tracks=${seedTracks.join(',')}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -495,7 +495,7 @@ export const SoundCloudAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me?oauth_token=${accessToken}`);
     return response.json();
   },
@@ -505,7 +505,7 @@ export const SoundCloudAPI = {
     return response.json();
   },
   
-  async getPlaylists(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getPlaylists(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/playlists?oauth_token=${accessToken}`);
     return response.json();
   },
@@ -529,14 +529,14 @@ export const YouTubeMusicAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async searchMusic(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async searchMusic(accessToken: string
     const response = await fetch(`${this.baseUrl}/search?part=snippet&q=${encodeURIComponent(query)}&type=video&videoCategoryId=10&maxResults=20`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getPlaylists(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getPlaylists(accessToken: string
     const response = await fetch(`${this.baseUrl}/playlists?part=snippet&mine=true`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -549,7 +549,7 @@ export const PandoraAPI = {
   name: 'Pandora',
   baseUrl: 'https://www.pandora.com/api/v1',
   
-  async getStations(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getStations(accessToken: string
     const response = await fetch(`${this.baseUrl}/station/getStations`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -557,7 +557,7 @@ export const PandoraAPI = {
     return response.json();
   },
   
-  async searchMusic(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async searchMusic(accessToken: string
     const response = await fetch(`${this.baseUrl}/search/fullSearch`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -583,7 +583,7 @@ export const DeezerAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/user/me?access_token=${accessToken}`);
     return response.json();
   },
@@ -593,7 +593,7 @@ export const DeezerAPI = {
     return response.json();
   },
   
-  async getPlaylists(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getPlaylists(accessToken: string
     const response = await fetch(`${this.baseUrl}/user/me/playlists?access_token=${accessToken}`);
     return response.json();
   },
@@ -616,14 +616,14 @@ export const TidalAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async searchTracks(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async searchTracks(accessToken: string
     const response = await fetch(`${this.baseUrl}/search?query=${encodeURIComponent(query)}&types=TRACKS`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -648,7 +648,7 @@ export const AmazonMusicAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -704,19 +704,19 @@ export const YouTubeAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async searchVideos(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async searchVideos(apiKey: string
     const response = await fetch(`${this.baseUrl}/search?part=snippet&q=${encodeURIComponent(query)}&type=video&key=${apiKey}`);
     return response.json();
   },
   
-  async getChannel(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getChannel(accessToken: string
     const response = await fetch(`${this.baseUrl}/channels?part=snippet,statistics&mine=true`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getSubscriptions(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getSubscriptions(accessToken: string
     const response = await fetch(`${this.baseUrl}/subscriptions?part=snippet&mine=true`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -741,21 +741,21 @@ export const TwitchAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getUser(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getUser(accessToken: string
     const response = await fetch(`${this.baseUrl}/users`, {
       headers: { Authorization: `Bearer ${accessToken}`, 'Client-Id': clientId },
     });
     return response.json();
   },
   
-  async getStreams(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getStreams(accessToken: string
     const response = await fetch(`${this.baseUrl}/streams`, {
       headers: { Authorization: `Bearer ${accessToken}`, 'Client-Id': clientId },
     });
     return response.json();
   },
   
-  async getFollowedChannels(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getFollowedChannels(accessToken: string
     const response = await fetch(`${this.baseUrl}/channels/followed?user_id=${userId}`, {
       headers: { Authorization: `Bearer ${accessToken}`, 'Client-Id': clientId },
     });
@@ -850,14 +850,14 @@ export const VimeoAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async searchVideos(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async searchVideos(accessToken: string
     const response = await fetch(`${this.baseUrl}/videos?query=${encodeURIComponent(query)}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -922,14 +922,14 @@ export const DiscordAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/@me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getGuilds(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getGuilds(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/@me/guilds`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -979,7 +979,7 @@ export const WhatsAppAPI = {
   name: 'WhatsApp',
   baseUrl: 'https://graph.facebook.com/v18.0',
   
-  async sendMessage(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sendMessage(accessToken: string
     const response = await fetch(`${this.baseUrl}/${phoneNumberId}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -993,7 +993,7 @@ export const WhatsAppAPI = {
     return response.json();
   },
   
-  async sendTemplate(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sendTemplate(accessToken: string
     const response = await fetch(`${this.baseUrl}/${phoneNumberId}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -1024,7 +1024,7 @@ export const SlackAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async sendMessage(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sendMessage(accessToken: string
     const response = await fetch(`${this.baseUrl}/chat.postMessage`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -1033,7 +1033,7 @@ export const SlackAPI = {
     return response.json();
   },
   
-  async getChannels(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getChannels(accessToken: string
     const response = await fetch(`${this.baseUrl}/conversations.list`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -1060,7 +1060,7 @@ export const MessengerAPI = {
   name: 'Messenger',
   baseUrl: 'https://graph.facebook.com/v18.0',
   
-  async sendMessage(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async sendMessage(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/messages`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1090,14 +1090,14 @@ export const ZoomAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async createMeeting(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async createMeeting(accessToken: string
     const response = await fetch(`${this.baseUrl}/users/me/meetings`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -1124,14 +1124,14 @@ export const TeamsAPI = {
     return `${this.authUrl}?${params}`;
   },
   
-  async getProfile(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(accessToken: string
     const response = await fetch(`${this.baseUrl}/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     return response.json();
   },
   
-  async getTeams(accessToken: <REDACTED_FOR_USB_HANDOFF>
+  async getTeams(accessToken: string
     const response = await fetch(`${this.baseUrl}/me/joinedTeams`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
@@ -1149,17 +1149,17 @@ export const SteamAPI = {
   baseUrl: 'https://api.steampowered.com',
   authUrl: 'https://steamcommunity.com/openid/login',
   
-  async getPlayerSummary(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getPlayerSummary(apiKey: string
     const response = await fetch(`${this.baseUrl}/ISteamUser/GetPlayerSummaries/v2/?key=${apiKey}&steamids=${steamId}`);
     return response.json();
   },
   
-  async getOwnedGames(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getOwnedGames(apiKey: string
     const response = await fetch(`${this.baseUrl}/IPlayerService/GetOwnedGames/v1/?key=${apiKey}&steamid=${steamId}&include_appinfo=true`);
     return response.json();
   },
   
-  async getRecentlyPlayedGames(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getRecentlyPlayedGames(apiKey: string
     const response = await fetch(`${this.baseUrl}/IPlayerService/GetRecentlyPlayedGames/v1/?key=${apiKey}&steamid=${steamId}`);
     return response.json();
   },
@@ -1170,21 +1170,21 @@ export const XboxLiveAPI = {
   name: 'Xbox Live',
   baseUrl: 'https://xboxapi.com/v2',
   
-  async getProfile(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getProfile(apiKey: string
     const response = await fetch(`${this.baseUrl}/${xuid}/profile`, {
       headers: { 'X-Auth': apiKey },
     });
     return response.json();
   },
   
-  async getPresence(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getPresence(apiKey: string
     const response = await fetch(`${this.baseUrl}/${xuid}/presence`, {
       headers: { 'X-Auth': apiKey },
     });
     return response.json();
   },
   
-  async getAchievements(apiKey: <REDACTED_FOR_USB_HANDOFF>
+  async getAchievements(apiKey: string
     const response = await fetch(`${this.baseUrl}/${xuid}/achievements`, {
       headers: { 'X-Auth': apiKey },
     });

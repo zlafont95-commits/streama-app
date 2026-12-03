@@ -20,11 +20,17 @@ export default function VideoChat() {
   const utils = trpc.useUtils();
   const [title, setTitle] = useState("");
   const [inviteeIds, setInviteeIds] = useState<number[]>([]);
-  const [selectedCallId, setSelectedCallId] = useState<number | null>(null);
+  const initialCallId = (() => {
+    if (typeof window === "undefined") return null;
+    const raw = new URLSearchParams(window.location.search).get("callId");
+    const parsed = raw ? Number(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  })();
+  const [selectedCallId, setSelectedCallId] = useState<number | null>(initialCallId);
   const [joinRequested, setJoinRequested] = useState(false);
 
   const configuration = trpc.videoCall.configuration.useQuery();
-  const calls = trpc.videoCall.listMine.useQuery();
+  const calls = trpc.videoCall.listMine.useQuery(undefined, { refetchInterval: 10_000 });
   const eligibleContacts = trpc.videoCall.eligibleContacts.useQuery();
   const visibleFriends = trpc.presence.listVisibleFriends.useQuery();
   const onlineFriendIds = useMemo(() => new Set(visibleFriends.data?.map(friend => friend.id) ?? []), [visibleFriends.data]);
@@ -62,7 +68,11 @@ export default function VideoChat() {
     if (update.type === "video_call") void refreshCalls();
     if (update.type === "presence") void utils.presence.listVisibleFriends.invalidate();
   }, [utils.videoCall, utils.presence]);
-  useRealtimeSubscription({ channels: [], onUpdate: handleCallUpdate });
+  const callChannels = useMemo(
+    () => (selectedCallId ? [`video-call:${selectedCallId}`] : []),
+    [selectedCallId]
+  );
+  useRealtimeSubscription({ channels: callChannels, onUpdate: handleCallUpdate });
 
   const createCall = trpc.videoCall.create.useMutation({
     onSuccess: async result => {
@@ -201,7 +211,22 @@ export default function VideoChat() {
               {selectedCall.status === "active" ? <div className="flex min-h-[240px] flex-col items-center justify-center border border-dashed border-cyan-300/25 bg-cyan-300/[0.03] text-center"><Camera className="mb-3 h-10 w-10 text-cyan-300" /><h3 className="font-semibold text-white">Ready to join securely</h3><p className="mt-2 max-w-md text-sm text-white/50">Selecting Join requests a short-lived, room-scoped token. Your browser then asks permission before publishing audio or video.</p><button disabled={joinToken.isFetching || !configuration.data?.configured} onClick={() => setJoinRequested(true)} className="mt-5 bg-cyan-300 px-5 py-2.5 text-sm font-semibold text-slate-950 disabled:opacity-50">{joinToken.isFetching ? "Preparing secure connection…" : "Join secure call"}</button>{joinToken.error && <p className="mt-3 text-sm text-rose-200">{joinToken.error.message}</p>}</div> : <div className="flex min-h-[240px] items-center justify-center text-center text-sm text-white/45">The host has not started this call room yet.</div>}
             </div>
           )}
-          {liveKitData && <LiveKitRoom token={liveKitData.token} serverUrl={liveKitData.serverUrl} connect audio video onDisconnected={() => setJoinRequested(false)} onError={error => toast.error(error.message)} className="h-[620px] overflow-hidden"><VideoConference /><RoomAudioRenderer /></LiveKitRoom>}
+          {liveKitData && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-2.5 text-xs text-emerald-100">
+                  <span className="inline-flex items-center gap-2 font-semibold">
+                    <span className="h-2 w-2 animate-ping rounded-full bg-emerald-400" />
+                    Connected to live encrypted media room: {selectedCall?.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setJoinRequested(false)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/30 bg-rose-400/15 px-3 py-1 font-semibold text-rose-100 hover:bg-rose-400/25"
+                  >
+                    <PhoneOff className="h-3.5 w-3.5" /> Leave room
+                  </button>
+                </div>
+                <LiveKitRoom token={liveKitData.token} serverUrl={liveKitData.serverUrl} connect audio video onDisconnected={() => setJoinRequested(false)} onError={error => toast.error(error.message)} className="h-[620px] overflow-hidden"><VideoConference /><RoomAudioRenderer /></LiveKitRoom></div>)}
         </main>
       </div>
     </div>

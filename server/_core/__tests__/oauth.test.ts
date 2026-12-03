@@ -73,7 +73,7 @@ describe("OAuth callback", () => {
   });
 
   it("persists verified identity, issues an http-only session, and redirects home", async () => {
-    mocks.exchangeCodeForToken.mockResolvedValue({ accessToken: <REDACTED_FOR_USB_HANDOFF>
+    mocks.exchangeCodeForToken.mockResolvedValue({ accessToken: string
     mocks.getUserInfo.mockResolvedValue({
       email: "account@example.test",
       loginMethod: "manus",
@@ -108,7 +108,7 @@ describe("OAuth callback", () => {
   });
 
   it("fails closed when the provider response has no durable identity", async () => {
-    mocks.exchangeCodeForToken.mockResolvedValue({ accessToken: <REDACTED_FOR_USB_HANDOFF>
+    mocks.exchangeCodeForToken.mockResolvedValue({ accessToken: string
     mocks.getUserInfo.mockResolvedValue({ name: "Unidentified Account" });
 
     const response = await fetch(`${baseUrl}/api/oauth/callback?code=valid-code&state=valid-state`, {

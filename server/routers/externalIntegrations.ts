@@ -169,7 +169,7 @@ export const externalIntegrationsRouter = router({
 
       await db
         .update(externalAppIntegrations)
-        .set({ isConnected: false, accessToken: <REDACTED_FOR_USB_HANDOFF>
+        .set({ isConnected: false, accessToken: null })
         .where(
           and(
             eq(externalAppIntegrations.userId, ctx.user.id),

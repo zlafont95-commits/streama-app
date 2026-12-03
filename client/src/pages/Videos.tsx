@@ -50,6 +50,8 @@ type LiveVideo = {
   title: string;
   channel?: string | null;
   thumbnail?: string | null;
+  videoUrl?: string | null;
+  streamUrl?: string | null;
   views?: number | null;
   duration?: number | null;
 };
@@ -78,6 +80,12 @@ export default function Videos() {
   const liveUpdates = useContentUpdates('video', refreshVideos);
   const playApprovedVideo = useCallback(async (item: GridItem) => {
     const id = Number(item.id);
+    const pubVid = (videosData?.data ?? []).find((v: any) => String(v.id) === item.id);
+    const directUrl = pubVid?.streamUrl || pubVid?.videoUrl;
+    if (directUrl) {
+      playMedia({ id: item.id, type: "video", title: item.title, artist: item.subtitle ?? "Internet Archive", url: directUrl, thumbnail: item.image });
+      return;
+    }
     if (!Number.isInteger(id) || id <= 0) return;
     setPlaybackError(null);
     try {

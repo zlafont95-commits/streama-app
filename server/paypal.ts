@@ -11,7 +11,7 @@
 
 export interface PayPalConfig {
   clientId: string;
-  clientSecret: <REDACTED_FOR_USB_HANDOFF>
+  clientSecret: "",
   mode: "sandbox" | "live";
 }
 
@@ -67,7 +67,7 @@ export function initializePayPalFromEnvironment(): PayPalConfig {
   const mode = process.env.PAYPAL_MODE === "live" ? "live" : "sandbox";
   return initializePayPal({
     clientId: process.env.PAYPAL_CLIENT_ID ?? "",
-    clientSecret: <REDACTED_FOR_USB_HANDOFF>
+    clientSecret: process.env.PAYPAL_CLIENT_SECRET ?? "",
     mode,
   });
 }
@@ -113,7 +113,7 @@ export async function testPayPalConnection(): Promise<boolean> {
 }
 
 async function callPayPal<T>(path: string, init: RequestInit): Promise<T> {
-  const accessToken= <REDACTED_FOR_USB_HANDOFF>
+  const accessToken= ""
   const response = await fetch(`${getPayPalBaseUrl()}${path}`, {
     ...init,
     headers: {

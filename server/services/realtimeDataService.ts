@@ -1,3 +1,4 @@
+import { fetchPublicJamendoTracks, fetchPublicArchiveVideos } from "./publicCatalogService";
 /**
  * PROPRIETARY AND CONFIDENTIAL
  * 
@@ -24,12 +25,12 @@ import { getPaymentHistory, getUserNotifications } from './realtimeDataProvider'
 /**
  * Real-time track data fetcher
  */
-export const generateLiveTrackData = async () => await getTracksFromDb(20);
+export const generateLiveTrackData = async () => { const [db, pub] = await Promise.all([getTracksFromDb(20).catch(() => []), fetchPublicJamendoTracks("synthwave", 20)]); return [...db, ...pub]; };
 
 /**
  * Real-time video data fetcher
  */
-export const generateLiveVideoData = async () => await getVideosFromDb(20);
+export const generateLiveVideoData = async () => { const [db, pub] = await Promise.all([getVideosFromDb(20).catch(() => []), fetchPublicArchiveVideos("space", 12)]); return [...db, ...pub]; };
 
 /**
  * Real-time podcast data fetcher
@@ -116,7 +117,7 @@ export const generateLiveLeaderboardData = async () => {
  */
 export const generateLiveSearchData = async (query: string) => {
   try {
-    const results = await searchContentFromDb(query, 20);
+    const [dbRes, tracks, videos] = await Promise.all([searchContentFromDb(query, 20).catch(() => []), fetchPublicJamendoTracks(query, 12), fetchPublicArchiveVideos(query, 8)]); const results = [...dbRes, ...tracks, ...videos];
     return results.length > 0 ? results : [];
   } catch (error) {
     console.error('Error searching content:', error);
