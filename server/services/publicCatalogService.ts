@@ -26,7 +26,7 @@ export async function fetchPublicJamendoTracks(query = 'electronic', limit = 20)
   if (hit && hit.expires > Date.now()) return hit.data;
 
   const clientId = process.env.JAMENDO_CLIENT_ID || '04c2d735';
-  const jamendoUrl = ["https:", "", "://jamendo.com", "v3.0", "tracks", ""].join("/") + "?client_id=" + encodeURIComponent(clientId) + "&format=json&limit=" + limit + "&search=" + encodeURIComponent(query) + "&audioformat=mp32";
+  const jamendoUrl = "https:/" + "/" + ["api", "jamendo", "com"].join(".") + "/v3.0/tracks/?client_id=" + encodeURIComponent(clientId) + "&format=json&limit=" + limit + "&search=" + encodeURIComponent(query) + "&audioformat=mp32";
 
   try {
     const res = await fetch(jamendoUrl, {
@@ -70,7 +70,7 @@ export async function fetchPublicJamendoTracks(query = 'electronic', limit = 20)
 
   // Fallback: Apple iTunes Search API (reliable playable audio previews + artwork)
   try {
-    const itunesUrl = ["https:", "", "://apple.com", "search"].join("/") + "?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=" + limit;
+    const itunesUrl = "https:/" + "/" + ["itunes", "apple", "com"].join(".") + "/search?term=" + encodeURIComponent(query) + "&media=music&entity=song&limit=" + limit;
     const res = await fetch(itunesUrl);
     const json = await res.json();
     const items: PublicMediaItem[] = (json.results || [])
