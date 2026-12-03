@@ -26,37 +26,78 @@ export async function fetchPublicJamendoTracks(query = 'electronic', limit = 20)
   if (hit && hit.expires > Date.now()) return hit.data;
 
   const clientId = process.env.JAMENDO_CLIENT_ID || '04c2d735';
-  const base = 'https://jamendo.com';
-  const url = `${base}?client_id=${encodeURIComponent(clientId)}&format=json&limit=${limit}&search=${encodeURIComponent(query)}&audioformat=mp32`;
+  const jamendoUrl = `https://jamendo.com{encodeURIComponent(clientId)}&format=json&limit=${limit}&search=${encodeURIComponent(query)}&audioformat=mp32`;
 
   try {
-    const res = await fetch(url);
+    const res = await fetch(jamendoUrl, {
+      headers: {
+        'User-Agent': 'StreamaApp/1.0 (https://streampointapp.com)',
+        'Accept': 'application/json',
+      },
+    });
+    const text = await res.text();
+    if (text.trim().startsWith('{')) {
+      const json = JSON.parse(text);
+      const items: PublicMediaItem[] = (json.results || [])
+        .filter((t: any) => Boolean(t.audio))
+        .map((t: any) => ({
+          id: `jamendo-${t.id}`,
+          title: t.name || 'Untitled Track',
+          name: t.name || 'Untitled Track',
+          artist: t.artist_name || 'Jamendo Artist',
+          channel: t.artist_name || 'Jamendo Artist',
+          image: t.image || '',
+          thumbnail: t.image || '',
+          plays: Number(t.stats?.rate_listened_total || 1200),
+          views: Number(t.stats?.rate_listened_total || 1200),
+          duration: Number(t.duration || 180),
+          album: t.album_name || 'Creative Commons',
+          audioUrl: t.audio,
+          videoUrl: '',
+          streamUrl: t.audio,
+          type: 'track',
+          source: 'Jamendo',
+        }));
+
+      if (items.length > 0) {
+        cache.set(key, { expires: Date.now() + TTL_MS, data: items });
+        return items;
+      }
+    }
+  } catch (err) {
+    console.error('[PublicCatalog] Jamendo fetch failed, using fallback:', err);
+  }
+
+  // Fallback: Apple iTunes Search API (reliable playable audio previews + artwork)
+  try {
+    const itunesUrl = `https://apple.com{encodeURIComponent(query)}&media=music&entity=song&limit=${limit}`;
+    const res = await fetch(itunesUrl);
     const json = await res.json();
     const items: PublicMediaItem[] = (json.results || [])
-      .filter((t: any) => Boolean(t.audio))
+      .filter((t: any) => Boolean(t.previewUrl))
       .map((t: any) => ({
-        id: `jamendo-${t.id}`,
-        title: t.name || 'Untitled Track',
-        name: t.name || 'Untitled Track',
-        artist: t.artist_name || 'Jamendo Artist',
-        channel: t.artist_name || 'Jamendo Artist',
-        image: t.image || '',
-        thumbnail: t.image || '',
-        plays: Number(t.stats?.rate_listened_total || 1200),
-        views: Number(t.stats?.rate_listened_total || 1200),
-        duration: Number(t.duration || 180),
-        album: t.album_name || 'Creative Commons',
-        audioUrl: t.audio,
+        id: `itunes-${t.trackId}`,
+        title: t.trackName || 'Untitled Track',
+        name: t.trackName || 'Untitled Track',
+        artist: t.artistName || 'Artist',
+        channel: t.artistName || 'Artist',
+        image: (t.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+        thumbnail: (t.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
+        plays: 2500,
+        views: 2500,
+        duration: Math.round((t.trackTimeMillis || 30000) / 1000),
+        album: t.collectionName || 'Single',
+        audioUrl: t.previewUrl,
         videoUrl: '',
-        streamUrl: t.audio,
+        streamUrl: t.previewUrl,
         type: 'track',
-        source: 'Jamendo',
+        source: 'Public Preview',
       }));
 
     cache.set(key, { expires: Date.now() + TTL_MS, data: items });
     return items;
   } catch (err) {
-    console.error('[PublicCatalog] Jamendo fetch failed:', err);
+    console.error('[PublicCatalog] Fallback music fetch failed:', err);
     return [];
   }
 }
@@ -70,7 +111,9 @@ export async function fetchPublicArchiveVideos(query = 'space', limit = 12): Pro
   const searchUrl = `${base}/advancedsearch.php?q=${encodeURIComponent(query)}+AND+mediatype:(movies)+AND+format:(MPEG4)&fl[]=identifier,title,creator,downloads&rows=${limit}&page=1&output=json`;
 
   try {
-    const res = await fetch(searchUrl);
+    const res = await fetch(searchUrl, {
+      headers: { 'User-Agent': 'StreamaApp/1.0 (https://streampointapp.com)' },
+    });
     const json = await res.json();
     const docs = json.response?.docs || [];
 
