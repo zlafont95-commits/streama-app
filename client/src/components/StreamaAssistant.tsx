@@ -1,6 +1,7 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { Bot, BrainCircuit, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Bot, BrainCircuit, Mic, PhoneOff, Send, Sparkles, Trash2, X } from "lucide-react";
+import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, BarVisualizer } from "@livekit/components-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
@@ -17,6 +18,31 @@ function routeCategoryFor(pathname: string): RouteCategory {
   return "general";
 }
 
+function MiltonVoiceStatus({ onDisconnect }: { onDisconnect: () => void }) {
+  const { state, audioTrack } = useVoiceAssistant();
+  return (
+    <div className="mt-3 flex items-center justify-between rounded-xl border border-sky-400/30 bg-sky-950/50 px-3 py-2">
+      <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
+        <div>
+          <p className="text-xs font-semibold text-sky-100">Milton Live ({state})</p>
+          <p className="text-[11px] text-sky-300">Speak naturally — private session</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        {audioTrack && <BarVisualizer state={state} barCount={4} trackRef={audioTrack} className="h-5 w-10" />}
+        <button
+          type="button"
+          onClick={onDisconnect}
+          className="flex items-center gap-1 rounded-lg bg-rose-500/90 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-500"
+        >
+          <PhoneOff className="h-3.5 w-3.5" /> End
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function StreamaAssistant() {
   const [location, navigate] = useLocation();
   const { isAuthenticated, loading } = useAuth();
@@ -25,6 +51,15 @@ export default function StreamaAssistant() {
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState<{ guidance: string; destination: { path: string; label: string }; fallback: boolean } | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [voiceSession, setVoiceSession] = useState<{ serverUrl: string; token: string; roomName: string } | null>(null);
+  const startVoiceMutation = trpc.streamaAssistant.startVoiceSession.useMutation({
+    onSuccess: data => {
+      setVoiceSession({ serverUrl: data.serverUrl, token: data.token, roomName: data.roomName });
+      setStatus("Connected to Milton voice assistant.");
+    },
+    onError: err => setStatus(err.message || "Could not start Milton voice session."),
+  });
+
   const stateQuery = trpc.streamaAssistant.getState.useQuery(undefined, { enabled: isAuthenticated, retry: false });
   const settingsMutation = trpc.streamaAssistant.updateSettings.useMutation({
     onSuccess: (_, input) => { void utils.streamaAssistant.getState.invalidate(); setStatus(input.enabled === false ? "Assistant disabled for this account. Stored feedback remains until you clear memory." : "Assistant settings saved."); },

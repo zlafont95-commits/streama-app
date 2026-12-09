@@ -9,6 +9,7 @@ import {
   getStreamaAssistantReply,
   getStreamaAssistantState,
   recordStreamaAssistantFeedback,
+  startStreamaAssistantVoiceSession,
   updateStreamaAssistantSettings,
 } from "../services/streamaAssistantService";
 
@@ -21,6 +22,15 @@ export const streamaAssistantRouter = router({
       responseStyle: z.enum(STREAMA_ASSISTANT_RESPONSE_STYLES).optional(),
     }).refine(value => Object.values(value).some(item => item !== undefined), { message: "Choose at least one assistant setting to update." }))
     .mutation(({ ctx, input }) => updateStreamaAssistantSettings(ctx.user.id, input)),
+  startVoiceSession: protectedProcedure
+    .input(z.object({ routeCategory: z.enum(STREAMA_ASSISTANT_ROUTE_CATEGORIES) }).optional())
+    .mutation(({ ctx, input }) =>
+      startStreamaAssistantVoiceSession(
+        ctx.user.id,
+        ctx.user.name,
+        input?.routeCategory ?? "general"
+      )
+    ),
   ask: protectedProcedure
     .input(z.object({ message: z.string().trim().max(500).optional(), routeCategory: z.enum(STREAMA_ASSISTANT_ROUTE_CATEGORIES) }))
     .mutation(({ ctx, input }) => getStreamaAssistantReply(ctx.user.id, input.message, input.routeCategory)),
