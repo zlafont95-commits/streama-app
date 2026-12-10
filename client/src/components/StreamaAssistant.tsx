@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Bot, BrainCircuit, Mic, PhoneOff, Send, Sparkles, Trash2, X } from "lucide-react";
 import { LiveKitRoom, RoomAudioRenderer, useVoiceAssistant, BarVisualizer } from "@livekit/components-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 
 type RouteCategory = "discover" | "music" | "video" | "podcast" | "social" | "library" | "settings" | "general";
@@ -88,6 +88,17 @@ export default function StreamaAssistant() {
 
   const enableAssistant = () => settingsMutation.mutate({ enabled: true, learningEnabled: false });
   const toggleLearning = () => settingsMutation.mutate({ learningEnabled: !state?.learningEnabled });
+
+  const autoTriggeredRef = useRef(false);
+  useEffect(() => {
+    if (autoTriggeredRef.current || loading || !isAuthenticated) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("milton") === "1") {
+      autoTriggeredRef.current = true;
+      setExpanded(true);
+      startVoiceMutation.mutate({ routeCategory });
+    }
+  }, [loading, isAuthenticated, routeCategory]);
 
   return <div className="pointer-events-none fixed inset-0 z-50" aria-live="polite">
     <div className="pointer-events-auto absolute bottom-5 left-5 sm:bottom-7 sm:left-7">
