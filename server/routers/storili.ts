@@ -647,6 +647,47 @@ export const storiliRouters = {
         }
       }),
 
+    createFromPrompt: protectedProcedure
+      .input((val: unknown) => {
+        if (typeof val === "object" && val !== null) {
+          const v = val as any;
+          const prompt = String(v.prompt ?? "").trim();
+          if (!prompt) throw new Error("Prompt is required");
+          return {
+            prompt: prompt.slice(0, 1000),
+            visualStyle: String(v.visualStyle || "cinematic").slice(0, 100),
+          };
+        }
+        throw new Error("Invalid input");
+      })
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const { generateVisualScene } = await import("../services/visualGeneration");
+          const styledPrompt = `${input.prompt}. Art style: ${input.visualStyle}, graphic novel & cinematic scene illustration, rich lighting and high detail.`;
+          const scene = await generateVisualScene(styledPrompt, "Storili AI Creator", 1);
+
+          if (!scene?.imageUrl) {
+            throw new Error("Failed to generate graphic scene");
+          }
+
+          const creation = await db.createUserCreation({
+            userId: ctx.user.id,
+            voiceTranscription: input.prompt,
+            visualPrompt: styledPrompt,
+            imageUrl: scene.imageUrl,
+            imageKey: scene.imageKey,
+            visualStyle: input.visualStyle,
+            emotionalTone: "creative",
+            confidenceScore: 1,
+          });
+
+          return creation;
+        } catch (error) {
+          console.error("[Create From Prompt] Error:", error);
+          throw error;
+        }
+      }),
+
     getMyCreations: protectedProcedure.query(async ({ ctx }) => {
       try {
         return await db.getUserCreations(ctx.user.id);

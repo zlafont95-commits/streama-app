@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mic, Upload, X, Loader2, Sparkles } from "lucide-react";
+import { Mic, Upload, X, Loader2, Sparkles, Type, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -14,13 +14,35 @@ interface VoiceCreationBubbleProps {
 export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleProps) {
   const { isAuthenticated, user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState<"prompt" | "voice">("prompt");
+  const [promptText, setPromptText] = useState("");
+  const [generatedPreview, setGeneratedPreview] = useState<{ imageUrl: string; prompt: string } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [visualStyle, setVisualStyle] = useState("cinematic");
   const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+
+  const utils = trpc.useUtils();
+
+  const createFromPrompt = trpc.creations.createFromPrompt.useMutation({
+    onSuccess: (creation: any) => {
+      toast.success("Graphic scene created!");
+      setIsGenerating(false);
+      utils.creations.getMyCreations.invalidate();
+      if (creation?.imageUrl) {
+        setGeneratedPreview({ imageUrl: creation.imageUrl, prompt: promptText });
+      }
+      if (creation?.id) {
+        onCreationComplete?.(creation.id);
+      }
+    },
+    onError: (error: any) => {
+      toast.error(`Failed to create scene: ${error?.message || "Unknown error"}`);
+      setIsGenerating(false);
+    },
+  });
 
   const createFromVoice = trpc.creations.createFromVoice.useMutation({
     onSuccess: (creation: any) => {
@@ -29,15 +51,37 @@ export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleP
       setRecordedAudio(null);
       setIsRecording(false);
       setIsGenerating(false);
+      utils.creations.getMyCreations.invalidate();
       if (creation?.id) {
         onCreationComplete?.(creation.id);
       }
     },
     onError: (error: any) => {
-      toast.error(`Failed to create: ${error?.message || 'Unknown error'}`);
+      toast.error(`Failed to create: ${error?.message || "Unknown error"}`);
       setIsGenerating(false);
     },
   });
+
+  const handleGenerateFromPrompt = async () => {
+    if (!isAuthenticated || !user) {
+      toast.error("Please sign in to create a graphic scene");
+      return;
+    }
+    if (!promptText.trim()) {
+      toast.error("Please enter a scene prompt");
+      return;
+    }
+    setGeneratedPreview(null);
+    setIsGenerating(true);
+    try {
+      await createFromPrompt.mutateAsync({
+        prompt: promptText.trim(),
+        visualStyle,
+      });
+    } catch {
+      setIsGenerating(false);
+    }
+  };
 
   const startRecording = async () => {
     try {
@@ -66,15 +110,15 @@ export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleP
     }
   };
 
+  const streamRef = useRef<MediaStream | null>(null);
+
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
-
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
-
       toast.success("Recording stopped");
     }
   };
@@ -100,14 +144,12 @@ export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleP
     setIsGenerating(true);
 
     try {
-      // Convert blob to base64 for transmission
       const reader = new FileReader();
       reader.onload = async () => {
         const base64Audio = reader.result as string;
-
         await createFromVoice.mutateAsync({
           audioData: base64Audio,
-          visualStyle: visualStyle,
+          visualStyle,
         });
       };
       reader.readAsDataURL(recordedAudio);
@@ -121,33 +163,61 @@ export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleP
     return null;
   }
 
+  const busy = isGenerating || createFromPrompt.isPending || createFromVoice.isPending;
+
   return (
     <>
-      {/* Floating Bubble Button */}
       <button
         onClick={() => setIsOpen(true)}
         className="fixed bottom-8 right-8 w-16 h-16 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 z-40"
-        title="Create with voice"
-        aria-label="Voice creation bubble"
+        title="Storili AI Creator"
+        aria-label="Storili AI Creator"
       >
         <Sparkles className="w-6 h-6" />
       </button>
 
-      {/* Dialog Modal */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-purple-600" />
-              Create with Voice
+              Storili AI Graphic Scene Creator
             </DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
+            {/* Mode Switcher */}
+            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setMode("prompt")}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition ${
+                  mode === "prompt"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Type className="w-4 h-4" />
+                Text Prompt
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("voice")}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition ${
+                  mode === "voice"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Mic className="w-4 h-4" />
+                Voice to Scene
+              </button>
+            </div>
+
             {/* Visual Style Selection */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">
-                Visual Style
+                Graphic Style
               </label>
               <Select value={visualStyle} onValueChange={setVisualStyle}>
                 <SelectTrigger>
@@ -155,129 +225,51 @@ export function VoiceCreationBubble({ onCreationComplete }: VoiceCreationBubbleP
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cinematic">Cinematic</SelectItem>
-                  <SelectItem value="illustrated">Illustrated</SelectItem>
-                  <SelectItem value="abstract">Abstract</SelectItem>
-                  <SelectItem value="impressionistic">Impressionistic</SelectItem>
-                  <SelectItem value="photorealistic">Photorealistic</SelectItem>
+                  <SelectItem value="illustrated">Graphic Novel / Illustrated</SelectItem>
                   <SelectItem value="anime">Anime</SelectItem>
+                  <SelectItem value="photorealistic">Photorealistic</SelectItem>
+                  <SelectItem value="impressionistic">Watercolor / Impressionistic</SelectItem>
+                  <SelectItem value="abstract">Abstract</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            {/* Recording Section */}
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-slate-700">
-                Record or Upload Audio
-              </label>
-
-              {!recordedAudio ? (
-                <div className="space-y-3">
-                  {/* Record Button */}
-                  <Button
-                    onClick={isRecording ? stopRecording : startRecording}
-                    className={`w-full ${
-                      isRecording
-                        ? "bg-red-600 hover:bg-red-700"
-                        : "bg-blue-600 hover:bg-blue-700"
-                    }`}
-                    disabled={isGenerating}
-                  >
-                    <Mic className="w-4 h-4 mr-2" />
-                    {isRecording ? "Stop Recording" : "Start Recording"}
-                  </Button>
-
-                  {/* Upload Button */}
-                  <div className="relative">
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleFileUpload}
-                      className="hidden"
-                      id="audio-upload"
-                      disabled={isGenerating}
-                    />
-                    <label htmlFor="audio-upload">
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="w-full cursor-pointer"
-                        disabled={isGenerating}
-                      >
-                        <span>
-                          <Upload className="w-4 h-4 mr-2" />
-                          Upload Audio
-                        </span>
-                      </Button>
-                    </label>
-                  </div>
+            {mode === "prompt" ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
+                    Describe your scene
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={promptText}
+                    onChange={(e) => setPromptText(e.target.value)}
+                    placeholder="e.g., A lone traveler standing before an ancient glowing library carved into a misty cliffside at twilight..."
+                    disabled={busy}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  {/* Audio Preview */}
-                  <div className="bg-slate-100 rounded-lg p-4">
-                    <p className="text-sm text-slate-600 mb-2">Audio Ready</p>
-                    <audio
-                      src={URL.createObjectURL(recordedAudio)}
-                      controls
-                      className="w-full"
-                    />
-                  </div>
 
-                  {/* Clear Button */}
-                  <Button
-                    variant="outline"
-                    onClick={() => setRecordedAudio(null)}
-                    disabled={isGenerating}
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Clear Audio
-                  </Button>
-                </div>
-              )}
-            </div>
+                <Button
+                  onClick={handleGenerateFromPrompt}
+                  disabled={busy || !promptText.trim()}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                >
+                  {busy ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Generating Graphic Scene...
+                    </>
+                  ) : (
+                    <>
+                      <ImageIcon className="w-4 h-4 mr-2" />
+                      Create Graphic Scene
+                    </>
+                  )}
+                </Button>
 
-            {/* Generate Button */}
-            {recordedAudio && (
-              <Button
-                onClick={handleGenerateVisual}
-                disabled={isGenerating || createFromVoice.isPending}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-              >
-                {isGenerating || createFromVoice.isPending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Generate Visual
-                  </>
-                )}
-              </Button>
-            )}
-
-            {/* Status Messages */}
-            {isRecording && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-sm text-blue-700 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-blue-600 rounded-full animate-pulse" />
-                  Recording in progress...
-                </p>
-              </div>
-            )}
-
-            {isGenerating && (
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                <p className="text-sm text-purple-700 flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Analyzing voice and generating visual...
-                </p>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
+bash
+NODE_OPTIONS="--max-old-space-size=2048" ./node_modules/.bin/tsc --noEmit --skipLibCheck
+git add server/routers/storili.ts client/src/components/VoiceCreationBubble.tsx
+git commit -m "feat(storili): add prompt-to-graphic-scene creation in AI creator"
+git push origin main
