@@ -7,6 +7,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { FEATURE_NAVIGATION } from '../../lib/featureNavigation';
+import { MOBILE_PRIMARY_DESTINATIONS } from '../../lib/navigationDestinations';
 
 /**
  * YouTubeLayout Navigation Tests
@@ -15,38 +17,27 @@ import { describe, it, expect } from 'vitest';
 
 describe('YouTubeLayout Navigation Improvements', () => {
   describe('Sidebar Organization', () => {
-    it('should have 12 main navigation categories', () => {
-      const categories = [
-        'CORE',
-        'CONTENT',
-        'SOCIAL & COMMUNITY',
-        'MESSAGING',
-        'GROUPS & EVENTS',
-        'ENGAGEMENT & REWARDS',
-        'PAYMENT & SUBSCRIPTION',
-        'ANALYTICS & INSIGHTS',
-        'INTEGRATIONS',
-        'CONTENT MANAGEMENT',
-        'DEVICE & MEDIA',
-        'SYSTEM & SETTINGS',
-      ];
+    it('organizes the actual catalog into clear user and capability-restricted groups', () => {
+      const categories = FEATURE_NAVIGATION.map(section => section.category);
 
-      expect(categories).toHaveLength(12);
+      expect(categories).toHaveLength(16);
       expect(categories).toContain('CORE');
       expect(categories).toContain('CONTENT');
       expect(categories).toContain('SOCIAL & COMMUNITY');
+      expect(categories).toContain('ADMINISTRATION');
+      expect(categories).toContain('OWNER CONTROLS');
     });
 
     it('should have core navigation items', () => {
-      const coreItems = ['home', 'discover', 'search'];
+      const coreItems = FEATURE_NAVIGATION.find(section => section.category === 'CORE')!.items.map(item => item.id);
       expect(coreItems).toHaveLength(3);
       expect(coreItems).toContain('home');
       expect(coreItems).toContain('discover');
     });
 
     it('should have content navigation items', () => {
-      const contentItems = ['music', 'videos', 'podcasts', 'playlists', 'liked', 'history'];
-      expect(contentItems).toHaveLength(6);
+      const contentItems = FEATURE_NAVIGATION.find(section => section.category === 'CONTENT')!.items.map(item => item.id);
+      expect(contentItems).toHaveLength(8);
       expect(contentItems).toContain('music');
       expect(contentItems).toContain('videos');
     });
@@ -111,10 +102,10 @@ describe('YouTubeLayout Navigation Improvements', () => {
 
   describe('Mobile Navigation', () => {
     it('should have mobile bottom navigation items', () => {
-      const mobileItems = ['home', 'discover', 'search', 'settings'];
+      const mobileItems = MOBILE_PRIMARY_DESTINATIONS.map(item => item.id);
       expect(mobileItems).toHaveLength(4);
       expect(mobileItems).toContain('home');
-      expect(mobileItems).toContain('settings');
+      expect(mobileItems).toContain('together');
     });
 
     it('should support sidebar toggle on mobile', () => {

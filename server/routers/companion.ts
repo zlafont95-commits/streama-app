@@ -29,7 +29,7 @@ export const companionRouter = router({
     .mutation(({ ctx, input }) => updateCompanionProfile(ctx.user.id, input)),
 
   interact: protectedProcedure
-    .input(z.object({ interactionType: z.enum(clientInteractions), route: z.string().max(120).optional() }))
+    .input(z.object({ interactionType: z.enum(clientInteractions), route: z.enum(COMPANION_ROUTE_CATEGORIES).optional() }))
     .mutation(({ ctx, input }) => recordCompanionInteraction(ctx.user.id, input.interactionType, { route: input.route ?? "unknown", source: "client" })),
 
   reflect: protectedProcedure

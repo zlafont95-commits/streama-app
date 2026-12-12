@@ -13,7 +13,8 @@ const runtime = readFileSync(resolve(root, "client/src/components/AppRuntime.tsx
 
 describe("runtime shell integrity", () => {
   it("imports every React hook used by the shared layout", () => {
-    expect(layout).toContain("import React, { useCallback, useEffect, useMemo, useState } from 'react';");
+    const importedHooks = layout.match(/import React,\s*\{([^}]+)\}\s*from ['"]react['"]/u)?.[1].split(",").map(hook => hook.trim()) ?? [];
+    ["useCallback", "useEffect", "useMemo", "useRef", "useState"].forEach(hook => expect(importedHooks).toContain(hook));
     expect(layout).toContain("useEffect(() => {");
   });
 
@@ -26,10 +27,14 @@ describe("runtime shell integrity", () => {
 
   it("mounts the shared runtime directly instead of holding the root behind an artificial preparation delay", () => {
     expect(app).toContain('import AppRuntime from "./components/AppRuntime";');
-    expect(app).toContain("<AppRuntime><PageTransition><Router /></PageTransition></AppRuntime>");
+    expect(app).toContain("<PageTransition>");
+    expect(app).toContain("<Router />");
     expect(app).not.toContain("const [runtimeReady, setRuntimeReady]");
-    expect(app).toContain('className="streama-route-stage transition-opacity duration-300 opacity-100"');
+    expect(app).toContain("const { currentPath } = useNavigation();");
+    expect(app).toContain('className="streama-route-stage streama-route-enter"');
+    expect(app).toContain("key={currentPath}");
     expect(styles).toContain(".streama-route-stage");
+    expect(styles).toContain(".streama-route-enter");
     expect(app).not.toContain('isVisible ? "opacity-100" : "opacity-0"');
   });
 
@@ -58,18 +63,23 @@ describe("runtime shell integrity", () => {
 
   it("loads the companion overlay lazily so it cannot block the visible shell", () => {
     expect(runtime).toContain('const CompanionExperience = lazy(() => import("./CompanionExperience"));');
-    expect(runtime).toContain('const StreamaAssistant = lazy(() => import("./StreamaAssistant"));');
+    expect(runtime).not.toContain('const StreamaAssistant = lazy(() => import("./StreamaAssistant"));');
     expect(runtime).toContain('const LegalAcceptanceGate = lazy(() => import("./LegalAcceptanceGate"));');
-    expect(runtime).toContain("<Suspense fallback={null}><CompanionExperience /><StreamaAssistant /><LegalAcceptanceGate /></Suspense>");
+    expect(runtime).toContain("<Suspense fallback={null}><CompanionExperience /><LegalAcceptanceGate /></Suspense>");
   });
 
   it("uses bounded CSS roaming for the companion without browser timers and respects reduced motion", () => {
-    expect(companion).toContain('const roamingClass = companion?.roamingEnabled && !reducedMotion && !expanded ? "streama-companion-roam"');
+    expect(companion).toContain("const roaming = companion.roamingEnabled && !reducedMotion && !compactViewport && !expanded && !quiet");
+    expect(companion).toContain("window.innerWidth <= 639 || window.innerHeight <= 360");
     expect(companion).not.toContain("window.setInterval");
     expect(companion).not.toContain("window.setTimeout");
     expect(companion).not.toContain("Math.random()");
     expect(styles).toContain("@keyframes streama-companion-roam");
     expect(styles).toContain(".streama-companion-roam");
+    expect(styles).toContain("@media (max-width: 639px), (max-height: 360px)");
+    expect(styles).toContain("left: 32%;");
+    expect(styles).toContain("left: 68%;");
+    expect(styles).not.toContain("calc(36vw - 50%)");
     expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

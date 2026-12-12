@@ -9,7 +9,7 @@
 
 Streama’s companion is an **optional, authenticated, user-owned experience**. A member chooses one companion, gives it a display name, and grows that companion through server-verified Streama interactions. Each companion has exactly one distinct skill track: Lumina—Discovery Sense; Rhythmix—Queue Flow; SonicWing—Party Pulse; Harmonia—Social Harmony; and Echoform—Echo Memory.
 
-The companion appears across the authenticated application shell but is suppressed on payment, subscription, OAuth callback, and companion multiplayer routes. It can offer short contextual guidance, explain optional next steps, and present a server-allowlisted Streama destination. It cannot navigate, purchase, communicate with other members, alter a queue, issue an invitation, or change account settings unless the member explicitly initiates and confirms the relevant action.
+The companion appears across the authenticated application shell but is suppressed on payment, subscription, OAuth callback, and companion multiplayer routes. Its panel now provides the single user-facing conversation surface for both the pet and the separately persisted, optional Streama Assistant. The pet can offer short contextual guidance tied to its own skill, while the Assistant can explain optional next steps and present a server-allowlisted Streama destination. Neither role can navigate, purchase, communicate with other members, alter a queue, issue an invitation, or change account settings unless the member explicitly initiates and confirms the relevant action.
 
 ## Data and model boundaries
 

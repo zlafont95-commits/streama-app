@@ -59,7 +59,7 @@ export type SessionPayload = {
   name: string;
 };
 
-const EXCHANGE_TOKEN_PATH= ""
+const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
 const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfoWithJwt`;
 
@@ -103,7 +103,7 @@ class OAuthService {
     const { data } = await this.client.post<GetUserInfoResponse>(
       GET_USER_INFO_PATH,
       {
-        accessToken
+        accessToken: token.accessToken,
       }
     );
 
@@ -165,7 +165,7 @@ class SDKServer {
    * @example
    * const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
    */
-  async getUserInfo(accessToken: string) {
+  async getUserInfo(accessToken: string): Promise<GetUserInfoResponse> {
     const data = await this.oauthService.getUserInfoByToken({
       accessToken,
     } as ExchangeTokenResponse);

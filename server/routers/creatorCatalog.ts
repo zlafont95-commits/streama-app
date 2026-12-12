@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { creatorCatalogItems, notifications } from "../../drizzle/schema";
 import { getDb } from "../db";
-import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, router } from "../_core/trpc";
 import { notifyOwner } from "../_core/notification";
 import { storageGet, storagePut } from "../storage";
 
@@ -87,7 +87,7 @@ export const creatorCatalogRouter = router({
     return { id: Number(result[0].insertId), status: "submitted" as const };
   }),
 
-  getPlaybackUrl: publicProcedure.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
+  getPlaybackUrl: protectedProcedure.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Catalog storage is unavailable." });
     const [item] = await db.select({
@@ -100,7 +100,7 @@ export const creatorCatalogRouter = router({
       isNotNull(creatorCatalogItems.publishedAt),
     )).limit(1);
     if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "This media is unavailable for playback." });
-    const url = /^https?:\/\//i.test(item.storageKey) ? item.storageKey : (await storageGet(item.storageKey)).url;
+    const { url } = await storageGet(item.storageKey);
     return { mediaType: item.mediaType, url };
   }),
 

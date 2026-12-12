@@ -34,6 +34,11 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "../../..");
+const referralRouterSource = readFileSync(resolve(root, "server/routers/referrals.ts"), "utf8");
 
 describe('Referrals Router', () => {
   describe('generateReferralCode', () => {
@@ -73,6 +78,17 @@ describe('Referrals Router', () => {
       expect(referrerBonus).toBe(100);
       expect(referredUserBonus).toBe(50);
     });
+
+    it('creates both bonus notifications inside verified referral fulfillment', () => {
+      expect(referralRouterSource).toContain('await tx.insert(notifications).values([');
+      expect(referralRouterSource).toContain('type: "referral_bonus"');
+      expect(referralRouterSource).toContain('source: "verified_referral"');
+      expect(referralRouterSource).toContain('role: "referrer"');
+      expect(referralRouterSource).toContain('role: "referred_member"');
+      expect(referralRouterSource).toContain('type: "notification"');
+      expect(referralRouterSource).toContain('String(referral.referrerId)');
+      expect(referralRouterSource).toContain('String(ctx.user.id)');
+    });
   });
 
   describe('getStats', () => {
@@ -101,4 +117,3 @@ describe('Referrals Router', () => {
     });
   });
 });
-

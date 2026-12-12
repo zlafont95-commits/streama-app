@@ -169,7 +169,7 @@ export const externalIntegrationsRouter = router({
 
       await db
         .update(externalAppIntegrations)
-        .set({ isConnected: false, accessToken: null })
+        .set({ isConnected: false, accessToken: null, refreshToken: null, expiresAt: null })
         .where(
           and(
             eq(externalAppIntegrations.userId, ctx.user.id),

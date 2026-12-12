@@ -33,7 +33,7 @@ Follow `RAILWAY_ENVIRONMENT_VARIABLES.md` and `RAILWAY_LATEST_BUILD_DEPLOYMENT.m
 | Runtime | Node.js 22+ |
 | `NODE_ENV` | `production` |
 
-Do not set `PORT`; Railway supplies it. Do not save an empty `VITE_FRONTEND_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+Do not set `PORT`; Railway supplies it. Do not save an empty `VITE_FRONTEND_FORGE_API_KEY=` assignment, which caused the previous Railway variable-injection failure.
 
 ### 3. Validate the Deployed Service
 

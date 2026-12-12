@@ -235,19 +235,19 @@ DB_HOST=localhost
 DB_PORT=3306
 DB_NAME=streama
 DB_USER=streama_user
-DB_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+DB_PASSWORD=your_password
 
 # Redis
 REDIS_URL=redis://localhost:6379
 
 # Authentication
-JWT_SECRET= <REDACTED_FOR_USB_HANDOFF>
+JWT_SECRET=your-jwt-secret-min-32-chars
 OAUTH_SERVER_URL=https://oauth.example.com
 VITE_OAUTH_PORTAL_URL=https://portal.example.com
 
 # Payments
-STRIPE_SECRET_KEY= <REDACTED_FOR_USB_HANDOFF>
-STRIPE_WEBHOOK_SECRET= <REDACTED_FOR_USB_HANDOFF>
+STRIPE_SECRET_KEY=sk_live_xxx
+STRIPE_WEBHOOK_SECRET=whsec_xxx
 VITE_STRIPE_PUBLISHABLE_KEY=pk_live_xxx
 PAYPAL_MERCHANT_ID=your_merchant_id
 PAYPAL_MERCHANT_EMAIL=merchant@example.com
@@ -264,16 +264,16 @@ PORT=3000
 ```bash
 # Spotify
 SPOTIFY_CLIENT_ID=your_client_id
-SPOTIFY_CLIENT_SECRET= <REDACTED_FOR_USB_HANDOFF>
+SPOTIFY_CLIENT_SECRET=your_client_secret
 
 # Firebase (Push Notifications)
 FIREBASE_PROJECT_ID=your_project_id
-FIREBASE_PRIVATE_KEY= <REDACTED_FOR_USB_HANDOFF>
+FIREBASE_PRIVATE_KEY=your_private_key
 FIREBASE_CLIENT_EMAIL=your_client_email
 
 # AWS S3 (File Storage)
-AWS_ACCESS_KEY_ID= <REDACTED_FOR_USB_HANDOFF>
-AWS_SECRET_ACCESS_KEY= <REDACTED_FOR_USB_HANDOFF>
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
 AWS_REGION=us-east-1
 AWS_S3_BUCKET=streama-uploads
 ```
@@ -367,7 +367,7 @@ grafana:
   ports:
     - "3001:3000"
   environment:
-    - GF_SECURITY_ADMIN_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+    - GF_SECURITY_ADMIN_PASSWORD=admin
 ```
 
 ---

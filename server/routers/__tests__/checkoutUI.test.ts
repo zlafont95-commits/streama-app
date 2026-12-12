@@ -40,8 +40,15 @@ describe("pricing and checkout integration", () => {
     expect(checkoutSource).toContain("Stripe did not return a checkout URL");
   });
 
-  it("keeps incomplete providers from starting a checkout flow", () => {
+  it("keeps readiness failures unknown and prevents them from starting a checkout flow", () => {
+    expect(checkoutSource).toContain("stripeReadiness.isError || !stripeReadiness.data");
+    expect(checkoutSource).toContain("paypalReadiness.isError || !paypalReadiness.data");
+    expect(checkoutSource).toContain("const stripeAvailable = !stripeReadinessFailed");
+    expect(checkoutSource).toContain("const paypalAvailable = product && !paypalReadinessFailed");
+    expect(checkoutSource).toContain("Stripe readiness could not be checked. No payment has been started");
+    expect(checkoutSource).toContain("PayPal readiness could not be checked. No payment has been started");
     expect(checkoutSource).toContain("Stripe checkout is not configured yet");
     expect(checkoutSource).toContain("PayPal is not configured for this purchase yet");
+    expect(checkoutSource).toContain("Affected providers remain disabled");
   });
 });

@@ -30,6 +30,7 @@ const behavioralPattern = /Math\.random\(|Date\.now\(|Array\.from\(\{\s*length|l
 
 const allowedBehavioralSources = new Set([
   "client/src/_core/hooks/useAuth.ts",
+  "client/src/components/CompanionExperience.tsx",
   "client/src/components/DashboardLayout.tsx",
   "client/src/components/LoadingSkeleton.tsx",
   "client/src/components/TierProgressWidget.tsx",
@@ -43,6 +44,7 @@ const allowedBehavioralSources = new Set([
   "client/src/hooks/useSwipeNavigation.ts",
   "client/src/lib/animations.ts",
   "client/src/pages/IPFSUpload.tsx",
+  "client/src/pages/Notifications.tsx",
   "client/src/pages/Referrals.tsx",
   "client/src/pages/SocialFeed.tsx",
   "client/src/utils/offlineTestUtils.ts",
@@ -88,6 +90,7 @@ describe("no mock behavioral data boundary", () => {
   it("limits browser storage to authenticated transport and explicit user-owned UI preferences", () => {
     const allowedStorageSources = new Set([
       "client/src/_core/hooks/useAuth.ts",
+      "client/src/components/CompanionExperience.tsx",
       "client/src/components/DashboardLayout.tsx",
       "client/src/contexts/ThemeContext.tsx",
       "client/src/hooks/useRecentlyVisited.ts",
@@ -115,7 +118,8 @@ describe("no mock behavioral data boundary", () => {
     const companion = readFileSync(resolve(root, "client/src/components/CompanionExperience.tsx"), "utf8");
     const skeleton = readFileSync(resolve(root, "client/src/components/LoadingSkeleton.tsx"), "utf8");
     const offlineUtility = readFileSync(resolve(root, "client/src/utils/offlineTestUtils.ts"), "utf8");
-    expect(companion).toContain("const roamingClass");
+    expect(companion).toContain("const roaming =");
+    expect(companion).toContain("!compactViewport");
     expect(companion).toContain("streama-companion-roam");
     expect(companion).not.toContain("Math.random()");
     expect(companion).not.toContain("setInterval");

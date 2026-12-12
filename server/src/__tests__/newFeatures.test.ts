@@ -85,7 +85,7 @@ describe('API Keys Configuration Service', () => {
     const credentials = {
       platformId: 'spotify',
       clientId: 'test-client-id',
-      clientSecret: string
+      clientSecret: 'test-secret'
     };
     
     localStorageMock.setItem('musicstream_api_credentials', JSON.stringify([credentials]));
@@ -117,7 +117,7 @@ describe('API Keys Configuration Service', () => {
     };
     
     // Test valid credentials
-    const validResult = validateCredentials('spotify', { clientId: 'abc', clientSecret: string
+    const validResult = validateCredentials('spotify', { clientId: 'abc', clientSecret: 'xyz' });
     expect(validResult.valid).toBe(true);
     expect(validResult.errors).toHaveLength(0);
     

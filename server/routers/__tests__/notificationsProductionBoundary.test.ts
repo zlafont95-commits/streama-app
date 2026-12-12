@@ -17,8 +17,9 @@ const groupChatSource = readFileSync(resolve(root, "server/routers/groupChat.ts"
 describe("notification production boundary", () => {
   it("limits notification reads to the authenticated account and supports persisted unread filtering", () => {
     expect(routerSource).toContain("eq(notifications.userId, ctx.user.id)");
-    expect(routerSource).toContain("input.unreadOnly ? eq(notifications.isRead, false) : undefined");
-    expect(routerSource).toContain("orderBy(desc(notifications.createdAt))");
+    expect(routerSource).toContain('readState: z.enum(["all", "unread", "read"])');
+    expect(routerSource).toContain("input.type ? eq(notifications.type, input.type) : undefined");
+    expect(routerSource).toContain('input.sort === "oldest" ? asc(notifications.createdAt) : desc(notifications.createdAt)');
   });
 
   it("requires ownership for individual state changes and only bulk-updates the authenticated account", () => {
@@ -32,7 +33,7 @@ describe("notification production boundary", () => {
     expect(routerSource).not.toContain("create: protectedProcedure");
     expect(routerSource).not.toContain("db.insert(notifications).values");
     expect(pageSource).toContain("trpc.notifications.getAll.useQuery");
-    expect(pageSource).toContain("No persisted notifications yet");
+    expect(pageSource).toContain("No matching persisted notifications");
     expect(pageSource).not.toContain("const notifications = [");
   });
 
@@ -46,5 +47,8 @@ describe("notification production boundary", () => {
     expect(pageSource).toContain('useRealtimeSubscription({ channels: [], onUpdate: refreshNotifications })');
     expect(pageSource).toContain("utils.notifications.getUnreadCount.invalidate()");
     expect(pageSource).toContain("Live account notifications connected");
+    expect(pageSource).toContain("notification.actionUrl");
+    expect(pageSource).toContain("actionUrl.startsWith('/')");
+    expect(pageSource).not.toContain("window.location.assign('/notifications')");
   });
 });

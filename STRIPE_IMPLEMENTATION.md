@@ -6,6 +6,10 @@
 - ✅ StripeCheckout page created and connected to backend
 - ⏳ Payment workflow implementation in progress
 
+### Current production-boundary note
+
+The current Streama source verifies Stripe webhook signatures before handling provider events. Automated regression coverage verifies signed `payment_intent.payment_failed` and `checkout.session.expired` routing, account/payment matching, pending-to-failed idempotency, notification privacy, and recipient-only realtime invalidation. The provider sandbox and live-account checklist below remain owner-managed validation gates because they require an authenticated Stripe account and real provider webhook delivery; they must not be marked complete from source tests alone.
+
 ## Implementation Checklist
 
 ### 1. Database Schema (COMPLETED)
@@ -213,9 +217,9 @@ export default function PaymentSuccess() {
 ## Environment Variables
 
 ```
-STRIPE_SECRET_KEY= <REDACTED_FOR_USB_HANDOFF>
+STRIPE_SECRET_KEY=sk_test_...
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
-STRIPE_WEBHOOK_SECRET= <REDACTED_FOR_USB_HANDOFF>
+STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 ## Support

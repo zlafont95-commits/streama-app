@@ -38,6 +38,8 @@ describe("Drizzle migration metadata", () => {
     const snapshot10 = readJson<Snapshot>("meta/0010_snapshot.json");
     const snapshot11 = readJson<Snapshot>("meta/0011_snapshot.json");
     const snapshot12 = readJson<Snapshot>("meta/0012_snapshot.json");
+    const snapshot13 = readJson<Snapshot>("meta/0013_snapshot.json");
+    const snapshot14 = readJson<Snapshot>("meta/0014_snapshot.json");
 
     expect(snapshot1.prevId).toBe(snapshot0.id);
     expect(snapshot2.prevId).toBe(snapshot1.id);
@@ -51,12 +53,38 @@ describe("Drizzle migration metadata", () => {
     expect(snapshot10.prevId).toBe(snapshot9.id);
     expect(snapshot11.prevId).toBe(snapshot10.id);
     expect(snapshot12.prevId).toBe(snapshot11.id);
+    expect(snapshot13.prevId).toBe(snapshot12.id);
+    expect(snapshot14.prevId).toBe(snapshot13.id);
+    expect(snapshot14.tables).toEqual(snapshot13.tables);
     expect(
       readdirSync(resolve(drizzleRoot, "meta"))
         .filter(name => name.endsWith("_snapshot.json"))
         .sort(),
-    ).toEqual(["0000_snapshot.json", "0001_snapshot.json", "0002_snapshot.json", "0003_snapshot.json", "0004_snapshot.json", "0005_snapshot.json", "0006_snapshot.json", "0007_snapshot.json", "0008_snapshot.json", "0009_snapshot.json", "0010_snapshot.json", "0011_snapshot.json", "0012_snapshot.json"]);
+    ).toEqual(["0000_snapshot.json", "0001_snapshot.json", "0002_snapshot.json", "0003_snapshot.json", "0004_snapshot.json", "0005_snapshot.json", "0006_snapshot.json", "0007_snapshot.json", "0008_snapshot.json", "0009_snapshot.json", "0010_snapshot.json", "0011_snapshot.json", "0012_snapshot.json", "0013_snapshot.json", "0014_snapshot.json"]);
     expect(existsSync(resolve(drizzleRoot, "legacy-meta", "0004_snapshot.json"))).toBe(true);
+  });
+
+  it("registers the legacy roaming reset after the default change in the active db:push chain", () => {
+    const snapshot13 = readJson<Snapshot>("meta/0013_snapshot.json");
+    const snapshot14 = readJson<Snapshot>("meta/0014_snapshot.json");
+    const journal = readJson<Journal>("meta/_journal.json");
+    const drizzleMigration = readFileSync(resolve(drizzleRoot, "0013_companion_roaming_default_off.sql"), "utf8");
+    const activeResetMigration = readFileSync(resolve(drizzleRoot, "0014_companion_roaming_legacy_opt_out.sql"), "utf8");
+    const packageScripts = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")).scripts as Record<string, string>;
+
+    expect(snapshot13.tables?.user_companions?.columns?.roamingEnabled).toMatchObject({ default: false, notNull: true });
+    expect(journal.entries[13]).toMatchObject({ idx: 13, tag: "0013_companion_roaming_default_off" });
+    expect(journal.entries.map(entry => entry.idx)).toEqual(Array.from({ length: 15 }, (_, idx) => idx));
+    expect(journal.entries.at(-2)).toMatchObject({ idx: 13, tag: "0013_companion_roaming_default_off" });
+    expect(journal.entries.at(-1)).toMatchObject({ idx: 14, tag: "0014_companion_roaming_legacy_opt_out" });
+    for (const entry of journal.entries) {
+      expect(existsSync(resolve(drizzleRoot, `${entry.tag}.sql`))).toBe(true);
+    }
+    expect(drizzleMigration).toMatch(/ALTER TABLE `user_companions` MODIFY COLUMN `roamingEnabled` boolean NOT NULL DEFAULT false/i);
+    expect(activeResetMigration).toMatch(/UPDATE `user_companions` SET `roamingEnabled` = FALSE;/i);
+    expect(snapshot14.tables).toEqual(snapshot13.tables);
+    expect(packageScripts["db:push"]).toBe("drizzle-kit generate && drizzle-kit migrate");
+    expect(existsSync(resolve(drizzleRoot, "migrations/0039_companion_roaming_explicit_opt_in.sql"))).toBe(false);
   });
 
   it("captures the applied zero-default-points migration in the active baseline", () => {

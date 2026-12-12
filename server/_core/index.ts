@@ -76,7 +76,6 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
-  app.use("/media", express.static("/data/data/com.termux/files/home/storage/shared"));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   // tRPC API

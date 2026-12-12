@@ -7,10 +7,10 @@ services:
     container_name: streama-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-streama_root_password}
       MYSQL_DATABASE: ${DB_NAME:-streama}
       MYSQL_USER: ${DB_USER:-streama_user}
-      MYSQL_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      MYSQL_PASSWORD: ${DB_PASSWORD:-streama_password}
     ports:
       - "${DB_PORT:-3306}:3306"
     volumes:
@@ -19,7 +19,7 @@ services:
     networks:
       - streama-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-streama_root_password}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -59,8 +59,8 @@ services:
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-streama}
       DB_USER: ${DB_USER:-streama_user}
-      DB_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
-      DATABASE_URL: mysql://${DB_USER:-streama_user}:${DB_PASSWORD: <REDACTED_FOR_USB_HANDOFF>
+      DB_PASSWORD: ${DB_PASSWORD:-streama_password}
+      DATABASE_URL: mysql://${DB_USER:-streama_user}:${DB_PASSWORD:-streama_password}@db:3306/${DB_NAME:-streama}
       
       # Redis
       REDIS_HOST: redis
@@ -68,13 +68,13 @@ services:
       REDIS_URL: redis://redis:6379
       
       # JWT & Auth
-      JWT_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      JWT_SECRET: ${JWT_SECRET}
       OAUTH_SERVER_URL: ${OAUTH_SERVER_URL}
       VITE_OAUTH_PORTAL_URL: ${VITE_OAUTH_PORTAL_URL}
       
       # Stripe
-      STRIPE_SECRET_KEY: <REDACTED_FOR_USB_HANDOFF>
-      STRIPE_WEBHOOK_SECRET: <REDACTED_FOR_USB_HANDOFF>
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
       VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY}
       
       # PayPal
@@ -93,9 +93,9 @@ services:
       VITE_ANALYTICS_WEBSITE_ID: ${VITE_ANALYTICS_WEBSITE_ID}
       
       # Forge API
-      BUILT_IN_FORGE_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+      BUILT_IN_FORGE_API_KEY: ${BUILT_IN_FORGE_API_KEY}
       BUILT_IN_FORGE_API_URL: ${BUILT_IN_FORGE_API_URL}
-      VITE_FRONTEND_FORGE_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+      VITE_FRONTEND_FORGE_API_KEY: ${VITE_FRONTEND_FORGE_API_KEY}
       VITE_FRONTEND_FORGE_API_URL: ${VITE_FRONTEND_FORGE_API_URL}
       
     depends_on:

@@ -20,7 +20,7 @@ type Connection = { userId: number; ws: WebSocket };
 type RealtimeBroadcast = { channel: string; message: unknown };
 type RealtimeUserMessage = { userId: string; message: unknown };
 
-const PUBLIC_CHANNELS = new Set(["tracks", "videos", "podcasts", "playlists", "activity", "leaderboard", "presence", "trending", "watch-parties", "streaming-groups", "streams:live"]);
+const PUBLIC_CHANNELS = new Set(["tracks", "videos", "podcasts", "playlists", "activity", "leaderboard", "presence", "trending", "watch-parties", "streaming-groups"]);
 const OWNED_CHANNEL_PREFIXES = ["user:", "notifications:", "activity:", "achievements:", "payments:", "subscriptions:"];
 
 function isOwnChannel(channel: string, userId: number) {

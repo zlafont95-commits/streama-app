@@ -60,6 +60,8 @@ export default defineConfig({
       "server/__tests__/**/*.spec.ts",
       "client/src/components/**/*.test.ts",
       "client/src/components/**/*.spec.ts",
+      "client/src/components/**/*.test.tsx",
+      "client/src/components/**/*.spec.tsx",
     ],
     coverage: {
       provider: "v8",

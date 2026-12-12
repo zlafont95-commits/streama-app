@@ -41,4 +41,17 @@ describe("payment webhook hardening", () => {
     expect(webhookSource).toContain("fulfillVerifiedPayment");
     expect(fulfillmentSource).toContain('if (payment.status === "completed")');
   });
+
+  it("routes only signed Stripe payment failures into an account-scoped exactly-once notification transition", () => {
+    expect(webhookSource).toContain('event.type === "payment_intent.payment_failed"');
+    expect(webhookSource).toContain('event.type === "checkout.session.expired"');
+    expect(webhookSource).toContain("failPendingStripePayment");
+    expect(webhookSource).toContain('eq(payments.status, "pending")');
+    expect(webhookSource).toContain('set({ status: "failed" })');
+    expect(webhookSource).toContain('type: "system_alert"');
+    expect(webhookSource).toContain('source: "provider_payment_failure"');
+    expect(webhookSource).toContain("No entitlement was granted.");
+    expect(webhookSource).not.toContain("failure_reason");
+    expect(webhookSource).not.toContain("last_payment_error");
+  });
 });

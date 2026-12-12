@@ -24,8 +24,9 @@ import {
   userCompanions,
   users,
 } from "../../drizzle/schema";
-import { COMPANION_SKILL_BY_TYPE, type CompanionType } from "../../shared/companion";
+import { COMPANION_COLLECTIBLE_MIN_LEVEL, COMPANION_SKILL_BY_TYPE, getCompanionEvolution, isCompanionCollectibleEligible, type CompanionType } from "../../shared/companion";
 import { calculateRevenueSplit, rarityFromVerifiedStats, type PetCardPrintFinish } from "../../shared/petMemeCard";
+import { PET_NFT_PRODUCTS } from "../../shared/petNft";
 import { ENV } from "../_core/env";
 import { getDb } from "../db";
 import { uploadJSONToIPFS } from "./ipfsService";
@@ -34,6 +35,7 @@ const MARKETPLACE_UNAVAILABLE = "Pet MemeCard marketplace purchases and seller p
 const PRINT_UNAVAILABLE = "Pet MemeCard physical printing is unavailable until Streama has a verified print-fulfillment provider, shipping, tax, and refund workflow.";
 const GRADING_UNAVAILABLE = "Pet MemeCard grading is unavailable until Streama has a verified grading-provider workflow.";
 const HOLOGRAPH_UNAVAILABLE = "Physical holograph verification is unavailable until Streama has a verified production partner, signed identifier workflow, anti-replay controls, and fraud-resolution process.";
+const BLOCKCHAIN_UNAVAILABLE = "Blockchain minting, wallet connections, contracts, sales, and marketplace trades are unavailable while Streama completes the owner-approved network, wallet, metadata, marketplace, legal, moderation, and provider decisions.";
 
 function fingerprint(payload: unknown) {
   return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
@@ -91,11 +93,40 @@ export async function getPetMemeCardState(userId: number) {
   };
 }
 
+/** Read-only roadmap state; no wallet, token, contract, or transaction is created. */
+export async function getPetMemeCardReadiness(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const [companion] = await db.select().from(userCompanions).where(eq(userCompanions.userId, userId)).limit(1);
+  const threshold = { approved: true, minimumLevel: COMPANION_COLLECTIBLE_MIN_LEVEL, milestone: "Legend", source: "COMPANION_COLLECTIBLE_MINTING_PREREQUISITES.md" } as const;
+  const blockchain = { available: false, reason: BLOCKCHAIN_UNAVAILABLE } as const;
+  if (!companion) return { status: "locked" as const, threshold, companion: null, collectible: null, blockchain, products: PET_NFT_PRODUCTS, reason: "Choose a Streama companion before reviewing MemeCard readiness." };
+
+  const [collectible] = await db.select().from(companionCollectibles).where(and(eq(companionCollectibles.companionId, companion.id), eq(companionCollectibles.ownerId, userId))).limit(1);
+  const signatureSkill = COMPANION_SKILL_BY_TYPE[companion.petType as CompanionType];
+  const [skill] = await db.select().from(companionSkillProgress).where(and(eq(companionSkillProgress.companionId, companion.id), eq(companionSkillProgress.skill, signatureSkill))).limit(1);
+  let appearance: Record<string, string> | null = null;
+  try {
+    const parsed = companion.appearance ? JSON.parse(companion.appearance) as unknown : null;
+    if (parsed && typeof parsed === "object") {
+      const entries = Object.entries(parsed as Record<string, unknown>).filter(([key, value]) => ["accent", "badge", "variant"].includes(key) && typeof value === "string");
+      appearance = entries.length ? Object.fromEntries(entries.map(([key, value]) => [key, value as string])) : null;
+    }
+  } catch {
+    appearance = null;
+  }
+  const companionPreview = { id: companion.id, displayName: companion.displayName, petType: companion.petType, level: companion.level, affinity: companion.affinity, evolution: getCompanionEvolution(companion.level).current.key, signatureSkill, signatureSkillLevel: skill?.level ?? 1, appearance };
+  if (!isCompanionCollectibleEligible(companion.level)) return { status: "locked" as const, threshold, companion: companionPreview, collectible: null, blockchain, products: PET_NFT_PRODUCTS, reason: `Reach the approved Legend milestone at level ${COMPANION_COLLECTIBLE_MIN_LEVEL} through normal server-owned progression.` };
+  if (collectible?.status === "approved" && collectible.ownerConsentAt) return { status: "provider_approval_required" as const, threshold, companion: companionPreview, collectible: { status: collectible.status, ownerConsentAt: collectible.ownerConsentAt, metadataFingerprint: collectible.metadataFingerprint }, blockchain, products: PET_NFT_PRODUCTS, reason: "Your owner-approved off-chain preview is ready; no wallet, token, contract, sale, or trade is available." };
+  return { status: "eligible" as const, threshold, companion: companionPreview, collectible: collectible ? { status: collectible.status, ownerConsentAt: null, metadataFingerprint: null } : null, blockchain, products: PET_NFT_PRODUCTS, reason: "Your companion meets the approved readiness threshold. Review the display-safe preview and separately approve metadata readiness if desired." };
+}
+
 export async function mintPetMemeCard(userId: number, companionId: number) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const [companion] = await db.select().from(userCompanions).where(and(eq(userCompanions.id, companionId), eq(userCompanions.userId, userId))).limit(1);
   if (!companion) throw new Error("Choose a companion you own before creating a MemeCard");
+  if (!isCompanionCollectibleEligible(companion.level)) throw new Error(`Reach the approved level ${COMPANION_COLLECTIBLE_MIN_LEVEL} milestone before creating a MemeCard`);
   const [collectible] = await db.select().from(companionCollectibles).where(and(eq(companionCollectibles.companionId, companionId), eq(companionCollectibles.ownerId, userId), eq(companionCollectibles.status, "approved"))).limit(1);
   if (!collectible?.ownerConsentAt) throw new Error("Prepare and approve the companion collectible record before creating a MemeCard");
   const [existing] = await db.select().from(petMemeCards).where(eq(petMemeCards.companionId, companionId)).limit(1);

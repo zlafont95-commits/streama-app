@@ -155,7 +155,7 @@ describe('OAuth Service', () => {
   describe('Token Management', () => {
     it('should store OAuth token correctly', () => {
       const token = {
-        accessToken: string
+        accessToken: 'test_access_token',
         refreshToken: 'test_refresh_token',
         expiresAt: Date.now() + 3600000,
         tokenType: 'Bearer',
@@ -209,7 +209,7 @@ describe('OAuth Service', () => {
         email: 'test@example.com',
         connectedAt: new Date().toISOString(),
         token: {
-          accessToken: string
+          accessToken: 'token123',
           expiresAt: Date.now() + 3600000,
           tokenType: 'Bearer'
         }

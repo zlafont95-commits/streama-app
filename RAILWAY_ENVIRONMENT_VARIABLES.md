@@ -39,7 +39,7 @@ Add these when the corresponding Streama features are active in production.
 | Firebase and push | `FIREBASE_SERVICE_ACCOUNT_KEY`, `FIREBASE_WEB_CONFIG`, `VITE_FIREBASE_VAPID_KEY` |
 | Analytics | `VITE_ANALYTICS_ENDPOINT`, `VITE_ANALYTICS_WEBSITE_ID` |
 
-> **Critical Railway correction:** Do not submit `VITE_FRONTEND_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+> **Critical Railway correction:** Do not submit `VITE_FRONTEND_FORGE_API_KEY=` as an empty variable. The prior Railway deployment failed because an empty value was passed in invalid CLI-variable syntax. Either supply the secure configured value or omit the variable until a valid value is available.
 
 ## Step 3: LiveKit Video Calling
 

@@ -2,11 +2,11 @@
 
 > **Proprietary and confidential.** Copyright © 2026 **Zachary Lafontaine**. All rights reserved. Streama’s source code, assistant designs, prompts, models, documentation, and associated intellectual property may not be copied, modified, deployed, distributed, sublicensed, reverse engineered, or used commercially without Zachary Lafontaine’s prior written permission and a signed licensing agreement. Licensing inquiries: **zlafont95@gmail.com**.
 
-**Status:** Implemented production foundation, pending deployment and real-user validation. The existing pets and their unique skill tracks remain independent and unchanged.
+**Status:** Implemented production foundation with a unified companion-led interface, pending deployment and real-user validation. The existing pets and their unique skill tracks remain independent and unchanged.
 
 ## Product boundary
 
-The Streama Assistant is a **separate, optional, account-owned assistant** available across authenticated Streama features. It helps members understand the interface, find an appropriate internal feature, explain a visible state, and capture explicit preferences that the member has chosen to provide. It is not a pet, does not replace pets, and must not manipulate pet affinity, levels, experience, or any pet skill.
+The Streama Assistant is a **separate, optional, account-owned service presented inside the pet companion panel** across authenticated Streama features. Members now have one conversation surface: the pet can respond using its existing identity and skill track, while the Assistant can add bounded interface guidance when explicitly enabled. The Assistant is not a pet, does not replace pets, and must not manipulate pet affinity, levels, experience, or any pet skill. The two roles share only the member-entered message and fixed route category supplied for that request; their persistence, consent, and model boundaries remain separate.
 
 “Continuous learning” means that the assistant can update a small, persisted set of **member-approved preference signals and direct feedback** over time. It does not mean that Streama silently trains a model on members’ private content, performs background model fine-tuning, stores raw conversation logs by default, profiles members from undisclosed data, or shares learning signals across accounts.
 
@@ -18,7 +18,7 @@ The Streama Assistant is a **separate, optional, account-owned assistant** avail
 | Learning signals | The service may retain only explicit preference selections and explicit helpful/not-helpful feedback attributed to the signed-in member. |
 | Memory scope | Memory is private to one Streama account; it never includes another member’s data or a cross-account profile. |
 | Memory controls | The member can disable the assistant and clear every stored assistant preference or feedback signal. Clearing memory is a server-owned deletion and immediately prevents that data from being used for future assistant context. |
-| Prompt content | Prompts receive only the enabled state, explicit preferences, bounded feedback aggregates, the current internal route category, and the member’s current assistant message capped at 500 characters. |
+| Prompt content | Assistant prompts receive only the enabled state, explicit preferences, bounded feedback aggregates, the current fixed internal route category, and the member’s current message capped at 500 characters. Pet prompts remain governed by `COMPANION_AI_GOVERNANCE.md`; the Assistant never receives pet state or skill data. |
 | Prohibited prompt content | No payment data, provider credentials, raw private chat, private listening history, social relationship details, banking data, authentication data, unapproved catalog data, or personal data from other members may enter the prompt. |
 | Retention | Raw assistant messages and raw model responses are not saved as memory. Assistant preferences and feedback records remain only until the member clears them or disables the assistant. |
 
@@ -39,7 +39,7 @@ The assistant must not claim catalog availability, payment completion, licensing
 | Privacy | Contract tests prove excluded sensitive sources are not included in prompts. |
 | Action control | The UI presents only server-allowlisted internal destinations and requires a member confirmation click. |
 | Failure behavior | Model outages return a clear fallback without storing raw member input or provider details. |
-| Pet preservation | Regression coverage proves the assistant does not mutate companion state or replace the existing pet companion overlay. |
+| Pet preservation | Regression coverage proves the unified panel does not mutate companion state from Assistant actions, keeps the pet’s distinct skill controls, and removes the duplicate standalone overlay. |
 | Real-device validation | After deployment, validate keyboard, screen-reader, mobile, disabled, clear-memory, and model-fallback states. |
 
 ## Change control

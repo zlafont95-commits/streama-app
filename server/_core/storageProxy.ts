@@ -11,8 +11,8 @@ import { ENV } from "./env";
 
 /** Serve managed static-storage paths without exposing the Forge credential to browsers. */
 export function registerStorageProxy(app: Express) {
-  app.get("/manus-storage/*", async (req, res) => {
-    const key = (req.params as Record<string, string | undefined>)["0"];
+  app.get("/manus-storage/{*key}", async (req, res) => {
+    const key = (req.params as Record<string, string | undefined>).key;
     if (!key) {
       res.status(400).send("Missing storage key");
       return;

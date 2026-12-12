@@ -1,11 +1,3 @@
-import * as Sentry from "@sentry/react";
-
-Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
-  integrations: [Sentry.browserTracingIntegration()],
-  tracesSampleRate: 1.0,
-});
-
 /**
  * PROPRIETARY AND CONFIDENTIAL
  * 
@@ -48,7 +40,6 @@ import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
-import { getLoginUrl } from "./const";
 import "./index.css";
 import "./animations.css";
 // import { initializeMobileApp } from "./utils/mobile";
@@ -56,30 +47,29 @@ import "./animations.css";
 
 const queryClient = new QueryClient();
 
-const redirectToLoginIfUnauthorized = (error: unknown) => {
+const reportApiError = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
-  if (typeof window === "undefined") return;
-
-  const isUnauthorized = error.message === UNAUTHED_ERR_MSG;
-
-  if (!isUnauthorized) return;
-
-  window.location.href = getLoginUrl();
+  if (error.message === UNAUTHED_ERR_MSG) {
+    // Background queries must not navigate the whole preview. An unavailable
+    // OAuth endpoint or blocked session cookie would otherwise create a reload
+    // loop that looks like a client crash. Explicit login controls and protected
+    // routes retain responsibility for initiating authentication.
+    console.info("[API] Authentication required; waiting for explicit login.");
+  }
+  console.error("[API Query Error]", error);
 };
 
 queryClient.getQueryCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.query.state.error;
-    redirectToLoginIfUnauthorized(error);
-    console.error("[API Query Error]", error);
+    reportApiError(error);
   }
 });
 
 queryClient.getMutationCache().subscribe(event => {
   if (event.type === "updated" && event.action.type === "error") {
     const error = event.mutation.state.error;
-    redirectToLoginIfUnauthorized(error);
-    console.error("[API Mutation Error]", error);
+    reportApiError(error);
   }
 });
 

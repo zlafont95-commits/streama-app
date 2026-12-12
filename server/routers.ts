@@ -43,7 +43,6 @@ import { musicRouter } from "./routers/music";
 import { videoRouter } from "./routers/video";
 import { audioRouter } from "./routers/audio";
 import { castingRouter } from "./routers/casting";
-import { liveStreamsRouter } from "./routers/liveStreams";
 import { streamingRouter } from "./routers/streaming";
 import { feedRouter } from "./routers/feed";
 import { usersRouter } from "./routers/users";
@@ -110,7 +109,17 @@ export const appRouter = router({
   system: systemRouter,
 
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(({ ctx }) => {
+      if (!ctx.user) return null;
+
+      return {
+        ...ctx.user,
+        navigationAccess: {
+          admin: ctx.user.role === "admin",
+          owner: Boolean(process.env.OWNER_OPEN_ID) && ctx.user.openId === process.env.OWNER_OPEN_ID,
+        },
+      };
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const clearCookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, clearCookieOptions);
@@ -189,7 +198,6 @@ export const appRouter = router({
   petMemeCard: petMemeCardRouter,
   legal: legalRouter,
   externalServiceAdmin: externalServiceAdminRouter,
-  liveStreams: liveStreamsRouter,
 });
 
 export type AppRouter = typeof appRouter;

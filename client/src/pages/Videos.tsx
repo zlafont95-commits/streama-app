@@ -50,8 +50,6 @@ type LiveVideo = {
   title: string;
   channel?: string | null;
   thumbnail?: string | null;
-  videoUrl?: string | null;
-  streamUrl?: string | null;
   views?: number | null;
   duration?: number | null;
 };
@@ -61,7 +59,8 @@ export default function Videos() {
   const itemsPerPage = 12;
   // Fetch real-time live video data from tRPC
   const { data, isLoading, error } = trpc.realtimeContent.getVideos.useQuery(undefined, { staleTime: 30_000 });
-  const { data: playlists = [] } = trpc.playlist.getAll.useQuery(undefined, { staleTime: 30_000 });
+  const playlistsQuery = trpc.playlist.getAll.useQuery(undefined, { staleTime: 30_000 });
+  const playlists = playlistsQuery.data ?? [];
   const utils = trpc.useUtils();
   const { playMedia } = useMedia();
   const [lastLiveUpdate, setLastLiveUpdate] = useState<Date | null>(null);
@@ -80,12 +79,6 @@ export default function Videos() {
   const liveUpdates = useContentUpdates('video', refreshVideos);
   const playApprovedVideo = useCallback(async (item: GridItem) => {
     const id = Number(item.id);
-    const pubVid = (videosData?.data ?? []).find((v: any) => String(v.id) === item.id);
-    const directUrl = pubVid?.streamUrl || pubVid?.videoUrl;
-    if (directUrl) {
-      playMedia({ id: item.id, type: "video", title: item.title, artist: item.subtitle ?? "Internet Archive", url: directUrl, thumbnail: item.image });
-      return;
-    }
     if (!Number.isInteger(id) || id <= 0) return;
     setPlaybackError(null);
     try {
@@ -189,11 +182,14 @@ export default function Videos() {
           <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-violet-200/80">Your collection</p>
           <h2 className="text-lg font-bold text-white">Save “{selectedVideo.title}” to a playlist</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {playlists.length ? playlists.map(playlist => (
+            {playlistsQuery.isLoading ? <p className="text-sm text-white/60" role="status">Loading playlists…</p> : playlistsQuery.isError && !playlists.length ? <p className="text-sm text-rose-200" role="alert">Playlists are unavailable right now.</p> : playlists.length ? <>
+              {playlistsQuery.isError ? <p className="w-full text-sm text-rose-200" role="alert">Could not refresh playlists. Showing the available playlists already loaded.</p> : null}
+              {playlists.map(playlist => (
               <Button key={playlist.id} type="button" variant="secondary" disabled={updatePlaylist.isPending} onClick={() => void addVideoToPlaylist(playlist)}>
                 {playlist.name}
               </Button>
-            )) : <p className="text-sm text-white/60">Create a playlist first, then return to save this approved video.</p>}
+              ))}
+            </> : <p className="text-sm text-white/60">Create a playlist first, then return to save this approved video.</p>}
             <Button type="button" variant="ghost" onClick={() => setSelectedVideo(null)}>Cancel</Button>
           </div>
         </section>

@@ -11,7 +11,7 @@
 
 export interface PayPalConfig {
   clientId: string;
-  clientSecret: "",
+  clientSecret: string;
   mode: "sandbox" | "live";
 }
 
@@ -113,7 +113,7 @@ export async function testPayPalConnection(): Promise<boolean> {
 }
 
 async function callPayPal<T>(path: string, init: RequestInit): Promise<T> {
-  const accessToken= ""
+  const accessToken = await getPayPalAccessToken();
   const response = await fetch(`${getPayPalBaseUrl()}${path}`, {
     ...init,
     headers: {

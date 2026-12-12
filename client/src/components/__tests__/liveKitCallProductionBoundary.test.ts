@@ -18,7 +18,7 @@ describe("LiveKit call production boundary", () => {
   it("issues a short-lived room-scoped token only after accepted-invite and active-room checks", () => {
     expect(router).toContain("await requireAcceptedParticipant(input.callId, ctx.user.id)");
     expect(router).toContain("The host must start this call before you can join.");
-    expect(service).toContain("const TOKEN_TTL_SECONDS = 3600
+    expect(service).toContain("const TOKEN_TTL_SECONDS = 10 * 60");
     expect(service).toContain("roomJoin: true");
     expect(service).toContain("room: input.roomName");
   });
@@ -43,5 +43,24 @@ describe("LiveKit call production boundary", () => {
     expect(client).toContain("Online · available");
     expect(client).toContain("Availability hidden or offline");
     expect(client).toContain('if (update.type === "presence")');
+  });
+
+  it("fails closed and gives a safe recovery message when LiveKit signaling fails", () => {
+    expect(client).toContain("setLiveKitError(null)");
+    expect(client).toContain("joinRequested && !liveKitError");
+    expect(client).toContain("(!joinRequested || liveKitError)");
+    expect(client).toContain("LiveKit could not establish a secure media connection");
+    expect(client).toContain("Verify the server-side LiveKit URL and credentials before retrying.");
+    expect(client).toContain("void refreshCalls()");
+    expect(client).not.toContain("onError={error => toast.error(error.message)}");
+  });
+
+  it("exposes explicit connection state and reversible call controls", () => {
+    expect(client).toContain('"idle" | "requesting" | "connecting" | "connected" | "failed"');
+    expect(client).toContain('onConnected={() => setConnectionState("connected")}');
+    expect(client).toContain('setConnectionState("idle")');
+    expect(client).toContain("Leave call");
+    expect(client).toContain("End call");
+    expect(client).toContain("Audio and video are available only to accepted participants in this room.");
   });
 });

@@ -48,4 +48,32 @@ describe("Pet MemeCard production boundaries", () => {
     expect(service).toContain('eq(userFriendships.status, "accepted")');
     expect(service).toContain("Trade requests are limited to accepted Streama friends");
   });
+
+  it("exposes only a server-authoritative readiness preview and keeps blockchain actions unavailable", () => {
+    const router = read("server/routers/petMemeCard.ts");
+    const service = read("server/services/petMemeCardService.ts");
+    expect(router).toContain("readiness: petMemeCardProcedure");
+    expect(service).toContain("getPetMemeCardReadiness(userId: number)");
+    expect(service).toContain("eq(userCompanions.userId, userId)");
+    expect(service).toContain("COMPANION_COLLECTIBLE_MIN_LEVEL");
+    expect(service).toContain('available: false, reason: BLOCKCHAIN_UNAVAILABLE');
+    expect(service).not.toContain("walletAddress");
+    expect(service).not.toContain("tokenId");
+  });
+
+  it("rechecks actual owned-pet level before creating a private MemeCard", () => {
+    const service = read("server/services/petMemeCardService.ts");
+    const mint = service.slice(service.indexOf("export async function mintPetMemeCard("));
+    expect(mint.indexOf("isCompanionCollectibleEligible(companion.level)")).toBeGreaterThan(mint.indexOf("Choose a companion you own"));
+    expect(mint.indexOf("isCompanionCollectibleEligible(companion.level)")).toBeLessThan(mint.indexOf("const [collectible]"));
+  });
+
+  it("labels unavailable NFT actions without installing wallet or transaction handlers", () => {
+    const page = read("client/src/components/PetNftProductPaths.tsx");
+    expect(page).toContain('["Connect wallet", "Mint NFT", "List or transfer"]');
+    expect(page).toContain('disabled aria-describedby={reasonId}');
+    expect(page).toContain("off-chain record, not a blockchain token");
+    expect(page).toContain("NFT ownership does not grant copyright");
+    expect(page).toContain("no value, earnings or sale is guaranteed");
+  });
 });

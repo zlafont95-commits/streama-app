@@ -27,12 +27,12 @@ metadata:
   namespace: streama
 type: Opaque
 stringData:
-  JWT_SECRET: <REDACTED_FOR_USB_HANDOFF>
+  JWT_SECRET: "change-me-in-production"
   DATABASE_URL: "mysql://streama_user:password@mysql:3306/streama"
   REDIS_URL: "redis://:password@redis:6379"
-  STRIPE_SECRET_KEY: <REDACTED_FOR_USB_HANDOFF>
+  STRIPE_SECRET_KEY: "sk_live_..."
   PAYPAL_MERCHANT_ID: "merchant_id"
-  BUILT_IN_FORGE_API_KEY: <REDACTED_FOR_USB_HANDOFF>
+  BUILT_IN_FORGE_API_KEY: "api_key"
 
 ---
 # MySQL StatefulSet

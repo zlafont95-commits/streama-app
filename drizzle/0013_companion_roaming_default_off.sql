@@ -1,0 +1,1 @@
+ALTER TABLE `user_companions` MODIFY COLUMN `roamingEnabled` boolean NOT NULL DEFAULT false;

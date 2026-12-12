@@ -8,7 +8,7 @@ import { CatalogProvider, UnconfiguredCatalogProvider } from "./catalogProvider"
 export type TunedGlobalConfiguration = {
   apiBaseUrl: string | null;
   clientIdConfigured: boolean;
-  clientSecretConfigured: string
+  clientSecretConfigured: boolean;
   enabled: false;
   reason: string;
 };
@@ -16,7 +16,7 @@ export type TunedGlobalConfiguration = {
 export function getTunedGlobalConfiguration(): TunedGlobalConfiguration {
   const apiBaseUrl = process.env.TUNED_GLOBAL_API_BASE_URL?.trim() || null;
   const clientIdConfigured = Boolean(process.env.TUNED_GLOBAL_CLIENT_ID?.trim());
-  const clientSecretConfigured= ""
+  const clientSecretConfigured = Boolean(process.env.TUNED_GLOBAL_CLIENT_SECRET?.trim());
   return {
     apiBaseUrl,
     clientIdConfigured,

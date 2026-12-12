@@ -38,8 +38,18 @@ import fs from "fs";
 import { type Server } from "http";
 import { nanoid } from "nanoid";
 import path from "path";
-import { createServer as createViteServer } from "vite";
+import { createServer as createViteServer, type UserConfig } from "vite";
 import viteConfig from "../../vite.config";
+
+export async function resolveDevViteConfig(mode = process.env.NODE_ENV || "development"): Promise<UserConfig> {
+  const resolved = await viteConfig({
+    command: "serve",
+    mode,
+    isSsrBuild: false,
+    isPreview: false,
+  });
+  return resolved ?? {};
+}
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -48,15 +58,16 @@ export async function setupVite(app: Express, server: Server) {
     allowedHosts: true as const,
   };
 
+  const resolvedViteConfig = await resolveDevViteConfig();
   const vite = await createViteServer({
-    ...viteConfig,
+    ...resolvedViteConfig,
     configFile: false,
     server: serverOptions,
     appType: "custom",
   });
 
   app.use(vite.middlewares);
-  app.use("*", async (req, res, next) => {
+  app.use("/{*splat}", async (req, res, next) => {
     const url = req.originalUrl;
 
     try {
@@ -87,7 +98,7 @@ export function serveStatic(app: Express, staticRoot?: string) {
     staticRoot ??
     (process.env.NODE_ENV === "development"
       ? path.resolve(import.meta.dirname, "../..", "dist", "public")
-      : fs.existsSync(path.resolve(import.meta.dirname, "../../dist/public")) ? path.resolve(import.meta.dirname, "../../dist/public") : path.resolve(import.meta.dirname, "public"));
+      : path.resolve(import.meta.dirname, "public"));
   if (!fs.existsSync(distPath)) {
     console.error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`
@@ -108,7 +119,7 @@ export function serveStatic(app: Express, staticRoot?: string) {
   );
 
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
+  app.use("/{*splat}", (_req, res) => {
     res.setHeader("Cache-Control", "no-cache");
     res.sendFile(path.resolve(distPath, "index.html"));
   });

@@ -158,9 +158,10 @@
   }
 
   /* Tailwind's 50–200 shades are visually white on Onyx surfaces, so they are remapped to the secondary text role. */
-  [class*="text-"][class*="-50"],
-  [class*="text-"][class*="-100"],
-  [class*="text-"][class*="-200"] {
+  /* Explicit black text on bright actions must not match an unrelated pale background/border utility. */
+  [class*="text-"][class*="-50"]:not([class~="text-black"]),
+  [class*="text-"][class*="-100"]:not([class~="text-black"]),
+  [class*="text-"][class*="-200"]:not([class~="text-black"]) {
     color: var(--streama-text-secondary) !important;
   }
 
@@ -224,6 +225,95 @@
     background: linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 22%, transparent 76%, rgba(250, 204, 21, 0.045));
   }
 
+  .streama-home-hero {
+    isolation: isolate;
+    border-color: rgba(207, 250, 254, 0.18);
+    background: radial-gradient(ellipse at 88% 12%, rgba(34, 211, 238, 0.16), transparent 24rem), radial-gradient(ellipse at 72% 100%, rgba(139, 92, 246, 0.13), transparent 26rem), linear-gradient(128deg, rgba(24, 27, 39, 0.84), rgba(8, 10, 18, 0.76) 66%);
+    box-shadow: 0 26px 72px rgba(0, 0, 0, 0.38), 0 0 46px rgba(34, 211, 238, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .streama-home-hero::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(112deg, rgba(255, 255, 255, 0.045), transparent 31%, transparent 73%, rgba(103, 232, 249, 0.045));
+  }
+
+  .streama-home-brand-pill { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(34, 211, 238, 0.08); }
+
+  .streama-home-metrics {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(145deg, rgba(5, 7, 14, 0.62), rgba(15, 17, 29, 0.54));
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.075);
+    backdrop-filter: blur(20px) saturate(135%);
+    -webkit-backdrop-filter: blur(20px) saturate(135%);
+  }
+
+  .streama-home-stat {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.018));
+    padding: 0.85rem 0.45rem 0.8rem;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .streama-home-stat::before { position: absolute; top: 0; right: 1rem; left: 1rem; height: 1px; content: ""; background: linear-gradient(90deg, transparent, var(--home-accent, rgba(255, 255, 255, 0.45)), transparent); }
+  .streama-home-stat[data-home-tone="cyan"] { --home-accent: rgba(103, 232, 249, 0.85); }
+  .streama-home-stat[data-home-tone="violet"] { --home-accent: rgba(196, 181, 253, 0.85); }
+  .streama-home-stat[data-home-tone="rose"] { --home-accent: rgba(253, 164, 175, 0.85); }
+
+  .streama-home-panel {
+    --home-glow: rgba(34, 211, 238, 0.14);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-color: rgba(196, 181, 253, 0.16);
+    background: radial-gradient(ellipse at 100% 0%, var(--home-glow), transparent 30rem), linear-gradient(145deg, rgba(28, 32, 47, 0.82), rgba(9, 11, 20, 0.78));
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.085);
+  }
+
+  .streama-home-panel::before { position: absolute; z-index: 0; top: 0; right: 1.5rem; left: 1.5rem; height: 1px; pointer-events: none; content: ""; background: linear-gradient(90deg, transparent, var(--home-accent, rgba(103, 232, 249, 0.9)), transparent); }
+  .streama-home-panel > * { position: relative; z-index: 1; }
+  .streama-home-panel[data-home-tone="cyan"] { --home-glow: rgba(34, 211, 238, 0.14); --home-accent: rgba(103, 232, 249, 0.9); }
+  .streama-home-panel[data-home-tone="violet"] { --home-glow: rgba(167, 139, 250, 0.15); --home-accent: rgba(196, 181, 253, 0.9); }
+  .streama-home-panel[data-home-tone="rose"] { --home-glow: rgba(251, 113, 133, 0.13); --home-accent: rgba(253, 164, 175, 0.9); }
+  .streama-home-panel[data-home-tone="emerald"] { --home-glow: rgba(52, 211, 153, 0.12); --home-accent: rgba(110, 231, 183, 0.9); }
+
+  .streama-home-eyebrow { display: flex; align-items: center; gap: 0.55rem; }
+  .streama-home-eyebrow::before { width: 1.2rem; height: 1px; flex: 0 0 auto; content: ""; background: linear-gradient(90deg, var(--home-accent, rgba(103, 232, 249, 0.9)), transparent); }
+  .streama-home-launchpad-section[data-home-tone="cyan"] { --home-accent: rgba(103, 232, 249, 0.9); }
+
+  .streama-home-feature-card {
+    --home-glow: rgba(34, 211, 238, 0.13);
+    --home-accent: rgba(103, 232, 249, 0.65);
+    border-color: rgba(255, 255, 255, 0.12);
+    background: radial-gradient(ellipse at 100% 0%, var(--home-glow), transparent 20rem), linear-gradient(145deg, rgba(28, 32, 47, 0.84), rgba(9, 11, 20, 0.78));
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .streama-home-feature-card::before { position: absolute; top: 0; right: 1.4rem; left: 1.4rem; height: 1px; pointer-events: none; content: ""; background: linear-gradient(90deg, transparent, var(--home-accent), transparent); }
+  .streama-home-feature-card[data-home-tone="cyan"] { --home-glow: rgba(34, 211, 238, 0.13); --home-accent: rgba(103, 232, 249, 0.65); }
+  .streama-home-feature-card[data-home-tone="violet"] { --home-glow: rgba(167, 139, 250, 0.14); --home-accent: rgba(196, 181, 253, 0.68); }
+  .streama-home-feature-card[data-home-tone="amber"] { --home-glow: rgba(251, 191, 36, 0.13); --home-accent: rgba(252, 211, 77, 0.62); }
+  .streama-home-feature-card:hover, .streama-home-feature-card:focus-within { transform: translateY(-3px); border-color: color-mix(in srgb, var(--home-accent) 52%, rgba(255, 255, 255, 0.14)); box-shadow: 0 23px 48px rgba(0, 0, 0, 0.31), 0 0 28px color-mix(in srgb, var(--home-accent) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+
+  .streama-home-library-bar { border-color: rgba(196, 181, 253, 0.16); background: radial-gradient(ellipse at 100% 0%, rgba(167, 139, 250, 0.1), transparent 25rem), linear-gradient(145deg, rgba(24, 27, 39, 0.76), rgba(9, 11, 20, 0.7)); }
+  .streama-home-section-link, .streama-home-feature-link, .streama-home-library-link, .streama-home-primary-action, .streama-home-secondary-action { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 8px 20px rgba(0, 0, 0, 0.14); transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease; }
+  .streama-home-section-link:hover, .streama-home-feature-link:hover, .streama-home-library-link:hover, .streama-home-primary-action:hover, .streama-home-secondary-action:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 24px rgba(0, 0, 0, 0.22); }
+  .streama-home-activity-card { background: linear-gradient(145deg, rgba(25, 31, 44, 0.8), rgba(8, 11, 20, 0.72)); }
+  .streama-home-loading { border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 1.25rem; background: linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)); }
+  .streama-home-empty { border-color: rgba(196, 181, 253, 0.2); background: radial-gradient(ellipse at 50% 0%, rgba(167, 139, 250, 0.075), transparent 25rem), linear-gradient(145deg, rgba(28, 32, 47, 0.7), rgba(9, 11, 20, 0.68)); }
+  .streama-home-error { background: radial-gradient(ellipse at 50% 0%, rgba(251, 113, 133, 0.11), transparent 24rem), rgba(76, 5, 25, 0.18); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.075); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
   .glass-nav {
     border-color: rgba(250, 204, 21, 0.2);
     background: linear-gradient(115deg, rgba(5, 7, 14, 0.9), rgba(15, 17, 29, 0.74));
@@ -271,6 +361,32 @@
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.018), transparent 18%, transparent 82%, rgba(255, 255, 255, 0.018));
   }
 
+  .streama-app-shell :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+  }
+
+  .streama-skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    transform: translateY(-180%);
+    border-radius: 0.75rem;
+    background: #facc15;
+    color: #05060a;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+
+  .streama-skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  #streama-main-content {
+    scroll-margin-top: 5rem;
+  }
+
   /* Shared route-stage polish: feature pages retain their own layouts while inheriting one coordinated Onyx backdrop. */
   .streama-route-stage {
     position: relative;
@@ -299,6 +415,46 @@
     position: relative;
     z-index: 1;
   }
+
+  .streama-route-enter {
+    animation: streama-route-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .streama-skeleton {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(196, 181, 253, 0.12);
+    background: linear-gradient(135deg, rgba(37, 43, 64, 0.78), rgba(13, 17, 31, 0.82));
+  }
+
+  .streama-skeleton::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    background: linear-gradient(105deg, transparent 18%, rgba(250, 204, 21, 0.12) 44%, rgba(103, 232, 249, 0.16) 52%, transparent 78%);
+    transform: translateX(-100%);
+    animation: streama-skeleton-shimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .streama-pet-idle { animation: streama-pet-idle 3.2s ease-in-out infinite; }
+  .streama-pet-attack { animation: streama-pet-attack 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .streama-pet-defend, .streama-pet-shield { animation: streama-pet-shield 720ms ease-out both; }
+  .streama-pet-victory { animation: streama-pet-victory 1.6s ease-in-out infinite; }
+  .streama-pet-defeat { animation: streama-pet-defeat 900ms ease-in both; }
+  .streama-pet-breeding { animation: streama-pet-breeding 2.4s ease-in-out infinite; }
+  .streama-pet-evolve { animation: streama-pet-evolve 2.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .streama-companion-motion-lumina { animation: streama-companion-lumina 4s ease-in-out infinite; }
+  .streama-companion-motion-rhythmix { animation: streama-companion-rhythmix 2.8s ease-in-out infinite; }
+  .streama-companion-motion-sonicwing { animation: streama-companion-sonicwing 3.6s ease-in-out infinite; }
+  .streama-companion-motion-harmonia { animation: streama-companion-harmonia 4.4s ease-in-out infinite; }
+  .streama-companion-motion-echoform { animation: streama-companion-echoform 5s ease-in-out infinite; }
+  .streama-particle-idle { animation: streama-particle-idle 3.6s ease-in-out infinite; }
+  .streama-particle-burst { animation: streama-particle-burst 720ms ease-out both; }
+  .streama-particle-shield { animation: streama-particle-shield 1.2s ease-in-out infinite; }
+  .streama-particle-drift { animation: streama-particle-drift 3.8s ease-in-out infinite; }
+  .streama-particle-orbit { animation: streama-particle-orbit 2.8s linear infinite; transform-origin: center; }
+  .streama-particle-evolve { animation: streama-particle-evolve 2.5s ease-in-out infinite; }
 
   /* Normalize the most common page-card variants to the same glass family. */
   .streama-route-stage [class*="bg-slate-950/80"],
@@ -386,6 +542,45 @@
     }
   }
 }
+
+@keyframes streama-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes streama-skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes streama-pet-idle { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes streama-pet-attack { 0% { transform: translateX(0) scale(1); } 55% { transform: translateX(18px) scale(1.08); } 100% { transform: translateX(0) scale(1); } }
+@keyframes streama-pet-shield { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(103, 232, 249, 0)); } 50% { transform: scale(0.92); filter: drop-shadow(0 0 18px rgba(103, 232, 249, 0.55)); } }
+@keyframes streama-pet-victory { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-13px) rotate(-4deg); } 70% { transform: translateY(-4px) rotate(4deg); } }
+@keyframes streama-pet-defeat { from { transform: rotate(0) scale(1); opacity: 1; } to { transform: rotate(-12deg) scale(0.86); opacity: 0.76; } }
+@keyframes streama-pet-breeding { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.04); } }
+@keyframes streama-pet-evolve { 0% { transform: scale(0.82); opacity: 0.55; filter: brightness(1); } 45% { transform: scale(1.12); opacity: 1; filter: brightness(1.55) drop-shadow(0 0 22px rgba(250, 204, 21, 0.72)); } 100% { transform: scale(1); opacity: 1; filter: brightness(1); } }
+@keyframes streama-companion-lumina { 0%, 100% { transform: translateY(0) rotate(-1deg); filter: drop-shadow(0 0 3px rgba(196, 181, 253, 0.28)); } 50% { transform: translateY(-2px) rotate(1deg); filter: drop-shadow(0 0 7px rgba(196, 181, 253, 0.48)); } }
+@keyframes streama-companion-rhythmix { 0%, 100% { transform: scale(0.99); } 30%, 60% { transform: scale(1.025); } 45%, 75% { transform: scale(1); } }
+@keyframes streama-companion-sonicwing { 0%, 100% { transform: translateY(0) rotate(1deg); } 35% { transform: translateY(-2px) rotate(-2deg); } 70% { transform: translateY(1px) rotate(2deg); } }
+@keyframes streama-companion-harmonia { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes streama-companion-echoform { 0%, 100% { transform: translateY(0); opacity: 0.96; } 50% { transform: translateY(-1px); opacity: 1; } }
+@keyframes streama-particle-idle { 0%, 100% { transform: translateY(5px); opacity: 0.35; } 50% { transform: translateY(-8px); opacity: 0.9; } }
+@keyframes streama-particle-burst { from { transform: scale(0.2); opacity: 0; } 55% { transform: scale(1.4); opacity: 1; } to { transform: scale(1); opacity: 0.35; } }
+@keyframes streama-particle-shield { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.25); } }
+@keyframes streama-particle-drift { 0%, 100% { transform: translate(0, 0); opacity: 0.25; } 50% { transform: translate(10px, -14px); opacity: 0.8; } }
+@keyframes streama-particle-orbit { from { transform: rotate(0deg) translateX(8px) rotate(0deg); } to { transform: rotate(360deg) translateX(8px) rotate(-360deg); } }
+@keyframes streama-particle-evolve { 0%, 100% { transform: scale(0.65); opacity: 0.25; } 50% { transform: scale(1.45); opacity: 1; } }
 
 @keyframes app-bounce {
   0%, 100% {
@@ -639,24 +834,24 @@ textarea {
 
 @keyframes streama-companion-roam {
   0%, 100% {
-    left: 50%;
-    top: 50%;
-    transform: translate(calc(36vw - 50%), calc(34vh - 50%));
+    left: 68%;
+    top: 72%;
+    transform: translate(-50%, -50%);
   }
   30% {
-    left: 50%;
-    top: 50%;
-    transform: translate(calc(-36vw - 50%), calc(-34vh - 50%));
+    left: 32%;
+    top: 32%;
+    transform: translate(-50%, -50%);
   }
   60% {
-    left: 50%;
-    top: 50%;
-    transform: translate(calc(20vw - 50%), calc(-18vh - 50%));
+    left: 68%;
+    top: 28%;
+    transform: translate(-50%, -50%);
   }
   82% {
-    left: 50%;
-    top: 50%;
-    transform: translate(calc(-22vw - 50%), calc(16vh - 50%));
+    left: 38%;
+    top: 66%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -667,9 +862,39 @@ textarea {
   will-change: transform;
 }
 
+@media (max-width: 639px), (max-height: 360px) {
+  .streama-companion-roam {
+    animation: none;
+    left: auto;
+    top: auto;
+    right: 1rem;
+    bottom: 6rem;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .streama-route-stage::before {
     background-image: none;
+  }
+
+  .streama-route-enter,
+  .streama-skeleton::after,
+  .streama-pet-idle,
+  .streama-pet-attack,
+  .streama-pet-defend,
+  .streama-pet-shield,
+  .streama-pet-victory,
+  .streama-pet-defeat,
+  .streama-pet-breeding,
+  .streama-pet-evolve,
+  .streama-companion-motion-lumina,
+  .streama-companion-motion-rhythmix,
+  .streama-companion-motion-sonicwing,
+  .streama-companion-motion-harmonia,
+  .streama-companion-motion-echoform,
+  [class*="streama-particle-"] {
+    animation: none;
   }
 
   .glass-interactive {
@@ -682,9 +907,34 @@ textarea {
 
   .streama-companion-roam {
     animation: none;
-    left: 86%;
-    top: 84%;
-    transform: translate(-50%, -50%);
+    left: auto;
+    top: auto;
+    right: 1rem;
+    bottom: 6rem;
+    transform: none;
+  }
+
+  .streama-home-feature-card,
+  .streama-home-section-link,
+  .streama-home-feature-link,
+  .streama-home-library-link,
+  .streama-home-primary-action,
+  .streama-home-secondary-action {
+    transition: none;
+  }
+
+  .streama-home-feature-card:hover,
+  .streama-home-feature-card:focus-within,
+  .streama-home-section-link:hover,
+  .streama-home-feature-link:hover,
+  .streama-home-library-link:hover,
+  .streama-home-primary-action:hover,
+  .streama-home-secondary-action:hover {
+    transform: none;
+  }
+
+  .streama-home-loading svg {
+    animation: none !important;
   }
 }
 

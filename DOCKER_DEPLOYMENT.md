@@ -142,22 +142,22 @@ VITE_APP_LOGO=https://your-domain.com/logo.svg
 DATABASE_URL=mysql://user:password@mysql:3306/streama
 DB_NAME=streama
 DB_USER=streama_user
-DB_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+DB_PASSWORD=secure_password
 
 # Redis
 REDIS_URL=redis://:password@redis:6379
 
 # Authentication
-JWT_SECRET= <REDACTED_FOR_USB_HANDOFF>
+JWT_SECRET=your_secure_jwt_secret
 OAUTH_SERVER_URL=https://oauth.provider.com
 VITE_OAUTH_PORTAL_URL=https://oauth.provider.com/portal
 
 # Payments
-STRIPE_SECRET_KEY= <REDACTED_FOR_USB_HANDOFF>
+STRIPE_SECRET_KEY=sk_live_...
 PAYPAL_MERCHANT_ID=merchant_id
 
 # Manus APIs
-BUILT_IN_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+BUILT_IN_FORGE_API_KEY=your_api_key
 BUILT_IN_FORGE_API_URL=https://api.manus.im
 ```
 
@@ -168,7 +168,7 @@ BUILT_IN_FORGE_API_URL=https://api.manus.im
 SMTP_HOST=smtp.provider.com
 SMTP_PORT=587
 SMTP_USER=your-email@example.com
-SMTP_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+SMTP_PASSWORD=your-password
 
 # Analytics
 VITE_ANALYTICS_ENDPOINT=https://analytics.example.com

@@ -52,7 +52,8 @@ export default function StripeCheckout() {
   });
 
   const selectedProduct = catalog.data?.find(product => product.productType === selectedProductType);
-  const canCheckout = readiness.data?.configured === true && Boolean(selectedProduct) && !createCheckout.isPending;
+  const readinessFailed = readiness.isError || !readiness.data;
+  const canCheckout = !readiness.isLoading && !readinessFailed && readiness.data?.configured === true && Boolean(selectedProduct) && !createCheckout.isPending;
 
   return (
     <main className="mx-auto min-h-[60vh] w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
@@ -83,9 +84,10 @@ export default function StripeCheckout() {
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-cyan-200">Order summary</p>
             {selectedProduct ? <><h2 className="mt-4 text-xl font-bold">{selectedProduct.name}</h2><p className="mt-2 text-sm leading-6 text-slate-300">{selectedProduct.description}</p><p className="mt-5 text-3xl font-black text-white">{priceLabel(selectedProduct.amount, selectedProduct.currency, selectedProduct.recurringInterval)}</p></> : <p className="mt-4 text-sm text-slate-300">Select an available Stripe product to continue.</p>}
             <button type="button" disabled={!canCheckout} onClick={() => createCheckout.mutate({ productType: selectedProductType })} className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60">
-              {createCheckout.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Opening Stripe…</> : readiness.isLoading ? "Checking Stripe…" : readiness.data?.configured ? "Continue securely with Stripe" : "Stripe checkout unavailable"}
+              {createCheckout.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Opening Stripe…</> : readiness.isLoading ? "Checking Stripe…" : readinessFailed ? "Stripe readiness unknown" : readiness.data?.configured ? "Continue securely with Stripe" : "Stripe checkout unavailable"}
             </button>
-            {!readiness.isLoading && readiness.data?.configured !== true ? <p className="mt-3 text-center text-xs leading-5 text-amber-200" role="status">Stripe is not configured for this Streama environment. Please choose another payment method.</p> : null}
+            {!readiness.isLoading && readinessFailed ? <p className="mt-3 text-center text-xs leading-5 text-amber-200" role="status">Stripe readiness could not be checked. Checkout remains disabled; no payment has been started.</p> : null}
+            {!readiness.isLoading && !readinessFailed && readiness.data?.configured !== true ? <p className="mt-3 text-center text-xs leading-5 text-amber-200" role="status">Stripe checkout is not configured for this Streama environment. Checkout remains disabled.</p> : null}
             <a href={`/checkout?product=${selectedProductType}`} className="mt-4 block text-center text-sm font-semibold text-cyan-200 underline-offset-4 hover:underline">Choose another payment method</a>
             <div className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs leading-5 text-slate-300"><p className="flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-emerald-200" /> Stripe securely collects payment details; Streama never sees your card number.</p><p className="flex gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-emerald-200" /> Benefits are applied only after server-side verification of Stripe’s result.</p></div>
           </aside>

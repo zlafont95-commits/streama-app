@@ -53,7 +53,7 @@ export default function AdminDashboard() {
       </section>
       <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border border-border/60 bg-card/40 p-6">
         <div className="flex items-start gap-3"><ServerCog className="mt-0.5 h-5 w-5 text-cyan-300" /><div><h2 className="font-semibold text-foreground">External service settings</h2><p className="mt-1 text-sm text-muted-foreground">The application owner can review safe provider configuration status and launch gates without exposing credentials.</p></div></div>
-        <Link href="/admin/external-services" className="inline-flex items-center border border-cyan-300/30 bg-cyan-300/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Open owner controls</Link>
+        {user?.navigationAccess?.owner && <Link href="/admin/external-services" className="inline-flex items-center border border-cyan-300/30 bg-cyan-300/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">Open owner controls</Link>}
       </section>
     </main>
   );

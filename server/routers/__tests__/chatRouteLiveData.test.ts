@@ -27,6 +27,17 @@ describe("Chat route live data", () => {
     expect(router).toContain("realtimeManager.sendToUser(String(input.senderId)");
   });
 
+  it("creates a server-owned recipient notification without copying message content", () => {
+    expect(router).toContain("await db.insert(notifications).values");
+    expect(router).toContain('type: "message"');
+    expect(router).toContain('message: "You have a new Streama message."');
+    expect(router).toContain('source: "direct_message"');
+    expect(router).toContain("actionUrl: `/messages?userId=${ctx.user.id}`");
+    expect(router).toContain('type: "notification"');
+    expect(router).not.toContain("content: input.message");
+    expect(router).not.toContain("data: { source: \"direct_message\", message: input.message }");
+  });
+
   it("exposes an ephemeral typing signal that does not persist message text", () => {
     expect(router).toContain("typing: protectedProcedure");
     expect(router).toContain('type: "chat:typing"');

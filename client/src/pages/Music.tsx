@@ -56,7 +56,8 @@ type LiveTrack = {
 export default function Music() {
   // Fetch real-time live track data from tRPC
   const { data, isLoading, error } = trpc.realtimeContent.getTracks.useQuery(undefined, { staleTime: 30_000 });
-  const { data: playlists = [] } = trpc.playlist.getAll.useQuery(undefined, { staleTime: 30_000 });
+  const playlistsQuery = trpc.playlist.getAll.useQuery(undefined, { staleTime: 30_000 });
+  const playlists = playlistsQuery.data ?? [];
   const utils = trpc.useUtils();
   const { playMedia } = useMedia();
   const [lastLiveUpdate, setLastLiveUpdate] = useState<Date | null>(null);
@@ -75,12 +76,6 @@ export default function Music() {
   const liveUpdates = useContentUpdates('track', refreshMusic);
   const playApprovedTrack = useCallback(async (item: GridItem) => {
     const id = Number(item.id);
-    const pubTrack = (tracksData?.data ?? []).find((t: any) => String(t.id) === item.id);
-    const directUrl = pubTrack?.streamUrl || pubTrack?.audioUrl;
-    if (directUrl) {
-      playMedia({ id: item.id, type: "audio", title: item.title, artist: item.subtitle ?? "Jamendo Artist", url: directUrl, thumbnail: item.image });
-      return;
-    }
     if (!Number.isInteger(id) || id <= 0) return;
     setPlaybackError(null);
     try {
@@ -195,9 +190,12 @@ export default function Music() {
           <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200/75">Your collection</p>
           <h2 className="text-lg font-bold text-white">Save “{selectedTrack.title}” to a playlist</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {playlists.length ? playlists.map(playlist => (
+            {playlistsQuery.isLoading ? <p className="text-sm text-white/60" role="status">Loading playlists…</p> : playlistsQuery.isError && !playlists.length ? <p className="text-sm text-rose-200" role="alert">Playlists are unavailable right now.</p> : playlists.length ? <>
+              {playlistsQuery.isError ? <p className="w-full text-sm text-rose-200" role="alert">Could not refresh playlists. Showing the available playlists already loaded.</p> : null}
+              {playlists.map(playlist => (
               <Button key={playlist.id} type="button" variant="secondary" disabled={updatePlaylist.isPending} onClick={() => void addTrackToPlaylist(playlist)}>{playlist.name}</Button>
-            )) : <p className="text-sm text-white/60">Create a playlist first, then return to save this approved track.</p>}
+              ))}
+            </> : <p className="text-sm text-white/60">Create a playlist first, then return to save this approved track.</p>}
             <Button type="button" variant="ghost" onClick={() => setSelectedTrack(null)}>Cancel</Button>
           </div>
         </section>

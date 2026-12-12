@@ -1,6 +1,17 @@
+/*
+ * PROPRIETARY AND CONFIDENTIAL
+ *
+ * This file is part of MusicStream (Streama) - a proprietary music streaming platform.
+ * Copyright © 2026 Zachary Lafontaine. All rights reserved.
+ *
+ * Realtime multi-provider search is unavailable until Streama has licensed provider
+ * credentials and a durable, privacy-reviewed search-history implementation.
+ */
+
 import { z } from "zod";
 import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
-import { fetchPublicJamendoTracks, fetchPublicArchiveVideos } from "../services/publicCatalogService";
+
+const unavailableMessage = "Realtime provider search is unavailable until licensed provider integrations are configured.";
 
 const searchQuerySchema = z.object({
   query: z.string().min(1).max(100),
@@ -11,43 +22,21 @@ const searchQuerySchema = z.object({
 });
 
 export const realtimeSearchRouter = router({
-  search: publicProcedure.input(searchQuerySchema).query(async ({ input }) => {
-    const [tracks, videos] = await Promise.all([
-      input.type && input.type !== "track" ? Promise.resolve([]) : fetchPublicJamendoTracks(input.query, input.limit),
-      input.type && input.type !== "video" ? Promise.resolve([]) : fetchPublicArchiveVideos(input.query, Math.min(input.limit, 10)),
-    ]);
-    const results = [...tracks, ...videos].slice(input.offset, input.offset + input.limit);
-    return {
-      available: true,
-      message: "Live public catalog results",
-      query: input.query,
-      results,
-      total: results.length,
-    };
-  }),
+  search: publicProcedure.input(searchQuerySchema).query(({ input }) => ({
+    available: false,
+    message: unavailableMessage,
+    query: input.query,
+    results: [],
+    total: 0,
+  })),
 
   suggestions: publicProcedure
     .input(z.object({ query: z.string().min(1).max(100), limit: z.number().min(1).max(20).default(10) }).optional())
-    .query(async ({ input }) => {
-      if (!input?.query) return { available: true, message: "", suggestions: [] };
-      const tracks = await fetchPublicJamendoTracks(input.query, input.limit);
-      return {
-        available: true,
-        message: "",
-        suggestions: tracks.map((t) => `${t.title} - ${t.artist}`),
-      };
-    }),
+    .query(() => ({ available: false, message: unavailableMessage, suggestions: [] })),
 
   trending: publicProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(10) }).optional())
-    .query(async ({ input }) => {
-      const tracks = await fetchPublicJamendoTracks("electronic", input?.limit ?? 10);
-      return {
-        available: true,
-        message: "",
-        trending: tracks,
-      };
-    }),
+    .query(() => ({ available: false, message: unavailableMessage, trending: [] })),
 
   history: protectedProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(10) }).optional())
@@ -64,8 +53,8 @@ export const realtimeSearchRouter = router({
   })),
 
   stats: publicProcedure.input(z.void().optional()).query(() => ({
-    available: true,
-    message: "Public catalog active",
+    available: false,
+    message: unavailableMessage,
     cacheSize: 0,
     cachedSearches: 0,
   })),

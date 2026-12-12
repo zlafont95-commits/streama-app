@@ -5,6 +5,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getVisibleFeatureSections } from "@/lib/featureNavigation";
+import { isGlobalAiOverlaySensitiveRoute } from "@/lib/companionPresence";
 
 const projectFile = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
@@ -14,8 +16,7 @@ describe("consent-first companion multiplayer", () => {
   const router = projectFile("server/routers/companionMultiplayer.ts");
   const app = projectFile("client/src/App.tsx");
   const arena = projectFile("client/src/pages/CompanionMultiplayer.tsx");
-  const navigation = projectFile("client/src/components/YouTubeLayout.tsx");
-  const overlay = projectFile("client/src/components/CompanionExperience.tsx");
+  const navigation = getVisibleFeatureSections().flatMap(section => section.items);
 
   it("persists only consent-first presence, invitation, battle, lineage, and offspring records", () => {
     expect(schema).toContain('mysqlTable("companion_nearby_presence"');
@@ -85,8 +86,7 @@ describe("consent-first companion multiplayer", () => {
     expect(service).toContain("realtimeManager.sendToUser(String(invitation.inviterUserId)");
     expect(app).toContain('const CompanionMultiplayer = lazy(() => import("@/pages/CompanionMultiplayer"))');
     expect(app).toContain('path="/companion/multiplayer" component={CompanionMultiplayer}');
-    expect(navigation).toContain("label: 'Companion Arena'");
-    expect(navigation).toContain("route: '/companion/multiplayer'");
-    expect(overlay).toContain('"/companion/multiplayer"');
+    expect(navigation).toContainEqual(expect.objectContaining({ label: "Companion Arena", route: "/companion/multiplayer" }));
+    expect(isGlobalAiOverlaySensitiveRoute("/companion/multiplayer")).toBe(true);
   });
 });

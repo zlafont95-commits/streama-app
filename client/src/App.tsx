@@ -37,7 +37,8 @@ import { Route, Switch } from "wouter";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AppRuntime from "./components/AppRuntime";
-import { NavigationProvider } from "./contexts/NavigationContext";
+import FeatureRouteAccessGate from "./components/FeatureRouteAccessGate";
+import { NavigationProvider, useNavigation } from "./contexts/NavigationContext";
 
 // Route-level lazy loading keeps the first visit focused on the requested view.
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -118,6 +119,7 @@ const TasksRewards = lazy(() => import("@/pages/TasksRewards"));
 const CompanionDashboard = lazy(() => import("@/pages/CompanionDashboard"));
 const CompanionMultiplayer = lazy(() => import("@/pages/CompanionMultiplayer"));
 const CompanionCollectible = lazy(() => import("@/pages/CompanionCollectible"));
+const PetMarketplace = lazy(() => import("@/pages/PetMarketplace"));
 const DJMode = lazy(() => import("@/pages/DJMode"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const UserManagement = lazy(() => import("@/pages/UserManagement"));
@@ -154,8 +156,10 @@ function AppShellLoadingFallback() {
 }
 
 function PageTransition({ children }: { children: React.ReactNode }) {
+  const { currentPath } = useNavigation();
+
   return (
-    <div className="streama-route-stage transition-opacity duration-300 opacity-100">
+    <div key={currentPath} className="streama-route-stage streama-route-enter" data-route-path={currentPath}>
       {children}
     </div>
   );
@@ -164,7 +168,8 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 function Router() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
-      <Switch>
+      <FeatureRouteAccessGate>
+        <Switch>
         {/* Core Navigation */}
         <Route path="/" component={Home} />
         <Route path="/music" component={Music} />
@@ -272,6 +277,7 @@ function Router() {
         <Route path="/companion" component={CompanionDashboard} />
         <Route path="/companion/multiplayer" component={CompanionMultiplayer} />
         <Route path="/companion/collectible" component={CompanionCollectible} />
+        <Route path="/companion/marketplace" component={PetMarketplace} />
         <Route path="/memecards" component={PetMemeCards} />
         <Route path="/memecards/market" component={PetMemeCards} />
         <Route path="/memecards/trade" component={PetMemeCards} />
@@ -287,7 +293,8 @@ function Router() {
 
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
-      </Switch>
+        </Switch>
+      </FeatureRouteAccessGate>
     </Suspense>
   );
 }
@@ -295,7 +302,13 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <NavigationProvider><AppRuntime><PageTransition><Router /></PageTransition></AppRuntime></NavigationProvider>
+      <NavigationProvider>
+        <AppRuntime>
+          <PageTransition>
+            <Router />
+          </PageTransition>
+        </AppRuntime>
+      </NavigationProvider>
     </ErrorBoundary>
   );
 }
