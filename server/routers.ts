@@ -128,7 +128,7 @@ export const appRouter = router({
     }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const clearCookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, clearCookieOptions);
+      ctx.res.clearCookie(COOKIE_NAME, { ...clearCookieOptions, maxAge: -1 });
       return {
         success: true,
       } as const;

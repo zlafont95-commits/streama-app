@@ -9,8 +9,8 @@ const registeredModules = [...registry.matchAll(/from "\.\/routers\/([^"]+)"/g)]
 
 describe("full integration readiness matrix", () => {
   it("covers every active feature-router integration in the documented 35-plus platform inventory", () => {
-    expect(registeredModules).toHaveLength(66);
-    expect(matrix).toContain("**66 active feature-router modules**");
+    expect(registeredModules).toHaveLength(68);
+    expect(matrix).toContain("**68 active feature-router modules**");
     registeredModules.forEach(module => expect(matrix).toContain(`\`${module}\``));
   });
 

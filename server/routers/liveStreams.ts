@@ -21,7 +21,7 @@ export const liveStreamsRouter = router({
    */
   listLive: publicProcedure.query(async () => {
     const db = await getDb();
-    if (!db) return [];
+    if (!db) throw new Error("Database not available");
 
     const rows = await db
       .select()

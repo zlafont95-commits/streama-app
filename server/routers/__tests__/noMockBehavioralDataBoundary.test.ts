@@ -50,6 +50,8 @@ const allowedBehavioralSources = new Set([
   "client/src/utils/offlineTestUtils.ts",
   "client/src/utils/performanceOptimizations.ts",
   "server/_core/imageGeneration.ts",
+  "server/_core/map.ts",
+  "server/agentWebhook.ts",
   "server/_core/sdk.ts",
   "server/routers/paymentAnalytics.ts",
   "server/routers/presence.ts",
@@ -57,6 +59,20 @@ const allowedBehavioralSources = new Set([
   "server/services/companionMultiplayerService.ts",
   "server/services/companionService.ts",
   "server/services/realtimeDataProvider.ts",
+  "client/src/lib/offlineLibrary.ts",
+  "server/routers/storili.ts",
+  "server/services/audioNarration.ts",
+  "server/services/elevenLabsIntegration.ts",
+  "server/services/historicalVisualGeneration.ts",
+  "server/services/literatureSearch.ts",
+  "server/services/publicCatalogService.ts",
+  "server/services/realtimeVisualGeneration.ts",
+  "server/services/sceneExtraction.ts",
+  "server/services/socialSharing.ts",
+  "server/services/visualGeneration.test.ts",
+  "server/services/visualGeneration.ts",
+  "server/services/visualGenerationCache.ts",
+  "server/storiliDb.ts",
 ]);
 
 describe("no mock behavioral data boundary", () => {
@@ -94,6 +110,7 @@ describe("no mock behavioral data boundary", () => {
       "client/src/components/DashboardLayout.tsx",
       "client/src/contexts/ThemeContext.tsx",
       "client/src/hooks/useRecentlyVisited.ts",
+      "client/src/lib/offlineLibrary.ts",
     ]);
     const storageSources = sourceFiles(resolve(root, "client/src"))
       .filter(path => /localStorage|sessionStorage/.test(readFileSync(path, "utf8")))

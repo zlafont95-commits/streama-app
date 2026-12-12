@@ -3,7 +3,7 @@
 > **Proprietary and confidential.** Copyright © 2026 **Zachary Lafontaine**. All rights reserved. Streama software, integrations, operational documentation, and intellectual property may not be copied, modified, deployed, distributed, sublicensed, reverse engineered, or used commercially without Zachary Lafontaine’s prior written permission and a signed licensing agreement. Licensing inquiries: **zlafont95@gmail.com**.
 
 **Audit date:** August 23, 2026  
-**Inventory scope:** **66 active feature-router modules**, plus core runtime platforms.
+**Inventory scope:** **68 active feature-router modules**, plus core runtime platforms.
 **Evidence:** [router registry](server/routers.ts), [production contract inventory](ACTIVE_ROUTER_PRODUCTION_CONTRACTS.md), [current launch gates](CURRENT_LAUNCH_TODO.md), [launch blockers](LAUNCH_BLOCKERS.md).
 
 ## How to interpret this matrix
@@ -17,13 +17,13 @@
 
 > A **repository-verified** status is not a claim that an external platform is active. Streama does not use mock catalog, rights, payment, or social outcomes in production behavior.
 
-## 66 active feature-router modules
+## 68 active feature-router modules
 
 | Integration family | Exact active router modules | Current production boundary | Required live proof or owner action |
 |---|---|---|---|
 | Accounts, identity, profiles, and safety | `users`, `userProfile`, `presence`, `safety`, `notifications`, `referrals` | **Repository verified** persisted and authorization-scoped contracts. Presence remains consent-limited. | Deploy over HTTPS and validate with separate accounts; keep consent and account authorization intact. |
-| Core media and personal library | `music`, `video`, `audio`, `streaming`, `playlist`, `playlistLibrary`, `likedSongs`, `history`, `creatorCatalog` | Persisted personal/library contracts are repository verified. Public/licensed catalog availability is not implied. | Supply authorized, persisted media or a licensed catalog provider before customer-facing catalog claims. |
-| Streaming, casting, and creator experiences | `musicStreaming`, `videoStreaming`, `musicStreamingFeatures`, `casting`, `djMode`, `podcast` | Playback uses explicit provider/persisted prerequisites; unsupported catalog availability fails closed. | Validate authorized media playback and device casting on deployed devices. |
+| Core media and personal library | `music`, `storili`, `video`, `audio`, `streaming`, `playlist`, `playlistLibrary`, `likedSongs`, `history`, `creatorCatalog` | Persisted personal/library contracts are repository verified. Public/licensed catalog availability is not implied. | Supply authorized, persisted media or a licensed catalog provider before customer-facing catalog claims. |
+| Streaming, casting, and creator experiences | `musicStreaming`, `liveStreams`, `videoStreaming`, `musicStreamingFeatures`, `casting`, `djMode`, `podcast` | Playback uses explicit provider/persisted prerequisites; unsupported catalog availability fails closed. | Validate authorized media playback and device casting on deployed devices. |
 | Search and discovery | `webSearch`, `searchDiscovery`, `advancedSearch`, `searchDiscoveryFeatures`, `realtimeSearch` | **Explicitly unavailable or persisted-only** where no authorized live catalog search is available. | Integrate and validate an approved catalog/search provider; do not invent results. |
 | Social, feed, chat, and groups | `feed`, `social`, `chat`, `groupChat`, `socialMessagingFeatures`, `friendActivity`, `invites`, `watchParty`, `collaborativeQueue` | Authenticated persisted records and private realtime invalidations are repository verified; retired provider-dependent messaging remains unavailable. | Multi-account deployment validation with privacy-scoped data and consented relationships. |
 | Engagement and analytics | `analytics`, `advancedPoints`, `achievements`, `engagement`, `engagementFeatures`, `adminAnalytics` | Persisted analytics and points contracts are repository verified; no fabricated activity data is permitted. | Validate real account events, retention, and administrator authorization after deployment. |
