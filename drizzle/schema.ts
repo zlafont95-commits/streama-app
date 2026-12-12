@@ -1661,3 +1661,4 @@ export const userLegalAcceptances = mysqlTable("user_legal_acceptances", {
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
 });
 export type UserLegalAcceptance = typeof userLegalAcceptances.$inferSelect;
+export * from "./storiliSchema";

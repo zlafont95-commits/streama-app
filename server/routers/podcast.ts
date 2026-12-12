@@ -194,25 +194,59 @@ export const podcastRouter = router({
    * Get Episodes in Series
    */
   getSeriesEpisodes: publicProcedure
-    .input(z.object({ seriesId: z.number() }))
+    .input(z.object({
+      seriesId: z.number().optional(),
+      podcastId: z.number().optional(),
+      limit: z.number().optional(),
+      offset: z.number().optional(),
+    }))
     .query(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Podcast episodes are unavailable." });
+
+      if (input.podcastId !== undefined) {
+        const rows = await db
+          .select({
+            episode: podcastEpisodes,
+            podcastTitle: podcasts.title,
+            coverArtUrl: podcasts.coverArtUrl,
+          })
+          .from(podcastEpisodes)
+          .innerJoin(podcasts, eq(podcastEpisodes.podcastId, podcasts.id))
+          .where(eq(podcastEpisodes.podcastId, input.podcastId))
+          .limit(input.limit ?? 100)
+          .offset(input.offset ?? 0);
+
+        return rows.map((r) => ({
+          ...r.episode,
+          episodeOrderInSeries: r.episode.episodeNumber ?? 0,
+          podcastTitle: r.podcastTitle,
+          coverArtUrl: r.coverArtUrl,
+        }));
+      }
 
       const episodes = await db
         .select({
           episode: podcastEpisodes,
           order: episodeSeries.episodeOrderInSeries,
+          podcastTitle: podcasts.title,
+          coverArtUrl: podcasts.coverArtUrl,
         })
         .from(episodeSeries)
         .innerJoin(
           podcastEpisodes,
           eq(episodeSeries.episodeId, podcastEpisodes.id)
         )
-        .where(eq(episodeSeries.seriesId, input.seriesId))
+        .innerJoin(podcasts, eq(podcastEpisodes.podcastId, podcasts.id))
+        .where(eq(episodeSeries.seriesId, input.seriesId ?? 0))
         .orderBy(episodeSeries.episodeOrderInSeries);
 
-      return episodes;
+      return episodes.map((r) => ({
+        ...r.episode,
+        episodeOrderInSeries: r.order,
+        podcastTitle: r.podcastTitle,
+        coverArtUrl: r.coverArtUrl,
+      }));
     }),
 
   /**

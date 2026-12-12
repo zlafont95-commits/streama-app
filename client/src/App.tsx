@@ -165,6 +165,17 @@ function PageTransition({ children }: { children: React.ReactNode }) {
   );
 }
 
+
+const BookDetail = lazy(() => import("@/pages/BookDetail"));
+const Library = lazy(() => import("@/pages/Library"));
+const CreationsHistory = lazy(() => import("@/pages/CreationsHistory"));
+const Recommendations = lazy(() => import("@/pages/Recommendations"));
+const HistorySearch = lazy(() => import("@/pages/HistorySearch"));
+const Bookmarks = lazy(() => import("@/pages/Bookmarks"));
+const VisualMetrics = lazy(() => import("@/pages/VisualMetrics"));
+const BookSearchResults = lazy(() => import("@/pages/SearchResults"));
+const PodcastEpisode = lazy(() => import("@/pages/PodcastEpisode"));
+
 function Router() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>

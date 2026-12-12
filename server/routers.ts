@@ -1,3 +1,8 @@
+import { storiliRouters } from "./routers/storili";
+const { system: _sSys, auth: _sAuth, audio: storiliAudio, history: storiliHistory,
+  subscription: storiliSubscription,
+  ...storiliRest
+} = storiliRouters;
 /**
  * PROPRIETARY AND CONFIDENTIAL
  * 
@@ -33,6 +38,7 @@
  * Last Updated: April 17, 2026
  */
 
+import { liveStreamsRouter } from "./routers/liveStreams";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -198,6 +204,11 @@ export const appRouter = router({
   petMemeCard: petMemeCardRouter,
   legal: legalRouter,
   externalServiceAdmin: externalServiceAdminRouter,
+  liveStreams: liveStreamsRouter,
+  ...storiliRest,
+  storiliAudio,
+  storiliHistory,
+  storiliSubscription,
 });
 
 export type AppRouter = typeof appRouter;
