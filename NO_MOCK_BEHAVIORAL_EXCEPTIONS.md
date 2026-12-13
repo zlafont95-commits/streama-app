@@ -8,7 +8,7 @@ This record classifies the residual `Math.random`, `Array.from`, `Date.now`, bro
 
 | Surface | Finding | Classification | Data boundary |
 |---|---|---|---|
-| `CompanionExperience` | CSS-only reduced-motion-aware roaming | Presentation-only movement for the account’s persisted companion | Does not create or alter companion records, skills, levels, or outcomes |
+| `CompanionExperience` | CSS-only reduced-motion-aware roaming; per-account defer, quiet, and hide preferences | Presentation-only movement and user-owned UI preferences | Does not create or alter companion identity, appearance, skills, levels, XP, affinity, or outcomes; roaming opt-in stays server-authoritative |
 | Skeleton, sidebar, slider components | Generated DOM placeholders and widths | Loading/layout rendering only | Does not render real content rows or persist data |
 | Theme and sidebar layout | Browser storage | User-owned appearance and layout preference | Not an account statistic, provider result, or notification state |
 | Recently visited hook | Browser storage and current timestamp | User’s actual local navigation history | Records only the current route visit, never generated catalog or account activity |

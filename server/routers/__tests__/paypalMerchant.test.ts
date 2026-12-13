@@ -41,7 +41,17 @@
 
 import { describe, it, expect } from 'vitest';
 
-describe('PayPal Merchant Configuration', () => {
+// These legacy assertions inspect configured live merchant identity; they are
+// not deterministic unit tests. Keep ordinary release checks independent of
+// account configuration and require an explicit live-check opt-in.
+const canCheckLiveMerchantConfiguration =
+  process.env.RUN_PAYPAL_LIVE_MERCHANT_CONFIG_CHECK === 'true' &&
+  process.env.PAYPAL_MODE === 'live' &&
+  Boolean(process.env.PAYPAL_MERCHANT_EMAIL && process.env.PAYPAL_MERCHANT_ID);
+
+const merchantConfigurationSuite = canCheckLiveMerchantConfiguration ? describe : describe.skip;
+
+merchantConfigurationSuite('PayPal Merchant Configuration', () => {
   it('should have merchant email configured', () => {
     const merchantEmail = process.env.PAYPAL_MERCHANT_EMAIL;
     expect(merchantEmail).toBeDefined();

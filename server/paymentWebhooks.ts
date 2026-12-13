@@ -9,8 +9,8 @@
 import type { Express, Request, Response } from "express";
 import express from "express";
 import type Stripe from "stripe";
-import { eq } from "drizzle-orm";
-import { payments, users } from "../drizzle/schema";
+import { and, eq } from "drizzle-orm";
+import { notifications, payments, users } from "../drizzle/schema";
 import { getDb } from "./db";
 import { verifyPayPalWebhook } from "./paypal";
 import { verifyWebhookSignature } from "./stripe";
@@ -66,6 +66,44 @@ async function findPaymentForPayPal(userId: number, identifiers: { orderId?: str
   return { db, payment };
 }
 
+async function failPendingStripePayment(
+  userId: number,
+  identifiers: { paymentIntentId?: string; sessionId?: string },
+  source: "stripe_payment_intent_failed" | "stripe_checkout_expired",
+) {
+  const { db, payment } = await findPaymentForStripe(userId, identifiers);
+  if (!payment) throw new Error("No local payment matches this Stripe failure event.");
+
+  const transitioned = await db.transaction(async tx => {
+    const updateResult = await tx
+      .update(payments)
+      .set({ status: "failed" })
+      .where(and(eq(payments.id, payment.id), eq(payments.status, "pending")));
+
+    if (!updateResult[0]?.affectedRows) return false;
+
+    await tx.insert(notifications).values({
+      userId,
+      type: "system_alert",
+      title: "Payment not completed",
+      message: "Your Stripe payment could not be completed. No entitlement was granted.",
+      actionUrl: "/payment-history",
+      metadata: JSON.stringify({ source, status: "failed" }),
+    });
+    return true;
+  });
+
+  if (!transitioned) return false;
+
+  emitPaymentInvalidation(userId, "verified_provider");
+  realtimeManager.sendToUser(String(userId), {
+    type: "notification",
+    action: "created",
+    data: { source: "provider_payment_failure" },
+  });
+  return true;
+}
+
 async function handleStripeEvent(event: Stripe.Event) {
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
@@ -85,6 +123,22 @@ async function handleStripeEvent(event: Stripe.Event) {
     const { db, payment } = await findPaymentForStripe(userId, { paymentIntentId: intent.id });
     if (!payment) throw new Error("No local payment matches this Stripe PaymentIntent.");
     await fulfillVerifiedPayment({ db, payment, userId });
+    return;
+  }
+
+  if (event.type === "payment_intent.payment_failed") {
+    const intent = event.data.object as Stripe.PaymentIntent;
+    const userId = parseUserId(intent.metadata.userId);
+    if (!userId) throw new Error("Stripe failed PaymentIntent event has no valid user metadata.");
+    await failPendingStripePayment(userId, { paymentIntentId: intent.id }, "stripe_payment_intent_failed");
+    return;
+  }
+
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    const userId = parseUserId(session.metadata?.userId);
+    if (!userId) throw new Error("Stripe expired checkout event has no valid user metadata.");
+    await failPendingStripePayment(userId, { sessionId: session.id }, "stripe_checkout_expired");
     return;
   }
 

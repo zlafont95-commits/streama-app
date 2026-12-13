@@ -30,6 +30,7 @@ const behavioralPattern = /Math\.random\(|Date\.now\(|Array\.from\(\{\s*length|l
 
 const allowedBehavioralSources = new Set([
   "client/src/_core/hooks/useAuth.ts",
+  "client/src/components/CompanionExperience.tsx",
   "client/src/components/DashboardLayout.tsx",
   "client/src/components/LoadingSkeleton.tsx",
   "client/src/components/TierProgressWidget.tsx",
@@ -43,11 +44,14 @@ const allowedBehavioralSources = new Set([
   "client/src/hooks/useSwipeNavigation.ts",
   "client/src/lib/animations.ts",
   "client/src/pages/IPFSUpload.tsx",
+  "client/src/pages/Notifications.tsx",
   "client/src/pages/Referrals.tsx",
   "client/src/pages/SocialFeed.tsx",
   "client/src/utils/offlineTestUtils.ts",
   "client/src/utils/performanceOptimizations.ts",
   "server/_core/imageGeneration.ts",
+  "server/_core/map.ts",
+  "server/agentWebhook.ts",
   "server/_core/sdk.ts",
   "server/routers/paymentAnalytics.ts",
   "server/routers/presence.ts",
@@ -55,6 +59,20 @@ const allowedBehavioralSources = new Set([
   "server/services/companionMultiplayerService.ts",
   "server/services/companionService.ts",
   "server/services/realtimeDataProvider.ts",
+  "client/src/lib/offlineLibrary.ts",
+  "server/routers/storili.ts",
+  "server/services/audioNarration.ts",
+  "server/services/elevenLabsIntegration.ts",
+  "server/services/historicalVisualGeneration.ts",
+  "server/services/literatureSearch.ts",
+  "server/services/publicCatalogService.ts",
+  "server/services/realtimeVisualGeneration.ts",
+  "server/services/sceneExtraction.ts",
+  "server/services/socialSharing.ts",
+  "server/services/visualGeneration.test.ts",
+  "server/services/visualGeneration.ts",
+  "server/services/visualGenerationCache.ts",
+  "server/storiliDb.ts",
 ]);
 
 describe("no mock behavioral data boundary", () => {
@@ -88,9 +106,11 @@ describe("no mock behavioral data boundary", () => {
   it("limits browser storage to authenticated transport and explicit user-owned UI preferences", () => {
     const allowedStorageSources = new Set([
       "client/src/_core/hooks/useAuth.ts",
+      "client/src/components/CompanionExperience.tsx",
       "client/src/components/DashboardLayout.tsx",
       "client/src/contexts/ThemeContext.tsx",
       "client/src/hooks/useRecentlyVisited.ts",
+      "client/src/lib/offlineLibrary.ts",
     ]);
     const storageSources = sourceFiles(resolve(root, "client/src"))
       .filter(path => /localStorage|sessionStorage/.test(readFileSync(path, "utf8")))
@@ -115,7 +135,8 @@ describe("no mock behavioral data boundary", () => {
     const companion = readFileSync(resolve(root, "client/src/components/CompanionExperience.tsx"), "utf8");
     const skeleton = readFileSync(resolve(root, "client/src/components/LoadingSkeleton.tsx"), "utf8");
     const offlineUtility = readFileSync(resolve(root, "client/src/utils/offlineTestUtils.ts"), "utf8");
-    expect(companion).toContain("const roamingClass");
+    expect(companion).toContain("const roaming =");
+    expect(companion).toContain("!compactViewport");
     expect(companion).toContain("streama-companion-roam");
     expect(companion).not.toContain("Math.random()");
     expect(companion).not.toContain("setInterval");

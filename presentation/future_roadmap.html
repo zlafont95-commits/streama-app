@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+    <style>
+      * { margin: 0; padding: 0; }
+      .slide-container {
+        width: 1280px;
+        min-height: 720px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+        color: #e0e0e0;
+        font-family: 'Arial', sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      .header-section {
+        padding-top: 60px;
+        text-align: center;
+      }
+      .page-title {
+        font-size: 48px;
+        font-weight: bold;
+        color: #00ffff;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .roadmap-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 20px;
+        padding-top: 60px;
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+      .quarter-box {
+        border-top: 4px solid #333;
+        padding-top: 20px;
+        min-height: 350px;
+      }
+      .quarter-box:hover {
+        border-top-color: #00ffff;
+      }
+      .quarter-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+      }
+      .quarter-title i {
+        color: #00ffff;
+        margin-right: 10px;
+      }
+      .feature-list {
+        list-style: none;
+      }
+      .feature-item {
+        font-size: 18px;
+        padding-top: 15px;
+        color: #b0b0b0;
+        display: flex;
+        align-items: flex-start;
+      }
+      .feature-item i {
+        color: #00ffff;
+        margin-right: 10px;
+        padding-top: 5px;
+        font-size: 14px;
+      }
+      .footer-note {
+        margin-top: auto;
+        padding-top: 40px;
+        text-align: center;
+        font-size: 16px;
+        color: #555;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header-section">
+            <h1 class="page-title">Future Roadmap: 2027 Vision</h1>
+        </div>
+        
+        <div class="roadmap-grid">
+            <!-- Q1 2027 -->
+            <div class="quarter-box">
+                <h2 class="quarter-title"><i class="fas fa-brain"></i> Q1 2027</h2>
+                <ul class="feature-list">
+                    <li class="feature-item"><i class="fas fa-circle"></i> AI-Powered Recommendations</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Deep Personalization Engine</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Smart Mood-Based Playlists</li>
+                </ul>
+            </div>
+
+            <!-- Q2 2027 -->
+            <div class="quarter-box">
+                <h2 class="quarter-title"><i class="fas fa-mobile-alt"></i> Q2 2027</h2>
+                <ul class="feature-list">
+                    <li class="feature-item"><i class="fas fa-circle"></i> Native iOS & Android Apps</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Offline Playback Support</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Wearable Device Integration</li>
+                </ul>
+            </div>
+
+            <!-- Q3 2027 -->
+            <div class="quarter-box">
+                <h2 class="quarter-title"><i class="fas fa-chart-pie"></i> Q3 2027</h2>
+                <ul class="feature-list">
+                    <li class="feature-item"><i class="fas fa-circle"></i> Advanced Creator Analytics</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Direct Monetization Tools</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Virtual Concert Platform</li>
+                </ul>
+            </div>
+
+            <!-- Q4 2027 -->
+            <div class="quarter-box">
+                <h2 class="quarter-title"><i class="fas fa-building"></i> Q4 2027</h2>
+                <ul class="feature-list">
+                    <li class="feature-item"><i class="fas fa-circle"></i> Enterprise B2B Solutions</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> White-Label Licensing API</li>
+                    <li class="feature-item"><i class="fas fa-circle"></i> Global Expansion Strategy</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            * Roadmap is subject to change based on market feedback and technical feasibility.
+        </div>
+    </div>
+</body>
+</html>

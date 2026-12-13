@@ -1,6 +1,6 @@
 # Streama: Deploy the Latest Validated Build to Railway
 
-> **Current validated build:** The latest local release gate passed with **1,667 tests**, two intentionally skipped opt-in provider checks, zero TypeScript errors, and a successful production build. This guide does not deploy or delete anything automatically.
+> **Current validated build:** The latest local release gate passed with **1,806 tests**, fourteen intentionally skipped provider-boundary checks, zero TypeScript errors, and a successful production build. This guide does not deploy or delete anything automatically.
 
 ## 1. Restore Railway Dashboard Access
 
@@ -44,6 +44,14 @@ In the Railway service’s **Variables** page, set values from the secure produc
 | Storage and notifications, if enabled | `PINATA_JWT`, Firebase configuration variables, and the existing Forge/OAuth variables |
 
 The known Railway managed-variable failure involved an empty `VITE_FRONTEND_FORGE_API_KEY` being sent as an invalid `--set` argument. Ensure that variable is either populated from the secure production value or omitted from the Railway variable update; do not save it as an empty assignment.
+
+Before constructing a Railway variable command, run the repository preflight with the exact non-empty assignments you intend to submit:
+
+```bash
+pnpm deploy:validate-env -- NODE_ENV=production VITE_APP_TITLE=Streama
+```
+
+The validator prints variable-count confirmation only; it never prints values. It rejects empty values, missing `=`, duplicate keys, and invalid variable names. It does not repair the managed platform’s own empty injection; that remains a platform-administrator/support action.
 
 ## 5. Deploy and Validate Safely
 

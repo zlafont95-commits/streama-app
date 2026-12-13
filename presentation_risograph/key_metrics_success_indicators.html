@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; }
+      .slide-container {
+        width: 1280px;
+        min-height: 720px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #FFE5EC 0%, #FFF0F5 100%);
+        color: #001233;
+        font-family: 'Georgia', serif;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+      .grain-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+          repeating-linear-gradient(0deg, rgba(0, 18, 51, 0.03) 0px, rgba(0, 18, 51, 0.03) 1px, transparent 1px, transparent 2px),
+          repeating-linear-gradient(90deg, rgba(0, 18, 51, 0.03) 0px, rgba(0, 18, 51, 0.03) 1px, transparent 1px, transparent 2px);
+        pointer-events: none;
+      }
+      .header-section {
+        padding-top: 60px;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+      }
+      .page-title {
+        font-size: 48px;
+        font-weight: bold;
+        color: #FF0054;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 30px;
+        padding-top: 60px;
+        padding-left: 60px;
+        padding-right: 60px;
+        position: relative;
+        z-index: 1;
+      }
+      .metric-column {
+        border-top: 3px solid #3A86FF;
+        padding-top: 20px;
+      }
+      .column-header {
+        font-size: 24px;
+        font-weight: bold;
+        color: #001233;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+      }
+      .column-header i {
+        color: #FF0054;
+        margin-right: 15px;
+      }
+      .metric-item {
+        padding-top: 25px;
+      }
+      .metric-value {
+        font-size: 42px;
+        font-weight: bold;
+        color: #FF0054;
+        display: block;
+      }
+      .metric-label {
+        font-size: 18px;
+        color: #3A86FF;
+        text-transform: uppercase;
+      }
+      .chart-box {
+        padding-top: 40px;
+        height: 200px;
+      }
+      .footer-note {
+        margin-top: auto;
+        padding-top: 40px;
+        text-align: center;
+        font-size: 16px;
+        color: #666;
+        position: relative;
+        z-index: 1;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="grain-overlay"></div>
+        
+        <div class="header-section">
+            <h1 class="page-title">Key Metrics & Success Indicators</h1>
+        </div>
+        
+        <div class="metrics-grid">
+            <!-- Performance Column -->
+            <div class="metric-column">
+                <h2 class="column-header"><i class="fas fa-tachometer-alt"></i> Performance</h2>
+                <div class="metric-item">
+                    <span class="metric-value">&lt; 200ms</span>
+                    <span class="metric-label">API Latency</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">99.9%</span>
+                    <span class="metric-label">System Uptime</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">&lt; 2.0s</span>
+                    <span class="metric-label">Page Load Time</span>
+                </div>
+            </div>
+
+            <!-- Engagement Column -->
+            <div class="metric-column">
+                <h2 class="column-header"><i class="fas fa-users"></i> Engagement</h2>
+                <div class="metric-item">
+                    <span class="metric-value">45+ min</span>
+                    <span class="metric-label">Avg. Session Duration</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">3.5+</span>
+                    <span class="metric-label">Tracks per Session</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">20%</span>
+                    <span class="metric-label">Social Sharing Rate</span>
+                </div>
+            </div>
+
+            <!-- Business Column -->
+            <div class="metric-column">
+                <h2 class="column-header"><i class="fas fa-chart-line"></i> Business</h2>
+                <div class="metric-item">
+                    <span class="metric-value">15%</span>
+                    <span class="metric-label">Premium Conversion</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">&lt; $5.00</span>
+                    <span class="metric-label">Target CAC</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="retentionChart"></canvas>
+                </div>
+                <span class="metric-label" style="display: block; text-align: center; padding-top: 10px;">85% 30-Day Retention Target</span>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            * All metrics are post-launch targets for Q3 2026 | Streama Internal Confidential
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('retentionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Day 1', 'Day 7', 'Day 30'],
+                datasets: [{
+                    label: 'Retention %',
+                    data: [98, 92, 85],
+                    backgroundColor: '#FF0054',
+                    borderColor: '#001233',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#FFD9E8' },
+                        ticks: { color: '#001233' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#001233' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

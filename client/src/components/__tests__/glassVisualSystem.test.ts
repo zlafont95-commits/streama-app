@@ -175,11 +175,30 @@ describe("Streama glass visual system", () => {
   it("keeps the live-data home experience inside polished glass sections without fabricating catalog data", () => {
     const home = read("client/src/pages/Home.tsx");
 
-    expect(home).toContain("glass-surface mb-10");
-    expect(home).toContain("glass-card mb-8");
+    expect(home).toContain("glass-surface streama-home-hero mb-10");
+    expect(home).toContain("glass-card streama-home-panel mb-8");
+    expect(home).toContain("streama-home-metrics");
     expect(home).toContain("No published track catalog is available yet.");
     expect(home).toContain("trpc.realtimeContent.getTracks.useQuery()");
     expect(home).toContain("trpc.realtimeContent.getActivity.useQuery()");
+  });
+
+  it("keeps dashboard polish focused, navigable, and respectful of reduced motion", () => {
+    const home = read("client/src/pages/Home.tsx");
+    const launchpad = read("client/src/components/HomeFeatureLaunchpad.tsx");
+    const styles = read("client/src/index.css");
+
+    expect(home).toContain("streama-home-hero");
+    expect(home).toContain('tracks.isSuccess ? trackItems.length : "—"');
+    expect(home).toContain('playlists.isSuccess ? playlistItems.length : "—"');
+    expect(home).toContain('videos.isSuccess ? videoItems.length : "—"');
+    expect(launchpad).toContain('href="/discover"');
+    expect(launchpad).toContain('href="/watch-party"');
+    expect(launchpad).toContain('href="/creator-catalog"');
+    expect(launchpad).toContain("Submissions stay private until approved for publication.");
+    expect(styles).toContain(".streama-home-feature-card:focus-within");
+    expect(styles).toContain(".streama-home-loading svg");
+    expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
   it("keeps the public Discover experience polished while withholding unpublished catalog data", () => {

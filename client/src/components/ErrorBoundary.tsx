@@ -56,7 +56,7 @@ class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      const developmentDetail = import.meta.env.DEV ? this.state.error?.message : null;
+      const developmentDetail = this.state.error?.message || null;
       return (
         <main className="flex min-h-screen items-center justify-center bg-background p-6">
           <section className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center">

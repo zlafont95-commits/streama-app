@@ -228,7 +228,7 @@ export const stripeRouter = router({
           metadata: JSON.stringify({ productType: input.productType }),
         };
         await db.insert(payments).values(payment);
-      return { clientSecret: "" };
+        return { clientSecret: intent.client_secret, paymentIntentId: intent.id };
       } catch (error) {
         console.error("[Stripe] PaymentIntent creation failed:", error);
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Unable to initialize payment." });

@@ -1,0 +1,307 @@
+{
+  "routes": [
+    {
+      "path": "/"
+    },
+    {
+      "path": "/music"
+    },
+    {
+      "path": "/videos"
+    },
+    {
+      "path": "/podcasts"
+    },
+    {
+      "path": "/podcasts/:podcastId/episodes/:episodeId"
+    },
+    {
+      "path": "/explore"
+    },
+    {
+      "path": "/genre-explorer"
+    },
+    {
+      "path": "/mood-playlists"
+    },
+    {
+      "path": "/new-releases"
+    },
+    {
+      "path": "/trending"
+    },
+    {
+      "path": "/playlists"
+    },
+    {
+      "path": "/liked-songs"
+    },
+    {
+      "path": "/listening-history"
+    },
+    {
+      "path": "/history"
+    },
+    {
+      "path": "/device-casting"
+    },
+    {
+      "path": "/achievements"
+    },
+    {
+      "path": "/social-feed"
+    },
+    {
+      "path": "/social-hub"
+    },
+    {
+      "path": "/active-users"
+    },
+    {
+      "path": "/friend-sync"
+    },
+    {
+      "path": "/friends"
+    },
+    {
+      "path": "/points-dashboard"
+    },
+    {
+      "path": "/chat"
+    },
+    {
+      "path": "/live-chat"
+    },
+    {
+      "path": "/video-chat"
+    },
+    {
+      "path": "/unified-messaging"
+    },
+    {
+      "path": "/group-chat"
+    },
+    {
+      "path": "/cross-platform-chat"
+    },
+    {
+      "path": "/streaming-groups"
+    },
+    {
+      "path": "/group-invites"
+    },
+    {
+      "path": "/video-invites"
+    },
+    {
+      "path": "/watch-party"
+    },
+    {
+      "path": "/music-queue"
+    },
+    {
+      "path": "/dj-mode"
+    },
+    {
+      "path": "/listening-activity"
+    },
+    {
+      "path": "/points"
+    },
+    {
+      "path": "/tasks"
+    },
+    {
+      "path": "/gift-points"
+    },
+    {
+      "path": "/messages"
+    },
+    {
+      "path": "/settings"
+    },
+    {
+      "path": "/profile"
+    },
+    {
+      "path": "/account"
+    },
+    {
+      "path": "/privacy"
+    },
+    {
+      "path": "/discover"
+    },
+    {
+      "path": "/search"
+    },
+    {
+      "path": "/referrals"
+    },
+    {
+      "path": "/notifications"
+    },
+    {
+      "path": "/subscription"
+    },
+    {
+      "path": "/products"
+    },
+    {
+      "path": "/checkout"
+    },
+    {
+      "path": "/stripe-checkout"
+    },
+    {
+      "path": "/pricing"
+    },
+    {
+      "path": "/payment-history"
+    },
+    {
+      "path": "/payment/success"
+    },
+    {
+      "path": "/analytics"
+    },
+    {
+      "path": "/payment-analytics"
+    },
+    {
+      "path": "/live-metrics"
+    },
+    {
+      "path": "/integrations"
+    },
+    {
+      "path": "/api-keys"
+    },
+    {
+      "path": "/playlist-import"
+    },
+    {
+      "path": "/playlist-library"
+    },
+    {
+      "path": "/push-notifications"
+    },
+    {
+      "path": "/oauth/callback"
+    },
+    {
+      "path": "/oauth-connections"
+    },
+    {
+      "path": "/connectivity-hub"
+    },
+    {
+      "path": "/mass-invite"
+    },
+    {
+      "path": "/rewards"
+    },
+    {
+      "path": "/platform-connections"
+    },
+    {
+      "path": "/social-apps"
+    },
+    {
+      "path": "/cross-app"
+    },
+    {
+      "path": "/license"
+    },
+    {
+      "path": "/admin/licenses"
+    },
+    {
+      "path": "/admin"
+    },
+    {
+      "path": "/admin/users"
+    },
+    {
+      "path": "/admin/system"
+    },
+    {
+      "path": "/admin/external-services"
+    },
+    {
+      "path": "/admin/audit-logs"
+    },
+    {
+      "path": "/admin/moderation"
+    },
+    {
+      "path": "/admin/creator-catalog"
+    },
+    {
+      "path": "/creator-catalog"
+    },
+    {
+      "path": "/enhanced-features"
+    },
+    {
+      "path": "/points-advanced"
+    },
+    {
+      "path": "/casting"
+    },
+    {
+      "path": "/hearing-test"
+    },
+    {
+      "path": "/subscription-info"
+    },
+    {
+      "path": "/ipfs-upload"
+    },
+    {
+      "path": "/companion"
+    },
+    {
+      "path": "/companion/multiplayer"
+    },
+    {
+      "path": "/companion/collectible"
+    },
+    {
+      "path": "/companion/marketplace"
+    },
+    {
+      "path": "/memecards"
+    },
+    {
+      "path": "/memecards/market"
+    },
+    {
+      "path": "/memecards/trade"
+    },
+    {
+      "path": "/memecards/print"
+    },
+    {
+      "path": "/privacy-policy"
+    },
+    {
+      "path": "/terms"
+    },
+    {
+      "path": "/learn/watch-party"
+    },
+    {
+      "path": "/learn/shared-music-queue"
+    },
+    {
+      "path": "/learn/social-streaming"
+    },
+    {
+      "path": "/learn/streama-rewards"
+    },
+    {
+      "path": "/404"
+    }
+  ]
+}

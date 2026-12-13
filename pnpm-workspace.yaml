@@ -1,7 +1,24 @@
+# PROPRIETARY AND CONFIDENTIAL
+# Copyright © 2026 Zachary Lafontaine. All rights reserved.
+#
+# This Streama configuration is limited to authorized build, deployment, and
+# validation workflows. No copying, redistribution, sublicensing, resale, or
+# derivative use is permitted without prior written permission.
+# Licensing inquiries: zlafont95@gmail.com
+
+packages:
+  - '.'
+
 allowBuilds:
   '@tailwindcss/oxide': true
-  esbuild: false
-  sharp: false
+  esbuild: true
+  sharp: true
+overrides:
+  follow-redirects: 1.16.2
+  body-parser: 2.4.0
+  qs: 6.16.1
+  proxy-addr: 2.0.8
+
 permissions:
   '@trpc/client':
     skills: [client-setup, links, superjson]

@@ -1,3 +1,8 @@
+import { storiliRouters } from "./routers/storili";
+const { system: _sSys, auth: _sAuth, audio: storiliAudio, history: storiliHistory,
+  subscription: storiliSubscription,
+  ...storiliRest
+} = storiliRouters;
 /**
  * PROPRIETARY AND CONFIDENTIAL
  * 
@@ -33,6 +38,7 @@
  * Last Updated: April 17, 2026
  */
 
+import { liveStreamsRouter } from "./routers/liveStreams";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -43,7 +49,6 @@ import { musicRouter } from "./routers/music";
 import { videoRouter } from "./routers/video";
 import { audioRouter } from "./routers/audio";
 import { castingRouter } from "./routers/casting";
-import { liveStreamsRouter } from "./routers/liveStreams";
 import { streamingRouter } from "./routers/streaming";
 import { feedRouter } from "./routers/feed";
 import { usersRouter } from "./routers/users";
@@ -110,10 +115,20 @@ export const appRouter = router({
   system: systemRouter,
 
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query(({ ctx }) => {
+      if (!ctx.user) return null;
+
+      return {
+        ...ctx.user,
+        navigationAccess: {
+          admin: ctx.user.role === "admin",
+          owner: Boolean(process.env.OWNER_OPEN_ID) && ctx.user.openId === process.env.OWNER_OPEN_ID,
+        },
+      };
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const clearCookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, clearCookieOptions);
+      ctx.res.clearCookie(COOKIE_NAME, { ...clearCookieOptions, maxAge: -1 });
       return {
         success: true,
       } as const;
@@ -190,6 +205,10 @@ export const appRouter = router({
   legal: legalRouter,
   externalServiceAdmin: externalServiceAdminRouter,
   liveStreams: liveStreamsRouter,
+  ...storiliRest,
+  storiliAudio,
+  storiliHistory,
+  storiliSubscription,
 });
 
 export type AppRouter = typeof appRouter;

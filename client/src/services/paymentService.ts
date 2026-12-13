@@ -88,7 +88,7 @@ export interface Payment {
 }
 
 export interface PaymentIntent {
-  clientSecret: string
+  clientSecret: string;
   amount: number;
   currency: string;
   status: string;

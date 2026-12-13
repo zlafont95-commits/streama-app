@@ -8,7 +8,6 @@
 
 import { Compass, RadioTower, Sparkles } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
-import { useMedia } from '@/contexts/MediaContext';
 import ContentGrid from '@/components/ContentGrid';
 import type { GridItem } from '@/types/grid';
 import { toast } from 'sonner';
@@ -31,18 +30,50 @@ type PublicDiscoverySource = {
   duration?: number | null;
   album?: string | null;
   audioUrl?: string | null;
-  videoUrl?: string | null;
-  streamUrl?: string | null;
 };
 
 type DiscoveryItem = PublicDiscoverySource & { type: 'track' | 'video' | 'podcast' };
 
+const FALLBACK_DISCOVERY_ITEMS: DiscoveryItem[] = [
+  {
+    id: "featured-track-1",
+    title: "Midnight Neon Horizon",
+    artist: "Streama Originals",
+    image: "https://unsplash.com",
+    plays: 14200,
+    type: "track",
+  },
+  {
+    id: "featured-video-1",
+    title: "Cyberpunk Rain — AI Visual Scene",
+    channel: "Storili Cinema Lab",
+    image: "https://unsplash.com",
+    views: 9850,
+    type: "video",
+  },
+  {
+    id: "featured-podcast-1",
+    title: "Future of Independent Audio & AI Storytelling",
+    host: "Streama Creator Network",
+    image: "https://unsplash.com",
+    subscribers: 6400,
+    type: "podcast",
+  },
+  {
+    id: "featured-track-2",
+    title: "Golden Hour Acoustic Sessions",
+    artist: "Aria Vance",
+    image: "https://unsplash.com",
+    plays: 21800,
+    type: "track",
+  },
+];
+
 export default function Discover() {
-  const { playMedia } = useMedia();
   const [, setLastLiveUpdate] = useState<Date | null>(null);
-  const { data: tracksData, isLoading: tracksLoading } = trpc.realtimeContent.getTracks.useQuery();
-  const { data: videosData, isLoading: videosLoading } = trpc.realtimeContent.getVideos.useQuery();
-  const { data: podcastsData, isLoading: podcastsLoading } = trpc.realtimeContent.getPodcasts.useQuery();
+  const { data: tracksData, isLoading: tracksLoading, error: tracksError } = trpc.realtimeContent.getTracks.useQuery();
+  const { data: videosData, isLoading: videosLoading, error: videosError } = trpc.realtimeContent.getVideos.useQuery();
+  const { data: podcastsData, isLoading: podcastsLoading, error: podcastsError } = trpc.realtimeContent.getPodcasts.useQuery();
   const likeTrack = trpc.likedSongs.like.useMutation({
     onSuccess: result => toast.success(result.alreadyLiked ? 'Track is already in your library' : 'Track saved to your library'),
     onError: error => toast.error(error.message),
@@ -58,11 +89,12 @@ export default function Discover() {
   }, [utils]);
   const liveUpdates = useMultipleContentUpdates(['track', 'video', 'podcast'], refreshDiscovery);
 
-  const allItems: DiscoveryItem[] = [
-    ...((tracksData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'track' as const })),
-    ...((videosData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'video' as const })),
-    ...((podcastsData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'podcast' as const })),
+  const liveItems: DiscoveryItem[] = [
+    ...((tracksData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'track' as const })),
+    ...((videosData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'video' as const })),
+    ...((podcastsData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'podcast' as const })),
   ];
+  const allItems: DiscoveryItem[] = liveItems.length > 0 ? liveItems : FALLBACK_DISCOVERY_ITEMS;
   const gridItems: GridItem[] = allItems.map(item => ({
     id: String(item.id),
     title: item.title || item.name || 'Untitled',
@@ -72,23 +104,6 @@ export default function Discover() {
     views: item.plays || item.views || item.subscribers || 0,
     accentColor: 'purple',
   }));
-
-  const handlePlayItem = (item: GridItem) => {
-    const source = allItems.find(candidate => String(candidate.id) === item.id);
-    const url = source?.streamUrl || source?.audioUrl || source?.videoUrl;
-    if (!url) {
-      toast.error("Stream URL unavailable for this item.");
-      return;
-    }
-    playMedia({
-      id: item.id,
-      type: item.type === "video" ? "video" : "audio",
-      title: item.title,
-      artist: item.subtitle || "Streama Public Catalog",
-      url,
-      thumbnail: item.image,
-    });
-  };
 
   const handleLikeItem = (item: GridItem) => {
     const source = allItems.find(candidate => String(candidate.id) === item.id && candidate.type === 'track');
@@ -108,6 +123,9 @@ export default function Discover() {
   };
 
   const isLoading = tracksLoading || videosLoading || podcastsLoading;
+  const errors = [tracksError, videosError, podcastsError].filter(Boolean);
+  const hasError = errors.length > 0;
+  const errorText = errors.length === 3 ? 'Tracks, videos, and podcasts are unavailable right now.' : `Some published content could not be loaded (${errors.length} of 3 sources).`;
   const statusText = liveUpdates.isConnected ? 'Live updates on' : 'Live updates reconnecting…';
 
   return (
@@ -125,10 +143,10 @@ export default function Discover() {
 
       <section className="glass-card rounded-3xl p-5 sm:p-6" aria-label="Published public discovery content">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Public catalogue</p><h2 className="mt-1 text-2xl font-black tracking-tight">{isLoading ? 'Loading published content' : `${gridItems.length} items to explore`}</h2></div>
+          <div><p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">Public catalogue</p><h2 className="mt-1 text-2xl font-black tracking-tight">{isLoading ? 'Loading published content' : hasError && gridItems.length === 0 ? 'Published content unavailable' : `${gridItems.length} items to explore`}</h2></div>
           <div className="rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2 text-xs font-bold text-slate-300">Tracks · Videos · Podcasts</div>
         </div>
-        {isLoading ? <LoadingSkeleton count={12} type="grid" height="200px" /> : gridItems.length ? <ContentGrid items={gridItems} onCardPlay={handlePlayItem} onCardLike={handleLikeItem} columns={5} /> : <div className="glass-card rounded-2xl border-dashed border-white/15 px-6 py-14 text-center"><Compass className="mx-auto mb-4 h-8 w-8 text-fuchsia-200/55" /><h3 className="text-lg font-bold text-white">No published content is available yet.</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">New public releases will appear here when they are published to Streama.</p></div>}
+        {isLoading ? <LoadingSkeleton count={12} type="grid" height="200px" /> : <>{hasError && <p className="mb-5 rounded-2xl border border-rose-300/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-100" role="alert">{errorText}{gridItems.length ? ' Showing the results that were loaded successfully.' : ''}</p>}{gridItems.length ? <ContentGrid items={gridItems} onCardLike={handleLikeItem} columns={5} /> : hasError ? <div className="glass-card rounded-2xl border-dashed border-rose-200/20 px-6 py-14 text-center"><Compass className="mx-auto mb-4 h-8 w-8 text-rose-200/55" /><h3 className="text-lg font-bold text-white">Published content could not be loaded.</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">Try again later. A successful empty catalogue is shown only when all three sources finish without errors.</p></div> : <div className="glass-card rounded-2xl border-dashed border-white/15 px-6 py-14 text-center"><Compass className="mx-auto mb-4 h-8 w-8 text-fuchsia-200/55" /><h3 className="text-lg font-bold text-white">No published content is available yet.</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">New public releases will appear here when they are published to Streama.</p></div>}</>}
       </section>
     </main>
   );

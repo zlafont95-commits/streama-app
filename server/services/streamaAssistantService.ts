@@ -1,4 +1,3 @@
-import { AccessToken, AgentDispatchClient } from "livekit-server-sdk";
 import { and, eq, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { streamaAssistantFeedback, streamaAssistantProfiles } from "../../drizzle/schema";
@@ -85,30 +84,6 @@ export async function getStreamaAssistantReply(userId: number, message: string |
 
   const safeMessage = (message ?? "Offer one optional, concise next step for this Streama feature.").slice(0, 500);
   try {
-    const agentUrl = process.env.AGENT_SIDECAR_URL;
-    if (agentUrl) {
-      const agentRes = await fetch(`${agentUrl.replace(/\/$/, "")}/dispatch`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-agent-secret": process.env.AGENT_WEBHOOK_SECRET || "",
-        },
-        body: JSON.stringify({
-          userId,
-          message: safeMessage,
-          routeCategory,
-          responseStyle: state.responseStyle,
-          feedbackSummary: state.feedbackSummary,
-        }),
-      });
-      if (agentRes.ok) {
-        const agentData = await agentRes.json();
-        const reply = typeof agentData.reply === "string" ? agentData.reply.trim() : "";
-        if (reply) {
-          return { enabled: true, fallback: false, guidance: reply, destination };
-        }
-      }
-    }
     const response = await invokeLLM({
       model: ASSISTANT_MODEL,
       maxTokens: 160,
@@ -126,57 +101,4 @@ export async function getStreamaAssistantReply(userId: number, message: string |
   } catch {
     return { enabled: true, fallback: true, guidance: fallback(routeCategory), destination };
   }
-}
-
-
-export async function startStreamaAssistantVoiceSession(
-  userId: number,
-  userName: string | null | undefined,
-  routeCategory: StreamaAssistantRouteCategory
-) {
-  const state = await getStreamaAssistantState(userId);
-  if (!state.enabled) {
-    throw new Error("Enable the Streama Assistant in its controls to start a voice session.");
-  }
-
-  const livekitUrl = process.env.LIVEKIT_URL;
-  const apiKey = process.env.LIVEKIT_API_KEY;
-  const apiSecret = process.env.LIVEKIT_API_SECRET;
-  const agentName = process.env.LIVEKIT_AGENT_NAME || "Milton";
-
-  if (!livekitUrl || !apiKey || !apiSecret) {
-    throw new Error("LiveKit credentials are missing in .env");
-  }
-
-  const roomName = `streama-assistant-${userId}-${Date.now()}`;
-  const httpUrl = livekitUrl.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
-
-  const dispatchClient = new AgentDispatchClient(httpUrl, apiKey, apiSecret);
-  await dispatchClient.createDispatch(roomName, agentName, {
-    metadata: JSON.stringify({
-      userId,
-      routeCategory,
-      responseStyle: state.responseStyle,
-      feedbackSummary: state.feedbackSummary,
-    }),
-  });
-
-  const at = new AccessToken(apiKey, apiSecret, {
-    identity: `user-${userId}`,
-    name: userName || `Member ${userId}`,
-  });
-  at.addGrant({
-    roomJoin: true,
-    room: roomName,
-    canPublish: true,
-    canSubscribe: true,
-  });
-
-  return {
-    roomName,
-    serverUrl: livekitUrl,
-    token: await at.toJwt(),
-    routeCategory,
-    responseStyle: state.responseStyle,
-  };
 }

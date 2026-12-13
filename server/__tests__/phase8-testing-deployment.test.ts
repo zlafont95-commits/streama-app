@@ -298,7 +298,7 @@ describe("Phase 8: Security Audit", () => {
   });
 
   it("should validate API key format", () => {
-    const apiKey= ""
+    const apiKey = "sk_test_1234567890abcdef";
     expect(apiKey).toMatch(/^sk_test_[a-zA-Z0-9]+$/);
   });
 
@@ -485,8 +485,8 @@ describe("Phase 8: Deployment Readiness", () => {
   it("should validate environment variables structure", () => {
     const envVars = {
       DATABASE_URL: "mysql://localhost:3306/musicstream",
-      JWT_SECRET: string
-      STRIPE_SECRET_KEY: string
+      JWT_SECRET: "secret_key",
+      STRIPE_SECRET_KEY: "sk_test_123",
       NODE_ENV: "production",
     };
 

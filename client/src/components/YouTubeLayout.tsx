@@ -38,13 +38,8 @@
  * Main layout wrapper with top nav, bottom nav, and collapsible sidebar with ALL features
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { 
-  Menu, Search, Mic, Home, Compass, Music, Heart, Clock, Zap, Trophy, Users, Settings, LogOut,
-  Video, Radio, Play, Share2, MessageCircle, Gift, TrendingUp, BarChart3, Key, Smartphone,
-  Headphones, Layers, UserPlus, Bell, DollarSign, CreditCard, Eye, Lock, PawPrint,
-  Globe, Radio as RadioIcon, Download, Upload, Mail, ChevronDown, ChevronRight, X, Star, Swords, Disc3
-} from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Menu, Search, Mic, Home, Compass, Music, Users, LogOut, Layers, Bell, ChevronDown, ChevronRight, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/_core/hooks/useAuth';
@@ -57,20 +52,13 @@ import { OPEN_STREAMA_SEARCH_EVENT } from './RealtimeSearchBar';
 import BreadcrumbNavigation from './BreadcrumbNavigation';
 import { useSwipeNavigation } from '@/hooks/useSwipeNavigation';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
+import { MOBILE_PRIMARY_DESTINATIONS } from '@/lib/navigationDestinations';
+import { expandActiveFeatureSection, getVisibleFeatureSections, getFavoriteFeatureItems, isFeatureRouteActive, type FeatureNavigationSection as SidebarSection } from '@/lib/featureNavigation';
+import { NO_FEATURE_ACCESS } from '@shared/featureAccess';
 
 interface YouTubeLayoutProps {
   children: React.ReactNode;
   currentPage?: string;
-}
-
-interface SidebarSection {
-  category: string;
-  items: Array<{
-    id: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    route: string;
-  }>;
 }
 
 type SidebarAccent = {
@@ -121,99 +109,6 @@ function getSidebarItemAccent(itemId: string): SidebarAccent {
   return SIDEBAR_ACCENTS.default;
 }
 
-const SIDEBAR_ITEMS: SidebarSection[] = [
-  { category: 'CORE', items: [
-    { id: 'home', label: 'Home', icon: Home, route: '/' },
-    { id: 'discover', label: 'Discover', icon: Compass, route: '/discover' },
-    { id: 'search', label: 'Search', icon: Search, route: '/search' },
-  ]},
-  { category: 'CONTENT', items: [
-    { id: 'music', label: 'Music', icon: Music, route: '/music' },
-    { id: 'videos', label: 'Videos', icon: Video, route: '/videos' },
-    { id: 'podcasts', label: 'Podcasts', icon: RadioIcon, route: '/podcasts' },
-    { id: 'playlists', label: 'Playlists', icon: Layers, route: '/playlists' },
-    { id: 'liked', label: 'Liked Songs', icon: Heart, route: '/liked-songs' },
-    { id: 'history', label: 'Listening History', icon: Clock, route: '/listening-history' },
-  ]},
-  { category: 'SOCIAL & COMMUNITY', items: [
-    { id: 'social-feed', label: 'Social Feed', icon: TrendingUp, route: '/social-feed' },
-    { id: 'social-hub', label: 'Social Hub', icon: Users, route: '/social-hub' },
-    { id: 'active-users', label: 'Active Users', icon: Eye, route: '/active-users' },
-    { id: 'friend-sync', label: 'Friends', icon: UserPlus, route: '/friend-sync' },
-    { id: 'streaming-groups', label: 'Streaming Groups', icon: Users, route: '/streaming-groups' },
-  ]},
-  { category: 'MESSAGING', items: [
-    { id: 'messages', label: 'Messages', icon: MessageCircle, route: '/messages' },
-    { id: 'chat', label: 'Chat', icon: MessageCircle, route: '/chat' },
-    { id: 'live-chat', label: 'Live Chat', icon: MessageCircle, route: '/live-chat' },
-    { id: 'video-chat', label: 'Video Chat', icon: Video, route: '/video-chat' },
-    { id: 'unified-messaging', label: 'Unified Messaging', icon: MessageCircle, route: '/unified-messaging' },
-    { id: 'group-chat', label: 'Group Chat', icon: Users, route: '/group-chat' },
-    { id: 'cross-platform-chat', label: 'Cross-Platform Chat', icon: Globe, route: '/cross-platform-chat' },
-  ]},
-  { category: 'GROUPS & EVENTS', items: [
-    { id: 'group-invites', label: 'Group Invites', icon: Mail, route: '/group-invites' },
-    { id: 'video-invites', label: 'Video Invites', icon: Video, route: '/video-invites' },
-    { id: 'watch-party', label: 'Watch Party', icon: Play, route: '/watch-party' },
-    { id: 'music-queue', label: 'Music Queue', icon: Layers, route: '/music-queue' },
-    { id: 'dj-mode', label: 'DJ Mode', icon: Disc3, route: '/dj-mode' },
-    { id: 'listening-activity', label: 'Listening Activity', icon: BarChart3, route: '/listening-activity' },
-  ]},
-  { category: 'ENGAGEMENT & REWARDS', items: [
-    { id: 'points', label: 'Points Dashboard', icon: Zap, route: '/points' },
-    { id: 'tasks', label: 'Tasks & Rewards', icon: Gift, route: '/tasks' },
-    { id: 'points-advanced', label: 'Points Advanced', icon: Zap, route: '/points-advanced' },
-    { id: 'gift-points', label: 'Gift Points', icon: Gift, route: '/gift-points' },
-    { id: 'achievements', label: 'Achievements', icon: Trophy, route: '/achievements' },
-    { id: 'companion', label: 'My Companion', icon: PawPrint, route: '/companion' },
-    { id: 'companion-multiplayer', label: 'Companion Arena', icon: Swords, route: '/companion/multiplayer' },
-    { id: 'memecards', label: 'Pet MemeCards', icon: Star, route: '/memecards' },
-    { id: 'referrals', label: 'Referrals', icon: Share2, route: '/referrals' },
-    { id: 'notifications', label: 'Notifications', icon: Bell, route: '/notifications' },
-  ]},
-  { category: 'PAYMENT & SUBSCRIPTION', items: [
-    { id: 'subscription', label: 'Subscription Manager', icon: CreditCard, route: '/subscription' },
-    { id: 'products', label: 'Payment Products', icon: DollarSign, route: '/products' },
-    { id: 'checkout', label: 'Checkout', icon: CreditCard, route: '/checkout' },
-    { id: 'stripe-checkout', label: 'Stripe Checkout', icon: CreditCard, route: '/stripe-checkout' },
-    { id: 'pricing', label: 'Pricing', icon: DollarSign, route: '/pricing' },
-    { id: 'payment-history', label: 'Payment History', icon: BarChart3, route: '/payment-history' },
-  ]},
-  { category: 'ANALYTICS & INSIGHTS', items: [
-    { id: 'analytics', label: 'Analytics', icon: BarChart3, route: '/analytics' },
-    { id: 'payment-analytics', label: 'Payment Analytics', icon: BarChart3, route: '/payment-analytics' },
-    { id: 'live-metrics', label: 'Live Metrics', icon: TrendingUp, route: '/live-metrics' },
-  ]},
-  { category: 'INTEGRATIONS', items: [
-    { id: 'integrations', label: 'Integrations', icon: Layers, route: '/integrations' },
-    { id: 'api-keys', label: 'API Keys', icon: Key, route: '/api-keys' },
-    { id: 'oauth-connections', label: 'OAuth Connections', icon: Lock, route: '/oauth-connections' },
-    { id: 'connectivity-hub', label: 'Connectivity Hub', icon: Globe, route: '/connectivity-hub' },
-    { id: 'platform-connections', label: 'Platform Connections', icon: Globe, route: '/platform-connections' },
-    { id: 'social-apps', label: 'Social Apps', icon: Users, route: '/social-apps' },
-    { id: 'cross-app', label: 'Cross-App', icon: Share2, route: '/cross-app' },
-  ]},
-  { category: 'CONTENT MANAGEMENT', items: [
-    { id: 'creator-catalog', label: 'Creator Catalog', icon: Upload, route: '/creator-catalog' },
-    { id: 'playlist-import', label: 'Playlist Import', icon: Download, route: '/playlist-import' },
-    { id: 'ipfs-upload', label: 'IPFS Upload', icon: Upload, route: '/ipfs-upload' },
-    { id: 'mass-invite', label: 'Mass Invite', icon: UserPlus, route: '/mass-invite' },
-    { id: 'rewards', label: 'Connectivity Rewards', icon: Gift, route: '/rewards' },
-  ]},
-  { category: 'DEVICE & MEDIA', items: [
-    { id: 'device-casting', label: 'Device Casting', icon: Smartphone, route: '/device-casting' },
-    { id: 'casting', label: 'Casting', icon: Share2, route: '/casting' },
-    { id: 'hearing-test', label: 'Hearing Test', icon: Headphones, route: '/hearing-test' },
-  ]},
-  { category: 'SYSTEM & SETTINGS', items: [
-    { id: 'settings', label: 'Settings', icon: Settings, route: '/settings' },
-    { id: 'push-notifications', label: 'Push Notifications', icon: Bell, route: '/push-notifications' },
-    { id: 'enhanced-features', label: 'Enhanced Features', icon: Zap, route: '/enhanced-features' },
-    { id: 'license', label: 'License Management', icon: Key, route: '/license' },
-    { id: 'admin-licenses', label: 'Admin License Portal', icon: Key, route: '/admin/licenses' },
-  ]},
-];
-
 /**
  * Collapsible Sidebar Section Component
  */
@@ -225,6 +120,8 @@ function SidebarSection({
   favorites,
   onToggleFavorite,
   unreadCount,
+  onNavigate,
+  isSearchResult,
 }: { 
   section: SidebarSection;
   isExpanded: boolean;
@@ -233,28 +130,35 @@ function SidebarSection({
   favorites: Set<string>;
   onToggleFavorite: (id: string) => void;
   unreadCount: number;
+  onNavigate: () => void;
+  isSearchResult: boolean;
 }) {
+  const sectionId = `feature-section-${section.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
     <div className="border-b border-yellow-500/10 pb-4">
       <button
+        type="button"
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-yellow-500/10 transition-colors"
+        aria-expanded={isExpanded}
+        aria-controls={sectionId}
+        disabled={isSearchResult}
+        className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-yellow-500/10 disabled:cursor-default"
       >
-        <h3 className="text-xs font-bold text-yellow-500/60 uppercase">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
           {section.category}
-        </h3>
-        {isExpanded ? (
+        </span>
+        {!isSearchResult && (isExpanded ? (
           <ChevronDown className="w-4 h-4 text-yellow-500/60" />
         ) : (
           <ChevronRight className="w-4 h-4 text-yellow-500/60" />
-        )}
+        ))}
       </button>
 
       {isExpanded && (
-        <div className="space-y-1 mt-2 animate-in fade-in duration-200">
+        <div id={sectionId} className="space-y-1 mt-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
           {section.items.map((item) => {
             const Icon = item.icon;
-            const isActive = currentRoute === item.route;
+            const isActive = isFeatureRouteActive(item.route, currentRoute);
             const isFavorite = favorites.has(item.id);
             const accent = getSidebarItemAccent(item.id);
 
@@ -262,21 +166,24 @@ function SidebarSection({
               <div key={item.id} className="group relative">
                 <Link
                   href={item.route}
-                  className={`glass-nav-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
+                  onClick={onNavigate}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`glass-nav-item flex min-h-11 w-full items-center gap-2 rounded-xl py-2 pl-3 pr-12 text-sm transition-colors ${
                     isActive ? accent.active : accent.inactive
                   }`}
                 >
                   <Icon className={`h-4 w-4 flex-shrink-0 ${accent.icon}`} />
-                  <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
+                  <span className="min-w-0 flex-1 text-left"><span className="block truncate">{item.label}</span>{item.statusLabel && <span className="block text-[10px] font-medium text-slate-400">{item.statusLabel}</span>}</span>
                   {item.id === 'notifications' && unreadCount > 0 && <span aria-label={`${unreadCount} unread notifications`} className="min-w-4 rounded-full bg-yellow-400 px-1 text-center text-[10px] font-black leading-4 text-black">{unreadCount > 99 ? '99+' : unreadCount}</span>}
                 </Link>
                 <button
                   type="button"
                   aria-label={`${isFavorite ? 'Remove' : 'Add'} ${item.label} ${isFavorite ? 'from' : 'to'} favorites`}
+                  aria-pressed={isFavorite}
                   onClick={() => onToggleFavorite(item.id)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
+                  className="absolute right-2 top-1/2 grid min-h-8 min-w-8 -translate-y-1/2 place-items-center rounded-lg opacity-70 transition-opacity hover:bg-white/5 hover:opacity-100 focus:opacity-100"
                 >
-                  <Star className={`h-3 w-3 ${isFavorite ? 'fill-yellow-400 text-yellow-400' : 'text-yellow-500/40'}`} />
+                  <Star aria-hidden="true" className={`h-4 w-4 ${isFavorite ? 'fill-yellow-400 text-yellow-400' : 'text-slate-400'}`} />
                 </button>
               </div>
             );
@@ -289,6 +196,9 @@ function SidebarSection({
 
 export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const featureMenuTrigger = useRef<HTMLButtonElement | null>(null);
+  const sidebarSearchInput = useRef<HTMLInputElement | null>(null);
+  const mainContentRef = useRef<HTMLElement | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
@@ -296,8 +206,9 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
   );
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, isAuthenticated, loading: authLoading } = useAuth();
   const [location] = useLocation();
+  const previousLocation = useRef(location);
   const { swipeDirection, onTouchStart, onTouchEnd, onTouchCancel, canSwipe } = useSwipeNavigation();
   const utils = trpc.useUtils();
   const presenceSettings = trpc.presence.getSettings.useQuery(undefined, { enabled: isAuthenticated, retry: false });
@@ -313,6 +224,43 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
   const unreadCount = typeof unreadNotifications.data === 'number' && unreadNotifications.data > 0
     ? unreadNotifications.data
     : 0;
+
+  const closeFeatureMenu = () => {
+    setSidebarOpen(false);
+    featureMenuTrigger.current?.focus();
+  };
+
+  const navigateFromFeatureMenu = () => {
+    setSidebarOpen(false);
+    mainContentRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (previousLocation.current === location) return;
+    previousLocation.current = location;
+    if (!sidebarOpen) return;
+    setSidebarOpen(false);
+    mainContentRef.current?.focus();
+  }, [location, sidebarOpen]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      closeFeatureMenu();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (sidebarOpen) sidebarSearchInput.current?.focus();
+  }, [sidebarOpen]);
+
+  const toggleFeatureMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+    featureMenuTrigger.current = event.currentTarget;
+    setSidebarOpen(open => !open);
+  };
 
   useEffect(() => {
     if (!isAuthenticated || presenceSettings.data?.visibility !== 'friends') return;
@@ -374,45 +322,45 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
     setFavorites(newFavorites);
   };
 
-  // Filter sidebar items based on search query
-  const filteredSidebarItems = useMemo(() => {
-    if (!sidebarSearchQuery.trim()) {
-      return SIDEBAR_ITEMS;
-    }
-
-    const query = sidebarSearchQuery.toLowerCase();
-    return SIDEBAR_ITEMS.map(section => ({
-      ...section,
-      items: section.items.filter(item =>
-        item.label.toLowerCase().includes(query) ||
-        item.id.toLowerCase().includes(query)
-      )
-    })).filter(section => section.items.length > 0);
-  }, [sidebarSearchQuery]);
-
-  // Get favorite items
-  const favoriteItems = useMemo(() => {
-    const allItems = SIDEBAR_ITEMS.flatMap(s => s.items);
-    return allItems.filter(item => favorites.has(item.id));
-  }, [favorites]);
+  // Filter capabilities before projecting search or favorites. Backend guards remain authoritative.
+  const navigationAccess = !authLoading && isAuthenticated ? user?.navigationAccess ?? NO_FEATURE_ACCESS : NO_FEATURE_ACCESS;
+  const visibleFeatureSections = useMemo(
+    () => getVisibleFeatureSections(navigationAccess),
+    [navigationAccess],
+  );
+  const filteredSidebarItems = useMemo(
+    () => getVisibleFeatureSections(navigationAccess, sidebarSearchQuery),
+    [navigationAccess, sidebarSearchQuery],
+  );
+  useEffect(() => {
+    setExpandedSections(current => expandActiveFeatureSection(current, visibleFeatureSections, location));
+  }, [visibleFeatureSections, location]);
+  const favoriteItems = useMemo(
+    () => getFavoriteFeatureItems(navigationAccess, favorites),
+    [navigationAccess, favorites],
+  );
 
   return (
     <div className="streama-app-shell min-h-screen bg-black text-white flex flex-col">
+      <a href="#streama-main-content" className="streama-skip-link">Skip to content</a>
       {/* Top Navigation Bar */}
-      <nav className="glass-nav fixed top-0 left-0 right-0 z-50 border-b h-16 flex items-center px-4 gap-4">
+      <nav aria-label="Main navigation" className="glass-nav fixed top-0 left-0 right-0 z-50 border-b h-16 flex items-center px-3 gap-2 sm:px-4 sm:gap-4">
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="glass-nav-item text-yellow-300 hover:bg-yellow-500/15 flex-shrink-0 rounded-xl"
+          onClick={toggleFeatureMenu}
+          aria-label={sidebarOpen ? 'Close feature menu' : 'Open feature menu'}
+          aria-expanded={sidebarOpen}
+          aria-controls="streama-feature-navigation"
+          className="glass-nav-item text-yellow-300 hover:bg-yellow-500/15 flex-shrink-0 rounded-xl md:hidden"
         >
-          <Menu className="w-6 h-6" />
+          <Menu aria-hidden="true" className="w-6 h-6" />
         </Button>
 
-        <Link href="/">
+        <Link href="/" aria-label="Streama home">
           <div className="flex items-center gap-2 cursor-pointer rounded-xl px-1.5 py-1 hover:bg-white/5 transition-colors">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-yellow-300/20 bg-yellow-400/10 shadow-[0_0_24px_rgba(250,204,21,0.16)]"><Music className="w-4 h-4 text-yellow-300" /></div>
-            <span className="font-bold text-lg tracking-tight text-yellow-200 hidden sm:inline">Streama</span>
+            <span className="font-bold text-base tracking-tight text-yellow-200 sm:text-lg">Streama</span>
           </div>
         </Link>
 
@@ -424,10 +372,15 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={handleVoiceSearch}
-            className={`glass-nav-item text-yellow-300 hover:bg-yellow-500/15 flex-shrink-0 rounded-xl ${isListening ? 'bg-red-500/30' : ''}`}
+            aria-label="Open search"
+            onClick={() => window.dispatchEvent(new Event(OPEN_STREAMA_SEARCH_EVENT))}
+            className="glass-nav-item text-yellow-300 hover:bg-yellow-500/15 flex-shrink-0 rounded-xl md:hidden"
           >
-            <Mic className={`w-5 h-5 ${isListening ? 'animate-pulse' : ''}`} />
+            <Search aria-hidden="true" className="w-5 h-5" />
+          </Button>
+
+          <Button variant="ghost" size="icon" aria-label="Open voice search" onClick={handleVoiceSearch} className="glass-nav-item hidden flex-shrink-0 rounded-xl text-yellow-300 hover:bg-yellow-500/15 md:inline-flex">
+            <Mic aria-hidden="true" className={`h-5 w-5 ${isListening ? 'animate-pulse' : ''}`} />
           </Button>
 
           {isAuthenticated ? (
@@ -437,12 +390,13 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
                 {unreadCount > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-yellow-400 px-1 text-center text-[10px] font-black leading-4 text-black">{unreadCount > 99 ? '99+' : unreadCount}</span>}
               </Link>
               {user && (
-                <div aria-label={`${user.name || 'User'} account`} className="flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-300/25 bg-gradient-to-br from-yellow-300/20 to-amber-500/10 text-xs font-black text-yellow-100 shadow-[0_0_24px_rgba(250,204,21,0.13)]" title={user.name || 'User'}>{(user.name || 'U').trim().slice(0, 1).toUpperCase()}</div>
+                <Link href="/account" aria-label="Open your account" className="flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-300/25 bg-gradient-to-br from-yellow-300/20 to-amber-500/10 text-xs font-black text-yellow-100 shadow-[0_0_24px_rgba(250,204,21,0.13)]" title={user.name || 'User'}>{(user.name || 'U').trim().slice(0, 1).toUpperCase()}</Link>
               )}
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={logout}
+                aria-label="Log out"
                 className="glass-nav-item rounded-xl text-yellow-300 hover:bg-yellow-500/15"
               >
                 <LogOut className="w-4 h-4" />
@@ -460,26 +414,35 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
       </nav>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 pt-16 pb-20">
-        {/* Collapsible Sidebar */}
+      <div className="flex flex-1 pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {sidebarOpen && <button type="button" aria-label="Close feature menu backdrop" onClick={closeFeatureMenu} className="fixed inset-x-0 top-16 bottom-20 z-30 bg-black/60 md:hidden" />}
+        {/* Intentional nonmodal disclosure: the page remains tabbable while mobile navigation is open. */}
         <aside
-          className={`glass-sidebar fixed left-0 top-16 bottom-20 w-80 border-r overflow-y-auto transition-all duration-300 z-40 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+          id="streama-feature-navigation"
+          aria-label="All features"
+          className={`glass-sidebar fixed left-0 top-16 bottom-[calc(5rem+env(safe-area-inset-bottom))] w-80 max-w-[calc(100vw-1rem)] border-r overflow-y-auto transition-transform duration-300 z-40 md:bottom-0 ${
+            sidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full md:visible md:translate-x-0'
           }`}
         >
           <div className="p-4 space-y-4">
+            <div className="flex items-center justify-between px-1"><h2 className="text-sm font-bold text-slate-200">All features</h2><div className="flex items-center gap-2"><span className="text-xs text-slate-400">Your space, your way</span><button type="button" aria-label="Close feature navigation panel" onClick={closeFeatureMenu} className="grid min-h-8 min-w-8 place-items-center rounded-lg text-slate-300 hover:bg-white/5 md:hidden"><X aria-hidden="true" className="h-4 w-4" /></button></div></div>
+            <p className="px-1 text-xs leading-5 text-slate-400">Pages retain their sign-in, eligibility and provider-approval requirements.</p>
             {/* Sidebar Search */}
             <div className="relative">
               <Input
-                placeholder="Search pages..."
+                ref={sidebarSearchInput}
+                aria-label="Find a feature"
+                placeholder="Find a feature…"
                 value={sidebarSearchQuery}
                 onChange={(e) => setSidebarSearchQuery(e.target.value)}
-                className="bg-yellow-500/10 border-yellow-500/30 text-yellow-400 placeholder:text-yellow-500/40 pr-8"
+                className="min-h-11 bg-white/5 border-white/15 text-slate-200 placeholder:text-slate-400 pr-10"
               />
               {sidebarSearchQuery && (
                 <button
+                  type="button"
+                  aria-label="Clear feature search"
                   onClick={() => setSidebarSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-yellow-500/60 hover:text-yellow-400"
+                  className="absolute right-1 top-1/2 grid min-h-8 min-w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-300 hover:bg-white/5"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -490,25 +453,27 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
             {favoriteItems.length > 0 && (
               <div className="border-b border-yellow-500/10 pb-4">
                 <h3 className="text-xs font-bold text-yellow-500/60 uppercase mb-2">
-                  ⭐ Favorites
+                  Favorites
                 </h3>
                 <div className="space-y-1">
                   {favoriteItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = location === item.route;
+                    const isActive = isFeatureRouteActive(item.route, location);
 
                     return (
                       <Link
                         key={item.id}
                         href={item.route}
-                        className={`glass-nav-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
+                        onClick={navigateFromFeatureMenu}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`glass-nav-item flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
                           isActive
                             ? 'bg-yellow-500/30 text-yellow-100'
                             : 'text-yellow-400/70 hover:bg-yellow-500/15 hover:text-yellow-200'
                         }`}
                       >
                         <Icon className="h-4 w-4 flex-shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="min-w-0"><span className="block truncate">{item.label}</span>{item.statusLabel && <span className="block text-[10px] font-medium text-slate-400">{item.statusLabel}</span>}</span>
                       </Link>
                     );
                   })}
@@ -517,26 +482,32 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
             )}
 
             {/* Sidebar Sections */}
-            <div className="space-y-2">
+            <nav aria-label="Feature navigation" className="space-y-2">
+              {filteredSidebarItems.length === 0 && <p role="status" className="rounded-xl border border-white/10 px-3 py-5 text-sm text-slate-300">No matching features. Try a different name.</p>}
               {filteredSidebarItems.map((section) => (
                 <SidebarSection
                   key={section.category}
                   section={section}
-                  isExpanded={expandedSections.has(section.category)}
+                  isExpanded={Boolean(sidebarSearchQuery.trim()) || expandedSections.has(section.category)}
                   onToggle={() => toggleSection(section.category)}
                   currentRoute={location}
                   favorites={favorites}
                   onToggleFavorite={toggleFavorite}
                   unreadCount={unreadCount}
+                  onNavigate={navigateFromFeatureMenu}
+                  isSearchResult={Boolean(sidebarSearchQuery.trim())}
                 />
               ))}
-            </div>
+            </nav>
           </div>
         </aside>
 
         {/* Main Content */}
         <main
-          className={`streama-main-frame flex-1 touch-pan-y md:ml-80 overflow-y-auto ${
+          ref={mainContentRef}
+          id="streama-main-content"
+          tabIndex={-1}
+          className={`streama-main-frame min-w-0 flex-1 touch-pan-y md:ml-80 overflow-y-auto ${
             swipeDirection === "left"
               ? "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-200"
               : swipeDirection === "right"
@@ -554,31 +525,29 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
       </div>
 
       {/* Bottom Navigation (Mobile) */}
-      <nav className="glass-nav fixed bottom-0 left-0 right-0 z-40 border-t h-20 md:hidden flex items-center justify-around px-2">
-        {[
-          { id: 'home', icon: Home, route: '/' },
-          { id: 'discover', icon: Compass, route: '/discover' },
-          { id: 'search', icon: Search, route: '/search' },
-          { id: 'settings', icon: Settings, route: '/settings' },
-        ].map((item) => {
-          const Icon = item.icon;
-          const isActive = location === item.route;
+      <nav aria-label="Mobile navigation" className="glass-nav fixed bottom-0 left-0 right-0 z-40 border-t h-[calc(5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] md:hidden flex items-center justify-around px-2">
+        {MOBILE_PRIMARY_DESTINATIONS.map((item) => {
+          const Icon = { home: Home, discover: Compass, library: Layers, together: Users }[item.id];
+          const isActive = item.activePaths.some(path => path === location);
 
           return (
             <Link
               key={item.id}
               href={item.route}
-              className={`glass-nav-item flex flex-col items-center gap-1 rounded-xl p-2 transition-colors ${
+              aria-current={isActive ? 'page' : undefined}
+              onClick={navigateFromFeatureMenu}
+              className={`glass-nav-item flex min-h-12 min-w-14 flex-col items-center gap-1 rounded-xl p-2 transition-colors ${
                 isActive
-                  ? 'text-yellow-400'
-                  : 'text-yellow-400/60 hover:text-yellow-400'
+                  ? 'bg-yellow-400/10 text-yellow-300'
+                  : 'text-slate-300 hover:text-yellow-300'
               }`}
             >
-              <Icon className="h-6 w-6" />
-              <span className="text-xs">{item.id}</span>
+              <Icon aria-hidden="true" className="h-5 w-5" />
+              <span className="text-[11px] font-semibold">{item.label}</span>
             </Link>
           );
         })}
+        <button type="button" onClick={toggleFeatureMenu} aria-controls="streama-feature-navigation" aria-expanded={sidebarOpen} className={`glass-nav-item flex min-h-12 min-w-14 flex-col items-center gap-1 rounded-xl p-2 text-slate-300 ${sidebarOpen ? 'bg-yellow-400/10 text-yellow-300' : 'hover:text-yellow-300'}`}><Menu aria-hidden="true" className="h-5 w-5" /><span className="text-[11px] font-semibold">More</span></button>
       </nav>
     </div>
   );

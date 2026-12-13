@@ -35,7 +35,7 @@ export async function getCompanionCollectibleState(userId: number) {
   const [companion] = await db.select().from(userCompanions).where(eq(userCompanions.userId, userId)).limit(1);
   if (!companion) return { companion: null, collectible: null, eligible: false, requiredLevel: COMPANION_COLLECTIBLE_MIN_LEVEL, reason: "Choose a companion to begin its collectible journey." };
   const [skill] = await db.select().from(companionSkillProgress).where(and(eq(companionSkillProgress.companionId, companion.id), eq(companionSkillProgress.skill, COMPANION_SKILL_BY_TYPE[companion.petType as CompanionType]))).limit(1);
-  const [collectible] = await db.select().from(companionCollectibles).where(eq(companionCollectibles.companionId, companion.id)).limit(1);
+  const [collectible] = await db.select().from(companionCollectibles).where(and(eq(companionCollectibles.companionId, companion.id), eq(companionCollectibles.ownerId, userId))).limit(1);
   const eligible = isCompanionCollectibleEligible(companion.level);
   return {
     companion,
@@ -57,7 +57,7 @@ export async function approveCompanionCollectible(userId: number, ownerAcknowled
   const snapshot = JSON.stringify(state.metadataPreview);
   const fingerprint = createHash("sha256").update(snapshot).digest("hex");
   if (state.collectible) {
-    await db.update(companionCollectibles).set({ status: "approved", termsVersion: COMPANION_COLLECTIBLE_TERMS_VERSION, ownerConsentAt: new Date(), metadataSnapshot: snapshot, metadataFingerprint: fingerprint }).where(eq(companionCollectibles.id, state.collectible.id));
+    await db.update(companionCollectibles).set({ status: "approved", termsVersion: COMPANION_COLLECTIBLE_TERMS_VERSION, ownerConsentAt: new Date(), metadataSnapshot: snapshot, metadataFingerprint: fingerprint }).where(and(eq(companionCollectibles.id, state.collectible.id), eq(companionCollectibles.companionId, companion.id), eq(companionCollectibles.ownerId, userId)));
   } else {
     await db.insert(companionCollectibles).values({ companionId: companion.id, ownerId: userId, status: "approved", termsVersion: COMPANION_COLLECTIBLE_TERMS_VERSION, ownerConsentAt: new Date(), metadataSnapshot: snapshot, metadataFingerprint: fingerprint });
   }
@@ -66,9 +66,10 @@ export async function approveCompanionCollectible(userId: number, ownerAcknowled
 
 export async function revokeCompanionCollectibleApproval(userId: number) {
   const state = await getCompanionCollectibleState(userId);
-  if (!state.collectible) return state;
+  const companion = state.companion;
+  if (!companion || !state.collectible) return state;
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  await db.update(companionCollectibles).set({ status: "eligible", termsVersion: null, ownerConsentAt: null, metadataSnapshot: null, metadataFingerprint: null }).where(and(eq(companionCollectibles.id, state.collectible.id), eq(companionCollectibles.ownerId, userId)));
+  await db.update(companionCollectibles).set({ status: "eligible", termsVersion: null, ownerConsentAt: null, metadataSnapshot: null, metadataFingerprint: null }).where(and(eq(companionCollectibles.id, state.collectible.id), eq(companionCollectibles.companionId, companion.id), eq(companionCollectibles.ownerId, userId)));
   return getCompanionCollectibleState(userId);
 }

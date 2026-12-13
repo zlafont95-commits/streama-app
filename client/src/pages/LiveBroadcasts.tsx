@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Radio, Video, Sparkles, Plus, Tv } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useLiveStreams } from "@/hooks/useLiveStreams";
-import StreamaLivePlayer from "@/components/StreamaLivePlayer";
+import { StreamaLivePlayer } from "@/components/StreamaLivePlayer";
 
 export default function LiveBroadcasts() {
   const { streams, activeStream, setSelectedId, isLoading } = useLiveStreams();
@@ -170,7 +170,7 @@ export default function LiveBroadcasts() {
           <div className="space-y-4">
             <StreamaLivePlayer
               stream={activeStream}
-              onStreamEnd={(id) => endStreamMutation.mutate({ id, isLive: false })}
+              onStreamEnd={(id: string) => endStreamMutation.mutate({ id, isLive: false })}
             />
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/80 p-4">
               <div>
@@ -223,3 +223,27 @@ export default function LiveBroadcasts() {
                     {item.streamType === "audio_dj" ? (
 
 
+                        <Radio className="h-5 w-5" />
+                      ) : item.streamType === "ai_drop" ? (
+                        <Sparkles className="h-5 w-5" />
+                      ) : (
+                        <Tv className="h-5 w-5" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-white">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs uppercase tracking-wider text-slate-400">
+                        {item.streamType.replace("_", " ")}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </main>
+  );
+}

@@ -11,14 +11,14 @@ export function useLiveStreams() {
   // Automatically select the newest live stream if none is selected
   useEffect(() => {
     if (streams.length > 0 && (!selectedId || !streams.some((s) => s.id === selectedId))) {
-      setSelectedId(streams.id);
+      setSelectedId(streams[0].id);
     } else if (streams.length === 0) {
       setSelectedId(null);
     }
   }, [streams, selectedId]);
 
   const handleRealtimeUpdate = useCallback(
-    (update: RealtimeUpdate) => {
+    (update: any) => {
       if (update.type === "live_stream") {
         utils.liveStreams.listLive.invalidate();
         const payload = update.data as { action?: string; stream?: LiveStreamItem } | undefined;

@@ -12,7 +12,7 @@ VITE_APP_LOGO=/logo.svg
 
 # API Configuration
 VITE_FRONTEND_FORGE_API_URL=http://localhost:3000
-VITE_FRONTEND_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+VITE_FRONTEND_FORGE_API_KEY=dev-key-12345
 
 # OAuth Configuration
 VITE_OAUTH_PORTAL_URL=http://localhost:3000/auth
@@ -25,7 +25,7 @@ VITE_ANALYTICS_WEBSITE_ID=dev-website-id
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_your_test_key_here
 
 # Firebase
-VITE_FIREBASE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+VITE_FIREBASE_API_KEY=your_firebase_api_key
 VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=your-project-id
 VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
@@ -44,7 +44,7 @@ VITE_APP_LOGO=/logo.svg
 
 # API Configuration
 VITE_FRONTEND_FORGE_API_URL=https://api.musicstream.com
-VITE_FRONTEND_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+VITE_FRONTEND_FORGE_API_KEY=prod-key-secure-key-here
 
 # OAuth Configuration
 VITE_OAUTH_PORTAL_URL=https://auth.musicstream.com
@@ -57,7 +57,7 @@ VITE_ANALYTICS_WEBSITE_ID=prod-website-id
 VITE_STRIPE_PUBLISHABLE_KEY=pk_live_your_live_key_here
 
 # Firebase
-VITE_FIREBASE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+VITE_FIREBASE_API_KEY=your_firebase_api_key
 VITE_FIREBASE_AUTH_DOMAIN=musicstream.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=musicstream-prod
 VITE_FIREBASE_STORAGE_BUCKET=musicstream-prod.appspot.com
@@ -83,7 +83,7 @@ DATABASE_IDLE_TIMEOUT=30000
 
 ```bash
 # JWT Configuration
-JWT_SECRET= <REDACTED_FOR_USB_HANDOFF>
+JWT_SECRET=your-super-secure-jwt-secret-key-min-32-chars
 
 # OAuth Configuration
 OAUTH_SERVER_URL=https://oauth.musicstream.com
@@ -95,8 +95,8 @@ OWNER_OPEN_ID=your-open-id
 
 ```bash
 # Stripe Keys
-STRIPE_SECRET_KEY= <REDACTED_FOR_USB_HANDOFF>
-STRIPE_WEBHOOK_SECRET= <REDACTED_FOR_USB_HANDOFF>
+STRIPE_SECRET_KEY=sk_live_your_secret_key_here
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret_here
 
 # Payment Configuration
 PAYMENT_CURRENCY=USD
@@ -108,7 +108,7 @@ PAYMENT_WEBHOOK_PATH=/api/stripe/webhook
 ```bash
 # Firebase Admin SDK
 FIREBASE_PROJECT_ID=musicstream-prod
-FIREBASE_PRIVATE_KEY= <REDACTED_FOR_USB_HANDOFF>
+FIREBASE_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n
 FIREBASE_CLIENT_EMAIL=firebase-adminsdk@musicstream-prod.iam.gserviceaccount.com
 ```
 
@@ -116,11 +116,11 @@ FIREBASE_CLIENT_EMAIL=firebase-adminsdk@musicstream-prod.iam.gserviceaccount.com
 
 ```bash
 # Built-in Forge API
-BUILT_IN_FORGE_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+BUILT_IN_FORGE_API_KEY=your-forge-api-key
 BUILT_IN_FORGE_API_URL=https://api.musicstream.com
 
 # Analytics
-ANALYTICS_API_KEY= <REDACTED_FOR_USB_HANDOFF>
+ANALYTICS_API_KEY=your-analytics-key
 ANALYTICS_ENDPOINT=https://analytics.musicstream.com
 ```
 
@@ -131,7 +131,7 @@ ANALYTICS_ENDPOINT=https://analytics.musicstream.com
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
-SMTP_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+SMTP_PASSWORD=your-app-password
 SMTP_FROM=noreply@musicstream.com
 
 # Push Notifications
@@ -147,9 +147,9 @@ Create `android/app/build.gradle.properties`:
 
 ```properties
 # Signing Configuration
-KEYSTORE_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+KEYSTORE_PASSWORD=your-keystore-password
 KEY_ALIAS=musicstream-key
-KEY_PASSWORD= <REDACTED_FOR_USB_HANDOFF>
+KEY_PASSWORD=your-key-password
 
 # Build Configuration
 ANDROID_MIN_SDK=21
@@ -328,17 +328,17 @@ Solution: Check DATABASE_URL format and credentials
 Store secrets in **Settings** → **Secrets and variables** → **Actions**:
 
 ```yaml
-STRIPE_SECRET_KEY: <REDACTED_FOR_USB_HANDOFF>
-STRIPE_WEBHOOK_SECRET: <REDACTED_FOR_USB_HANDOFF>
+STRIPE_SECRET_KEY: sk_live_...
+STRIPE_WEBHOOK_SECRET: whsec_...
 DATABASE_URL: postgresql://...
-JWT_SECRET: <REDACTED_FOR_USB_HANDOFF>
+JWT_SECRET: your-secret-key
 ```
 
 ### Google Cloud Run
 
 ```bash
 gcloud run deploy musicstream \
-  --set-env-vars STRIPE_SECRET_KEY= <REDACTED_FOR_USB_HANDOFF>
+  --set-env-vars STRIPE_SECRET_KEY=sk_live_... \
   --set-env-vars DATABASE_URL=postgresql://...
 ```
 

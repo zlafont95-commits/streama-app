@@ -36,7 +36,7 @@
 import { protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
-import { referrals, users, pointsTransactions, InsertReferral } from "../../drizzle/schema";
+import { notifications, referrals, users, pointsTransactions, InsertReferral } from "../../drizzle/schema";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import crypto from "crypto";
@@ -199,10 +199,31 @@ export const referralsRouter = router({
           },
         ]);
 
+        await tx.insert(notifications).values([
+          {
+            userId: referral.referrerId,
+            type: "referral_bonus",
+            title: "Referral bonus verified",
+            message: "Your Streama referral bonus was verified and 100 points were awarded.",
+            actionUrl: "/referrals",
+            metadata: JSON.stringify({ source: "verified_referral", role: "referrer" }),
+          },
+          {
+            userId: ctx.user.id,
+            type: "referral_bonus",
+            title: "Welcome bonus verified",
+            message: "Your Streama referral welcome bonus was verified and 50 points were awarded.",
+            actionUrl: "/referrals",
+            metadata: JSON.stringify({ source: "verified_referral", role: "referred_member" }),
+          },
+        ]);
+
         return { success: true, pointsAwarded: 50 };
       });
       realtimeManager.sendToUser(String(referral.referrerId), { type: "points", action: "changed", data: { source: "verified_referral" } });
       realtimeManager.sendToUser(String(ctx.user.id), { type: "points", action: "changed", data: { source: "verified_referral" } });
+      realtimeManager.sendToUser(String(referral.referrerId), { type: "notification", action: "created", data: { source: "verified_referral" } });
+      realtimeManager.sendToUser(String(ctx.user.id), { type: "notification", action: "created", data: { source: "verified_referral" } });
       return result;
     }),
 

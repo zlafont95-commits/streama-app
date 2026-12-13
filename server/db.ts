@@ -415,3 +415,4 @@ export async function createVideoInvitePricing(pricing: InsertVideoInvitePricing
 
   await db.insert(videoInvitePricing).values(pricing);
 }
+export * from "./storiliDb";

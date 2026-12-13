@@ -8,6 +8,8 @@
 
 import { trpc } from "@/lib/trpc";
 import { COMPANION_GROWTH_GOALS, COMPANION_LABELS, COMPANION_TYPES, getCompanionEvolution, type CompanionType } from "@shared/companion";
+import { Pet3DRenderer } from "@/components/Pet3DRenderer";
+import { PetCard } from "@/components/PetCard";
 import { Bot, History, PawPrint, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -65,6 +67,10 @@ export default function CompanionDashboard() {
     return <section className="mx-auto max-w-6xl py-16 text-center text-white/70">Loading your companion journey…</section>;
   }
 
+  if (stateQuery.error) {
+    return <section className="mx-auto max-w-5xl py-16 text-center text-white"><PawPrint className="mx-auto mb-4 h-12 w-12 text-rose-300" /><h1 className="text-3xl font-bold">We could not load your companion state.</h1><p className="mx-auto mt-3 max-w-2xl text-white/70">Your companion setup could not be checked. Please try again later; this is not the same as having no companion.</p></section>;
+  }
+
   if (!companion) {
     return <section className="mx-auto max-w-5xl py-10 text-white sm:py-16"><header className="mx-auto max-w-3xl text-center"><PawPrint className="mx-auto mb-4 h-12 w-12 text-cyan-300" /><h1 className="text-3xl font-bold">Choose your AI companion.</h1><p className="mx-auto mt-3 max-w-2xl text-white/70">Your companion will appear here and in the optional roaming overlay across Streama. Choose a pet and name it now; you can later adjust its appearance and roaming preference from this dashboard.</p></header><div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{COMPANION_TYPES.map(type => { const item = COMPANION_LABELS[type]; const isSelected = type === selectedPet; return <button key={type} type="button" onClick={() => { setSelectedPet(type); setDisplayName(item.label); }} aria-pressed={isSelected} className={`rounded-2xl border p-4 text-left transition ${isSelected ? "border-cyan-300 bg-cyan-400/10" : "border-white/10 bg-white/[0.03] hover:border-white/30"}`}><img src={AVATARS[type]} alt="" className="h-16 w-16 object-contain" /><strong className="mt-4 block text-base">{item.label}</strong><span className="mt-1 block text-xs font-medium text-cyan-200">{item.skillLabel}</span><span className="mt-3 block text-xs leading-5 text-slate-300">{item.description}</span></button>; })}</div><div className="mx-auto mt-7 max-w-2xl rounded-3xl border border-cyan-300/20 bg-slate-950/70 p-5 sm:p-6"><label className="block text-sm font-medium text-white/80">Companion name<input value={displayName} onChange={event => setDisplayName(event.target.value.slice(0, 64))} maxLength={64} className="mt-2 w-full rounded-xl border border-white/15 bg-slate-900 px-3 py-2.5 text-white outline-none focus:ring-2 focus:ring-cyan-300" /></label><button type="button" disabled={!displayName.trim() || selectMutation.isPending} onClick={() => selectMutation.mutate({ petType: selectedPet, displayName: displayName.trim() })} className="mt-5 inline-flex rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60">{selectMutation.isPending ? "Choosing…" : `Choose ${displayName || COMPANION_LABELS[selectedPet].label}`}</button>{selectMutation.error ? <p className="mt-3 text-sm text-rose-300">We could not save your companion. Please try again.</p> : null}</div></section>;
   }
@@ -82,10 +88,30 @@ export default function CompanionDashboard() {
     <header className="overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950/50 p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-5"><div className={`grid h-24 w-24 place-items-center overflow-hidden rounded-[42%_58%_52%_48%/55%_45%_55%_45%] bg-cyan-300/10 ring-2 shadow-lg ${auraClass}`}><img src={AVATARS[activePetType]} alt={`${companion.displayName} companion avatar`} className="h-full w-full object-contain" /></div><div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-200"><Sparkles className="h-4 w-4" /> Streama companion</p><h1 className="mt-1 text-3xl font-bold">{companion.displayName}</h1><p className="mt-1 text-sm text-cyan-100">{definition.label} · {definition.skillLabel}</p><p className="mt-2 inline-flex rounded-full bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100">{evolution.current.label} evolution</p></div></div>
-        <button type="button" onClick={() => roamingMutation.mutate({ roamingEnabled: !companion.roamingEnabled })} disabled={roamingMutation.isPending} className="rounded-xl border border-cyan-200/30 bg-white/5 px-4 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-200/10 disabled:opacity-60">{companion.roamingEnabled ? "Pause roaming" : "Enable roaming"}</button>
+        <button type="button" onClick={() => roamingMutation.mutate({ roamingEnabled: !companion.roamingEnabled })} disabled={roamingMutation.isPending} className="rounded-xl border border-cyan-200/30 bg-white/5 px-4 py-3 text-sm font-semibold text-cyan-100 transition hover:bg-cyan-200/10 disabled:opacity-60">{companion.roamingEnabled ? "Stop roaming" : "Start roaming"}</button>
       </div>
       <p className="mt-6 max-w-3xl text-sm leading-6 text-slate-200">{definition.description} Skills grow only from meaningful Streama activity; your companion’s suggestions are optional and you remain in control.</p>
     </header>
+
+    <section className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]" aria-label="Companion visual stage">
+      <Pet3DRenderer
+        petType={activePetType}
+        petName={companion.displayName}
+        animation={companion.level > 1 && companion.experience % 60 === 0 ? "evolve" : "idle"}
+        className="min-h-72"
+      />
+      <PetCard
+        compact
+        pet={{
+          id: companion.id,
+          petType: activePetType,
+          displayName: companion.displayName,
+          level: companion.level,
+          experience: companion.experience,
+        }}
+        className="h-fit"
+      />
+    </section>
 
     <div className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
       <section className="rounded-3xl border border-white/10 bg-slate-950/60 p-6"><div className="flex items-center justify-between"><div><p className="text-sm text-white/60">Growth</p><h2 className="text-2xl font-bold">Level {companion.level}</h2></div><span className="rounded-full bg-cyan-300/10 px-3 py-1 text-sm font-semibold text-cyan-200">{companion.experience} XP</span></div><div className="mt-5 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400" style={{ width: `${Math.max(4, (levelProgress / 60) * 100)}%` }} /></div><p className="mt-3 text-sm text-white/60">{60 - levelProgress} XP to the next level · Affinity {companion.affinity}/100</p><p className="mt-2 text-sm text-amber-100">{evolution.next ? `${evolution.next.minLevel - companion.level} level${evolution.next.minLevel - companion.level === 1 ? "" : "s"} to ${evolution.next.label} evolution` : "Highest evolution milestone reached"}</p><div className="mt-6 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-white/[0.04] p-4"><Wand2 className="h-5 w-5 text-violet-300" /><p className="mt-3 text-sm font-semibold">Active skill</p><p className="mt-1 text-sm text-white/65">{definition.skillLabel}</p></div><div className="rounded-2xl bg-white/[0.04] p-4"><Bot className="h-5 w-5 text-cyan-300" /><p className="mt-3 text-sm font-semibold">AI assistance</p><p className="mt-1 text-sm text-white/65">Ask for an optional, purpose-bound suggestion from the roaming companion panel.</p></div></div><button type="button" disabled={guideMutation.isPending} onClick={() => guideMutation.mutate({ routeCategory: "general" })} className="mt-5 rounded-xl bg-violet-300/15 px-4 py-2.5 text-sm font-semibold text-violet-100 transition hover:bg-violet-300/25 disabled:opacity-60">{guideMutation.isPending ? "Thinking…" : `Ask ${companion.displayName} for a skill guide`}</button>{guidance ? <p className="mt-3 rounded-xl bg-violet-300/10 p-4 text-sm leading-6 text-violet-50">{guidance}</p> : null}</section>

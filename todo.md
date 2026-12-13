@@ -13,7 +13,7 @@
 
 - [x] Assess the owner’s WD My Cloud Home appliance as a Streama hosting or backup component without exposing device identifiers; document a safe production role and any unsupported runtime limits
 
-- [ ] Assess secure owner-operated home-server hosting for Streama as an alternative to Railway and Cloudflare, including public HTTPS, DNS, uptime, OAuth, payment webhooks, LiveKit, database, backup, and security requirements
+- [x] Assess secure owner-operated home-server hosting for Streama as an alternative to Railway and Cloudflare, including public HTTPS, DNS, uptime, OAuth, payment webhooks, LiveKit, database, backup, and security requirements; the assessment recommends a separate always-on Linux host, outbound Cloudflare Tunnel for the HTTP/API origin, external LiveKit Cloud unless separately engineered, and tested encrypted backups
 - [ ] Prepare a home-server deployment runbook only after the owner confirms a suitable always-on machine, public network path, and security responsibility
 
 - [x] Restrict Pet MemeCard trade requests to accepted Streama friendships and add an explicit provider-unavailable trade-request interface without enabling ownership transfers
@@ -338,6 +338,7 @@
 - [x] Re-audit the synchronized shared commercial-production backlog before the next repository-owned hardening batch — remaining launch-critical items are managed deployment quota, PayPal billing plans and webhook registration, Stripe connection, real-device PWA and LiveKit validation, cross-device testing, and stale checklist reconciliation
 - [x] Restrict collaborative Music Queue track additions to verified approved catalog tracks instead of freeform browser metadata — server-side submission is fail closed until an authorized catalog selector is available; arbitrary browser metadata cannot enter a collaborative queue
 - [x] Submit a Manus support request for managed `VITE_FRONTEND_FORGE_API_KEY` injection and Railway service-limit remediation
+- [x] Add a secret-safe `deploy:validate-env` preflight that rejects empty, malformed, or duplicate Railway-style assignments without printing values; document that the managed empty injection still requires platform remediation
 - [ ] Resolve the confirmed Railway 100-service limit that prevented managed deployment from creating service `wp4chfne2upd5v2g3blu`
 
 ## Phase 1: Premium Subscription Cross-App Features
@@ -2618,6 +2619,7 @@ For licensing inquiries, contact: zlafont95@gmail.com
 - [x] Build LiveKit room creation, explicit invite acceptance, and participant-scoped call controls
 - [x] Replace the Video Chat placeholder with the authenticated LiveKit call experience
 - [x] Add LiveKit call authorization and token-safety regression coverage
+- [x] Audit mounted feature pages for production-backed tRPC/provider boundaries or explicit unavailable states; expand lazy-route integrity coverage for authenticated companion, creator-catalog, and owner external-service destinations, add lazy-module existence, duplicate-path, normalized-path, feature-navigation, pre-mount access, and accessibility coverage, then validate the complete route surface at 1,806 tests
 
 ## Comprehensive Remaining-Phase Completion Program — In Progress
 - [x] Audit all remaining unchecked tasks, separate stale entries from unimplemented work, and retain external blockers explicitly
@@ -2814,8 +2816,26 @@ For licensing inquiries, contact: zlafont95@gmail.com
 - [x] Apply coordinated polished styling across feature pages without clashing colors or white-text regressions — shared route-stage framing, glass card normalization, coordinated accent gradients, and reduced-motion support added globally
 - [ ] Verify representative desktop/mobile pages and accessibility, then run release validation and checkpoint — desktop `/discover` verified in-browser; mobile session expired into sign-in/human verification, so mobile confirmation remains pending
 - [x] Update the runtime-shell regression contract for the intentional shared route-stage wrapper introduced by the visual polish pass
+- [x] Add keyed route-stage entrance motion and accessible Onyx shimmer loading skeletons with reduced-motion fallbacks; focused regressions and the full release gate passed at 1,727 tests
+- [x] Integrate strictly typed Pet3DRenderer, deterministic ParticleSystem, and compact PetCard APIs into the authenticated companion dashboard with evolve animation support, reduced-motion fallbacks, no mock data, focused regressions, and full release validation at 1,729 tests
+
+## Production Dependency Security Remediation — Completed
+- [x] Removed the unused PayPal server SDK and upgraded Axios, MySQL2, Express, and Stripe to patched production lines; migrated wildcard routes to Express 5 named-wildcard syntax, updated the dependency hygiene regression, and verified `pnpm audit --prod` reports no known vulnerabilities
+- [x] Re-ran focused Express/storage regressions and the complete release gate: 275 test files passed, 1,729 tests passed, 2 intentional opt-in provider tests skipped, zero TypeScript errors, and a successful production build
+
+## Deployment Input Validation — Completed
+- [x] Added the proprietary, licensed `scripts/validate-deployment-env.mjs` preflight and `pnpm deploy:validate-env` command; it rejects empty, malformed, or duplicate Railway-style assignments without printing secret values, while keeping the managed platform injection and Railway capacity issues explicitly external
+- [x] Added regression coverage for valid assignments, the empty `VITE_FRONTEND_FORGE_API_KEY=` failure shape, malformed/duplicate inputs, and package-command invocation; the complete release gate passed with 282 test files, 1,806 tests, 14 intentional provider-boundary skips, zero TypeScript errors, and a successful production build
+
+## Dependency Hygiene Follow-up — Completed
+- [x] Remediated the merged navigation branch's dependency drift: upgraded Axios to 1.21.0, Express to 5.3.0, Zod to 4.6.7, aligned Capacitor Android/iOS to patched 8.5.1 peers, and added the supported `pnpm-workspace.yaml` overrides for `follow-redirects` 1.16.2, `body-parser` 2.4.0, `qs` 6.16.1, and `proxy-addr` 2.0.8
+- [x] Updated the dependency-hygiene regression to guard those floors; `pnpm audit --prod` reports no known vulnerabilities and the complete release gate passed with 282 test files, 1,806 tests, 14 intentional provider-boundary skips, zero TypeScript errors, and a successful production build
+
+## Feature Navigation and Access Hardening — Completed
+- [x] Added a deterministic feature navigation catalog with aliases, contextual edges, admin/owner filtering, discoverability coverage, pre-mount privileged-route access gating, home launchpad links, and accessibility regressions; preserved explicit unavailable states and fail-closed NFT/collectible boundaries
+- [x] Added ownership/licensing notices to the merged source, test, and documentation files; reconciled the user_github/main merge without deleting local work, removed the duplicate package script key, and re-ran the warning-free release gate at 282 test files and 1,806 passing tests
 
 ## USB Production Handoff Bundle — In Progress
-- [ ] Audit the latest safe project state and define the USB bundle exclusions — include all source, documentation, tests, manifests, migrations, scripts, deployment templates, and verified build notes; exclude secrets, credentials, dependencies, caches, logs, local databases, and private provider state
-- [ ] Build a USB-ready source and deployment handoff archive without secrets or generated dependency/cache artifacts
-- [ ] Verify archive contents and deliver the USB export with truthful deployment notes
+- [x] Audit the latest safe project state and define the USB bundle exclusions — included all source, documentation, tests, manifests, migrations, scripts, deployment templates, and verified build notes; excluded secrets, credentials, dependencies, caches, logs, local databases, and private provider state
+- [x] Build a USB-ready source and deployment handoff archive without secrets or generated dependency/cache artifacts — `Streama_USB_Production_Handoff.zip`, 941 files, 1,861,841 bytes
+- [x] Verify archive contents and deliver the USB export with truthful deployment notes — SHA-256 `7092e407d208e6453f4a55e66a1be8f9b101eb37581525e90bd5ffb0c7297e8b`; 163 credential-shaped assignments redacted; no forbidden secret/dependency/cache paths found (Android `build.gradle` files are source configuration)

@@ -25,4 +25,12 @@ describe('production bundle optimization', () => {
     expect(iconIndex).toBeLessThan(reactIndex);
     expect(radixIndex).toBeLessThan(reactIndex);
   });
+
+  it('keeps the dev-server host and hidden-file protections valid TypeScript', () => {
+    expect(viteConfig).toContain('allowedHosts: [');
+    expect(viteConfig).toContain('".manus.computer"');
+    expect(viteConfig).toContain('fs: {');
+    expect(viteConfig).toContain('deny: ["**/.*"]');
+    expect(viteConfig).not.toMatch(/allowedHosts:[\s\S]*@/);
+  });
 });

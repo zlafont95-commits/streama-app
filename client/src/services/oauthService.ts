@@ -36,7 +36,7 @@ export interface OAuthConfig {
 }
 
 export interface OAuthToken {
-  accessToken: string
+  accessToken: string;
   refreshToken?: string;
   expiresAt: number;
   tokenType: string;

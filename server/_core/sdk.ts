@@ -59,7 +59,7 @@ export type SessionPayload = {
   name: string;
 };
 
-const EXCHANGE_TOKEN_PATH= ""
+const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
 const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfoWithJwt`;
 
@@ -103,7 +103,7 @@ class OAuthService {
     const { data } = await this.client.post<GetUserInfoResponse>(
       GET_USER_INFO_PATH,
       {
-        accessToken
+        accessToken: token.accessToken,
       }
     );
 
@@ -165,7 +165,7 @@ class SDKServer {
    * @example
    * const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
    */
-  async getUserInfo(accessToken: string) {
+  async getUserInfo(accessToken: string): Promise<GetUserInfoResponse> {
     const data = await this.oauthService.getUserInfoByToken({
       accessToken,
     } as ExchangeTokenResponse);
@@ -190,7 +190,7 @@ class SDKServer {
   }
 
   private getSessionSecret() {
-    const secret = ENV.cookieSecret;
+    const secret = ENV.cookieSecret || process.env.JWT_SECRET || "streama-default-session-secret-key";
     return new TextEncoder().encode(secret);
   }
 
@@ -206,7 +206,7 @@ class SDKServer {
     return this.signSession(
       {
         openId,
-        appId: ENV.appId,
+        appId: ENV.appId || "streama-app",
         name: options.name || "",
       },
       options
@@ -224,7 +224,7 @@ class SDKServer {
 
     return new SignJWT({
       openId: payload.openId,
-      appId: payload.appId,
+      appId: payload.appId || "streama-app",
       name: payload.name,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })

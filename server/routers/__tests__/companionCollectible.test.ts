@@ -31,6 +31,16 @@ describe("Legend companion collectible readiness", () => {
     expect(page).toContain("Revoke metadata approval");
   });
 
+  it("scopes readiness records and revoke controls to the authenticated companion owner", () => {
+    expect(router).toContain("revokeCompanionCollectibleApproval(ctx.user.id)");
+    expect(service).toContain("eq(companionCollectibles.ownerId, userId)");
+    expect(service).toContain("eq(companionCollectibles.companionId, companion.id)");
+    expect(service).toContain("eq(companionCollectibles.id, state.collectible.id)");
+    expect(page).toContain("collectible.ownerId === companion.userId");
+    expect(page).toContain("const approved = collectibleOwner && collectible?.status === \"approved\";");
+    expect(page).toContain("collectibleOwnedElsewhere ?");
+  });
+
   it("registers the owner-controlled collectible route", () => {
     const app = projectFile("client/src/App.tsx");
     expect(app).toContain('path="/companion/collectible"');

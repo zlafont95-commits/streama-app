@@ -8,6 +8,7 @@ import {
   createPetMemeCardListing,
   createPetMemeCardTrade,
   getPetMemeCardHolograph,
+  getPetMemeCardReadiness,
   getPetMemeCardState,
   getPetMemeCardVerification,
   mintPetMemeCard,
@@ -26,6 +27,7 @@ const petMemeCardProcedure = protectedProcedure.use(async ({ ctx, next }) => {
 
 export const petMemeCardRouter = router({
   getState: petMemeCardProcedure.query(({ ctx }) => getPetMemeCardState(ctx.user.id)),
+  readiness: petMemeCardProcedure.query(({ ctx }) => getPetMemeCardReadiness(ctx.user.id)),
   mint: petMemeCardProcedure.input(z.object({ companionId: z.number().int().positive() })).mutation(({ ctx, input }) => mintPetMemeCard(ctx.user.id, input.companionId)),
   verify: petMemeCardProcedure.input(z.object({ cardId })).query(({ ctx, input }) => getPetMemeCardVerification(ctx.user.id, input.cardId)),
   holograph: petMemeCardProcedure.input(z.object({ cardId })).query(({ ctx, input }) => getPetMemeCardHolograph(ctx.user.id, input.cardId)),

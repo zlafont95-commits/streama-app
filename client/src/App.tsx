@@ -1,3 +1,4 @@
+import Login from "./pages/Login";
 /**
  * PROPRIETARY AND CONFIDENTIAL
  *
@@ -37,7 +38,8 @@ import { Route, Switch } from "wouter";
 import { lazy, Suspense } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
 import AppRuntime from "./components/AppRuntime";
-import { NavigationProvider } from "./contexts/NavigationContext";
+import FeatureRouteAccessGate from "./components/FeatureRouteAccessGate";
+import { NavigationProvider, useNavigation } from "./contexts/NavigationContext";
 
 // Route-level lazy loading keeps the first visit focused on the requested view.
 const NotFound = lazy(() => import("@/pages/NotFound"));
@@ -84,6 +86,7 @@ const ConnectivityHub = lazy(() => import("@/pages/ConnectivityHub"));
 const MassInvite = lazy(() => import("@/pages/MassInvite"));
 const ConnectivityRewards = lazy(() => import("@/pages/ConnectivityRewards"));
 const LiveChat = lazy(() => import("@/pages/LiveChat"));
+const LiveBroadcasts = lazy(() => import("@/pages/LiveBroadcasts"));
 const VideoChat = lazy(() => import("@/pages/VideoChat"));
 const WatchParty = lazy(() => import("@/pages/WatchParty"));
 const MusicQueue = lazy(() => import("@/pages/MusicQueue"));
@@ -118,6 +121,7 @@ const TasksRewards = lazy(() => import("@/pages/TasksRewards"));
 const CompanionDashboard = lazy(() => import("@/pages/CompanionDashboard"));
 const CompanionMultiplayer = lazy(() => import("@/pages/CompanionMultiplayer"));
 const CompanionCollectible = lazy(() => import("@/pages/CompanionCollectible"));
+const PetMarketplace = lazy(() => import("@/pages/PetMarketplace"));
 const DJMode = lazy(() => import("@/pages/DJMode"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const UserManagement = lazy(() => import("@/pages/UserManagement"));
@@ -154,17 +158,31 @@ function AppShellLoadingFallback() {
 }
 
 function PageTransition({ children }: { children: React.ReactNode }) {
+  const { currentPath } = useNavigation();
+
   return (
-    <div className="streama-route-stage transition-opacity duration-300 opacity-100">
+    <div key={currentPath} className="streama-route-stage streama-route-enter" data-route-path={currentPath}>
       {children}
     </div>
   );
 }
 
+
+const BookDetail = lazy(() => import("@/pages/BookDetail"));
+const Library = lazy(() => import("@/pages/Library"));
+const CreationsHistory = lazy(() => import("@/pages/CreationsHistory"));
+const Recommendations = lazy(() => import("@/pages/Recommendations"));
+const HistorySearch = lazy(() => import("@/pages/HistorySearch"));
+const Bookmarks = lazy(() => import("@/pages/Bookmarks"));
+const VisualMetrics = lazy(() => import("@/pages/VisualMetrics"));
+const BookSearchResults = lazy(() => import("@/pages/SearchResults"));
+const PodcastEpisode = lazy(() => import("@/pages/PodcastEpisode"));
+
 function Router() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
-      <Switch>
+      <FeatureRouteAccessGate>
+        <Switch>
         {/* Core Navigation */}
         <Route path="/" component={Home} />
         <Route path="/music" component={Music} />
@@ -193,6 +211,7 @@ function Router() {
         {/* Messaging */}
         <Route path="/chat" component={Chat} />
         <Route path="/live-chat" component={LiveChat} />
+      <Route path="/live-broadcasts" component={LiveBroadcasts} />
         <Route path="/video-chat" component={VideoChat} />
         <Route path="/unified-messaging" component={UnifiedMessaging} />
         <Route path="/group-chat" component={GroupChat} />
@@ -241,7 +260,8 @@ function Router() {
         <Route path="/playlist-import" component={PlaylistImport} />
         <Route path="/playlist-library" component={PlaylistLibrary} />
         <Route path="/push-notifications" component={PushNotifications} />
-        <Route path="/oauth/callback" component={OAuthCallback} />
+        <Route path="/login" component={Login} />
+      <Route path="/oauth/callback" component={OAuthCallback} />
         <Route path="/oauth-connections" component={OAuthConnections} />
         <Route path="/connectivity-hub" component={ConnectivityHub} />
         <Route path="/mass-invite" component={MassInvite} />
@@ -272,6 +292,7 @@ function Router() {
         <Route path="/companion" component={CompanionDashboard} />
         <Route path="/companion/multiplayer" component={CompanionMultiplayer} />
         <Route path="/companion/collectible" component={CompanionCollectible} />
+        <Route path="/companion/marketplace" component={PetMarketplace} />
         <Route path="/memecards" component={PetMemeCards} />
         <Route path="/memecards/market" component={PetMemeCards} />
         <Route path="/memecards/trade" component={PetMemeCards} />
@@ -287,7 +308,8 @@ function Router() {
 
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
-      </Switch>
+        </Switch>
+      </FeatureRouteAccessGate>
     </Suspense>
   );
 }
@@ -295,7 +317,13 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <NavigationProvider><AppRuntime><PageTransition><Router /></PageTransition></AppRuntime></NavigationProvider>
+      <NavigationProvider>
+        <AppRuntime>
+          <PageTransition>
+            <Router />
+          </PageTransition>
+        </AppRuntime>
+      </NavigationProvider>
     </ErrorBoundary>
   );
 }

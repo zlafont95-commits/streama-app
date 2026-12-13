@@ -5,12 +5,12 @@
  */
 import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
 
-const TOKEN_TTL_SECONDS = 3600
+const TOKEN_TTL_SECONDS = 10 * 60;
 
 function getLiveKitConfig() {
   const serverUrl = process.env.LIVEKIT_URL?.trim();
-  const apiKey= ""
-  const apiSecret= ""
+  const apiKey = process.env.LIVEKIT_API_KEY?.trim();
+  const apiSecret = process.env.LIVEKIT_API_SECRET?.trim();
 
   if (!serverUrl || !apiKey || !apiSecret) {
     throw new Error("LiveKit is not configured. Add LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.");
@@ -24,8 +24,9 @@ function getLiveKitConfig() {
 }
 
 export function isLiveKitConfigured() {
+  const serverUrl = process.env.LIVEKIT_URL?.trim();
   return Boolean(
-    process.env.LIVEKIT_URL?.trim() &&
+    serverUrl?.startsWith("wss://") &&
     process.env.LIVEKIT_API_KEY?.trim() &&
     process.env.LIVEKIT_API_SECRET?.trim(),
   );

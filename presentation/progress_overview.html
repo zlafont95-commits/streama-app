@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+    <style>
+      .slide-container {
+        width: 1280px;
+        min-height: 720px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+        color: #e0e0e0;
+        font-family: 'Arial', sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      .header-container {
+        padding-top: 60px;
+        text-align: center;
+      }
+      .page-title {
+        font-size: 54px;
+        font-weight: bold;
+        color: #00ffff;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding-top: 80px;
+        align-items: center;
+      }
+      .metrics-list {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-left: 100px;
+      }
+      .metric-item {
+        padding-top: 40px;
+      }
+      .metric-value {
+        font-size: 64px;
+        font-weight: bold;
+        color: #ffffff;
+        display: block;
+      }
+      .metric-label {
+        font-size: 24px;
+        color: #b0b0b0;
+        text-transform: uppercase;
+      }
+      .chart-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .chart-wrapper {
+        width: 400px;
+        height: 400px;
+      }
+      .data-source {
+        padding-top: 40px;
+        font-size: 14px;
+        color: #666;
+        text-align: center;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header-container">
+            <h2 class="page-title">Progress Overview</h2>
+        </div>
+        
+        <div class="content-grid">
+            <div class="metrics-list">
+                <div class="metric-item">
+                    <span class="metric-value">41 / 46</span>
+                    <span class="metric-label">Phases Completed</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">64</span>
+                    <span class="metric-label">Functional Pages Built</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value">1039</span>
+                    <span class="metric-label">Automated Tests Passing</span>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-source">Source: Project Build Logs & Phase Tracking System (July 2026)</div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Remaining'],
+                datasets: [{
+                    data: [89, 11],
+                    backgroundColor: ['#00ffff', '#333333'],
+                    borderColor: '#1a1a1a',
+                    borderWidth: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

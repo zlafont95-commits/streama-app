@@ -35,7 +35,9 @@ describe("application route loading", () => {
     const source = readFileSync(appSourcePath, "utf8");
 
     expect(source).toContain('import AppRuntime from "./components/AppRuntime";');
-    expect(source).toContain("<AppRuntime><PageTransition><Router /></PageTransition></AppRuntime>");
+    expect(source).toContain("<PageTransition>");
+    expect(source).toContain("<Router />");
+    expect(source).toContain("key={currentPath}");
     expect(source).not.toContain("const [runtimeReady, setRuntimeReady]");
   });
 

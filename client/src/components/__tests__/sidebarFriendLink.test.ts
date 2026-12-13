@@ -5,14 +5,13 @@
  * Copyright © 2026 Zachary Lafontaine. All rights reserved.
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-
-const layout = readFileSync(resolve(import.meta.dirname, "../YouTubeLayout.tsx"), "utf8");
+import { getVisibleFeatureSections } from "../../lib/featureNavigation";
+import { NO_FEATURE_ACCESS } from "@shared/featureAccess";
 
 describe("sidebar friend navigation", () => {
   it("exposes the authenticated friend-management route under a clear Friends label", () => {
-    expect(layout).toContain("{ id: 'friend-sync', label: 'Friends', icon: UserPlus, route: '/friend-sync' }");
+    const items = getVisibleFeatureSections(NO_FEATURE_ACCESS).flatMap(section => section.items);
+    expect(items.find(item => item.id === "friend-sync")).toMatchObject({ label: "Friends", route: "/friend-sync" });
   });
 });

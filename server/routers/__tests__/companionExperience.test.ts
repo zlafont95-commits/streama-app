@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getVisibleFeatureSections } from "@/lib/featureNavigation";
+import { isGlobalAiOverlaySensitiveRoute } from "@/lib/companionPresence";
 
 const projectFile = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
@@ -9,13 +11,15 @@ describe("Evo companion integration", () => {
   const service = projectFile("server/services/companionService.ts");
   const router = projectFile("server/routers/companion.ts");
   const overlay = projectFile("client/src/components/CompanionExperience.tsx");
+  const assistant = projectFile("client/src/components/StreamaAssistant.tsx");
+  const presencePolicy = projectFile("client/src/lib/companionPresence.ts");
   const likedSongsRouter = projectFile("server/routers/likedSongs.ts");
   const playlistRouter = projectFile("server/routers/playlist.ts");
   const socialRouter = projectFile("server/routers/social.ts");
   const streamingRouter = projectFile("server/routers/streaming.ts");
   const companionDashboard = projectFile("client/src/pages/CompanionDashboard.tsx");
   const app = projectFile("client/src/App.tsx");
-  const navigation = projectFile("client/src/components/YouTubeLayout.tsx");
+  const navigation = getVisibleFeatureSections().flatMap(section => section.items);
   const companionDefinitions = projectFile("shared/companion.ts");
   const realtimeHook = projectFile("client/src/hooks/useRealtimeSubscription.ts");
 
@@ -48,22 +52,27 @@ describe("Evo companion integration", () => {
     expect(router).toContain("getState: protectedProcedure.query");
     expect(router).toContain('const clientInteractions = ["pet", "reflection_requested"] as const');
     expect(router).toContain("z.enum(clientInteractions)");
+    expect(router).toContain("route: z.enum(COMPANION_ROUTE_CATEGORIES).optional()");
   });
 
   it("provides explicit onboarding, reduced-motion support, and a user-controlled roaming toggle", () => {
     expect(overlay).toContain("Choose a companion for your journey.");
+    expect(overlay).toContain("Maybe later");
     expect(overlay).toContain("prefers-reduced-motion: reduce");
-    expect(overlay).toContain("Pause roaming");
-    expect(overlay).toContain("Enable roaming");
-    expect(overlay).toContain("You stay in control of every suggestion");
-    expect(overlay).toContain("streama-companion-lumina");
-    expect(overlay).toContain("streama-companion-rhythmix");
+    expect(overlay).toContain("Stop roaming");
+    expect(overlay).toContain("Start roaming");
+    expect(overlay).toContain("You can enable it explicitly at any time.");
+    expect(overlay).toContain("COMPANION_PRESENCE_VISUALS");
+    expect(schema).toContain('roamingEnabled: boolean("roamingEnabled").default(false).notNull()');
+    expect(service).toContain("roamingEnabled: false");
   });
 
   it("lets companions roam with bounded CSS movement while pausing for accessibility and interaction", () => {
-    expect(overlay).toContain("const roamingClass = companion?.roamingEnabled && !reducedMotion && !expanded");
+    expect(overlay).toContain("const roaming = companion.roamingEnabled && !reducedMotion && !compactViewport && !expanded && !quiet");
     expect(overlay).toContain("streama-companion-roam");
+    expect(overlay).toContain("window.innerWidth <= 639 || window.innerHeight <= 360");
     expect(overlay).toContain("prefers-reduced-motion: reduce");
+    expect(overlay).toContain("max-h-[min(78dvh,calc(100dvh-6rem),42rem)]");
     expect(overlay).not.toContain("window.setInterval");
     expect(overlay).not.toContain("window.setTimeout");
     expect(overlay).not.toContain("Math.random()");
@@ -82,19 +91,26 @@ describe("Evo companion integration", () => {
   it("refreshes companion state only from authorized user-scoped realtime progression events", () => {
     expect(realtimeHook).toContain("CompanionRealtimeUpdate");
     expect(overlay).toContain("useRealtimeSubscription");
-    expect(overlay).toContain('channels: user?.id ? [`user:${user.id}`] : []');
+    expect(overlay).toContain('channels: userId ? [`user:${userId}`] : []');
     expect(overlay).toContain("liveFeedback");
     expect(overlay).toContain("utils.companion.getState.invalidate");
   });
 
-  it("suppresses the companion overlay on payment, subscription, and OAuth callback routes", () => {
-    expect(overlay).toContain("isSensitiveRoute");
-    expect(overlay).toContain('"/checkout"');
-    expect(overlay).toContain('"/stripe-checkout"');
-    expect(overlay).toContain('"/payment-success"');
-    expect(overlay).toContain('"/subscription-manager"');
-    expect(overlay).toContain('"/oauth-callback"');
-    expect(overlay).toContain("if (!isAuthenticated || isSensitiveRoute) return null");
+  it("suppresses both global AI overlays before account-state queries on canonical protected routes", () => {
+    expect(overlay).toContain("isGlobalAiOverlaySensitiveRoute(location)");
+    expect(overlay).toContain("enabled: preferencesReady && !isSensitiveRoute && !hidden");
+    expect(overlay).toContain("!isSensitiveRoute && !hidden && !quiet");
+    expect(assistant).toContain("isGlobalAiOverlaySensitiveRoute(location)");
+    expect(assistant).toContain("enabled: isAuthenticated && !loading && !isSensitiveRoute");
+    expect(presencePolicy).toContain('"/payment/success"');
+    expect(presencePolicy).toContain('"/oauth/callback"');
+    expect(presencePolicy).toContain('"/subscription-info"');
+    expect(presencePolicy).toContain('"/companion/multiplayer"');
+    expect(presencePolicy).toContain('"/companion/collectible"');
+    ["/products", "/pricing", "/creator-catalog", "/rewards", "/push-notifications", "/playlist-import", "/companion"].forEach(route => {
+      expect(isGlobalAiOverlaySensitiveRoute(route)).toBe(false);
+    });
+    expect(assistant).toContain("if (!isAuthenticated || loading || isSensitiveRoute) return null");
   });
 
   it("offers pet-specific growth goals without taking autonomous actions", () => {
@@ -149,15 +165,16 @@ describe("Evo companion integration", () => {
   it("provides a dedicated dashboard for companion growth and settings", () => {
     expect(app).toContain('const CompanionDashboard = lazy(() => import("@/pages/CompanionDashboard"))');
     expect(app).toContain('path="/companion" component={CompanionDashboard}');
-    expect(navigation).toContain("label: 'My Companion'");
+    expect(navigation).toContainEqual(expect.objectContaining({ label: "My Companion", route: "/companion" }));
     expect(companionDashboard).toContain("Recent companion activity");
-    expect(companionDashboard).toContain("Pause roaming");
+    expect(companionDashboard).toContain("Stop roaming");
+    expect(companionDashboard).toContain("Start roaming");
     expect(companionDashboard).toContain("Skill progress");
     expect(companionDashboard).toContain("Make your companion yours");
     expect(companionDashboard).toContain("Save companion preferences");
     expect(companionDashboard).toContain("AURA_CLASSES");
-    expect(overlay).toContain("auraRing");
-    expect(overlay).toContain("auraClassFor");
+    expect(overlay).toContain("COMPANION_PRESENCE_VISUALS[petType].aura");
+    expect(overlay).toContain("appearanceAccent");
     expect(router).toContain("updateProfile: protectedProcedure");
     expect(service).toContain("updateCompanionProfile");
     expect(router).toContain("guide: protectedProcedure");

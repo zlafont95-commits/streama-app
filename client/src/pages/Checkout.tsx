@@ -56,7 +56,12 @@ export default function Checkout() {
   });
 
   const startStripeCheckout = () => {
-    if (!selectedProduct || !stripeReadiness.data?.configured) {
+    if (!selectedProduct) return;
+    if (stripeReadiness.isError || !stripeReadiness.data) {
+      toast.error("Stripe readiness could not be checked. No payment has been started; please try again later.");
+      return;
+    }
+    if (stripeReadiness.data.configured !== true) {
       toast.error("Stripe checkout is not configured yet. Please choose another provider or try again later.");
       return;
     }
@@ -66,8 +71,12 @@ export default function Checkout() {
 
   const startPayPalCheckout = () => {
     if (!selectedProduct || !product) return;
+    if (paypalReadiness.isError || !paypalReadiness.data) {
+      toast.error("PayPal readiness could not be checked. No payment has been started; please try again later.");
+      return;
+    }
     const paypalAvailable = product.mode === "payment" ? paypalReadiness.data?.orderReady : subscriptionReadiness?.[selectedProduct];
-    if (!paypalAvailable) {
+    if (paypalAvailable !== true) {
       toast.error("PayPal is not configured for this purchase yet. Please choose Stripe or try again later.");
       return;
     }
@@ -78,8 +87,11 @@ export default function Checkout() {
 
   const isBusy = activeProvider !== null;
   const isReadinessLoading = stripeReadiness.isLoading || paypalReadiness.isLoading;
-  const stripeAvailable = stripeReadiness.data?.configured === true;
-  const paypalAvailable = product ? (product.mode === "payment" ? paypalReadiness.data?.orderReady === true : subscriptionReadiness?.[product.productType] === true) : false;
+  const stripeReadinessFailed = stripeReadiness.isError || !stripeReadiness.data;
+  const paypalReadinessFailed = paypalReadiness.isError || !paypalReadiness.data;
+  const readinessFailed = stripeReadinessFailed || paypalReadinessFailed;
+  const stripeAvailable = !stripeReadinessFailed && stripeReadiness.data?.configured === true;
+  const paypalAvailable = product && !paypalReadinessFailed ? (product.mode === "payment" ? paypalReadiness.data?.orderReady === true : subscriptionReadiness?.[product.productType] === true) : false;
 
   if (catalog.isLoading || !product) {
     return <main className="mx-auto flex min-h-[60vh] w-full max-w-3xl items-center px-4 py-10 sm:px-6"><section className="w-full rounded-2xl border border-border bg-card p-6 text-center"><h1 className="text-2xl font-bold">Loading secure checkout…</h1><p className="mt-2 text-sm text-muted-foreground">Retrieving the approved Streama product catalog.</p></section></main>;
@@ -103,11 +115,12 @@ export default function Checkout() {
         <p className="mt-3 text-xs text-muted-foreground">Plan name, amount, and billing mode are loaded from Streama’s approved server catalog.</p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <button type="button" className="min-h-12 rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60" disabled={isBusy || isReadinessLoading || !stripeAvailable} onClick={startStripeCheckout}>{activeProvider === "stripe" ? "Opening Stripe…" : isReadinessLoading ? "Checking Stripe…" : stripeAvailable ? "Pay securely with Stripe" : "Stripe unavailable"}</button>
-          <button type="button" className="min-h-12 rounded-lg border border-border bg-background px-4 py-3 font-medium disabled:cursor-not-allowed disabled:opacity-60" disabled={isBusy || isReadinessLoading || !paypalAvailable} onClick={startPayPalCheckout}>{activeProvider === "paypal" ? "Opening PayPal…" : isReadinessLoading ? "Checking PayPal…" : paypalAvailable ? "Pay with PayPal" : "PayPal unavailable"}</button>
+          <button type="button" className="min-h-12 rounded-lg bg-primary px-4 py-3 font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60" disabled={isBusy || isReadinessLoading || !stripeAvailable} onClick={startStripeCheckout}>{activeProvider === "stripe" ? "Opening Stripe…" : isReadinessLoading ? "Checking Stripe…" : stripeAvailable ? "Pay securely with Stripe" : stripeReadinessFailed ? "Stripe readiness unknown" : "Stripe unavailable"}</button>
+          <button type="button" className="min-h-12 rounded-lg border border-border bg-background px-4 py-3 font-medium disabled:cursor-not-allowed disabled:opacity-60" disabled={isBusy || isReadinessLoading || !paypalAvailable} onClick={startPayPalCheckout}>{activeProvider === "paypal" ? "Opening PayPal…" : isReadinessLoading ? "Checking PayPal…" : paypalAvailable ? "Pay with PayPal" : paypalReadinessFailed ? "PayPal readiness unknown" : "PayPal unavailable"}</button>
         </div>
 
-        {!isReadinessLoading && (!stripeAvailable || !paypalAvailable) ? <p className="mt-4 text-center text-sm text-amber-600" role="status">Only configured payment providers are available for this purchase.</p> : null}
+        {!isReadinessLoading && readinessFailed ? <p className="mt-4 text-center text-sm text-amber-600" role="status">Payment provider readiness could not be checked. Affected providers remain disabled; no payment has been started.</p> : null}
+        {!isReadinessLoading && !readinessFailed && (!stripeAvailable || !paypalAvailable) ? <p className="mt-4 text-center text-sm text-amber-600" role="status">Only configured payment providers are available for this purchase.</p> : null}
         <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">You will be redirected to the selected provider. Do not close the provider page until the return to Streama is complete.</p>
         <div className="mt-6 text-center"><a className="text-sm font-medium text-primary underline-offset-4 hover:underline" href="/pricing">Choose a different plan</a></div>
       </section>

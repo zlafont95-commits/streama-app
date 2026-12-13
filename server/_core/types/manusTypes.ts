@@ -59,7 +59,7 @@ export interface ExchangeTokenRequest {
 }
 
 export interface ExchangeTokenResponse {
-  accessToken: string
+  accessToken: string;
   tokenType: string;
   expiresIn: number;
   refreshToken?: string;
@@ -68,7 +68,7 @@ export interface ExchangeTokenResponse {
 }
 
 export interface GetUserInfoRequest {
-  accessToken: string
+  accessToken: string;
 }
 
 export interface GetUserInfoResponse {

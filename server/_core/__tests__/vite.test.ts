@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { serveStatic } from "../vite";
+import { resolveDevViteConfig, serveStatic } from "../vite";
 
 let distPath = "";
 let server: Server | undefined;
@@ -74,5 +74,17 @@ describe("production static-serving cache policy", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-cache");
     await expect(response.text()).resolves.toContain("application shell");
+  });
+});
+
+describe("development Vite configuration", () => {
+  it("evaluates the project config before creating middleware so source modules use the client root", async () => {
+    const config = await resolveDevViteConfig("development");
+
+    expect(config.root).toBe(path.resolve(process.cwd(), "client"));
+    expect(config.publicDir).toBe(path.resolve(process.cwd(), "client", "public"));
+    expect(config.resolve?.alias).toMatchObject({
+      "@": path.resolve(process.cwd(), "client", "src"),
+    });
   });
 });

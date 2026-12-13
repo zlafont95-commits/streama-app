@@ -18,7 +18,6 @@ import { useServiceWorker } from "@/hooks/useServiceWorker";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 const CompanionExperience = lazy(() => import("./CompanionExperience"));
-const StreamaAssistant = lazy(() => import("./StreamaAssistant"));
 const LegalAcceptanceGate = lazy(() => import("./LegalAcceptanceGate"));
 
 function ServiceWorkerManager() {
@@ -32,5 +31,5 @@ function ServiceWorkerManager() {
 }
 
 export default function AppRuntime({ children }: { children: ReactNode }) {
-  return <ThemeProvider defaultTheme="dark"><MediaProvider><NotificationProvider><TooltipProvider><Toaster /><ToastNotifications /><ServiceWorkerManager /><YouTubeLayout>{children}</YouTubeLayout><Suspense fallback={null}><CompanionExperience /><StreamaAssistant /><LegalAcceptanceGate /></Suspense></TooltipProvider></NotificationProvider></MediaProvider></ThemeProvider>;
+  return <ThemeProvider defaultTheme="dark"><MediaProvider><NotificationProvider><TooltipProvider><Toaster /><ToastNotifications /><ServiceWorkerManager /><YouTubeLayout>{children}</YouTubeLayout><Suspense fallback={null}><CompanionExperience /><LegalAcceptanceGate /></Suspense></TooltipProvider></NotificationProvider></MediaProvider></ThemeProvider>;
 }

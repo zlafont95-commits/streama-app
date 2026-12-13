@@ -90,7 +90,7 @@ export async function selectCompanion(userId: number, petType: CompanionType, di
   const existing = await getCompanionState(userId);
   if (existing) return { ...existing, created: false };
 
-  await db.insert(userCompanions).values({ userId, petType, displayName, appearance: JSON.stringify({ variant: "default" }) });
+  await db.insert(userCompanions).values({ userId, petType, displayName, roamingEnabled: false, appearance: JSON.stringify({ variant: "default" }) });
   const state = await getCompanionState(userId);
   if (!state) throw new Error("Unable to create companion");
   const primarySkill = COMPANION_SKILL_BY_TYPE[petType];

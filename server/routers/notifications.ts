@@ -37,7 +37,7 @@ import { protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
 import { notifications } from "../../drizzle/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, asc, and } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 
 export const notificationsRouter = router({
@@ -50,11 +50,23 @@ export const notificationsRouter = router({
         limit: z.number().default(20),
         offset: z.number().default(0),
         unreadOnly: z.boolean().default(false),
+        readState: z.enum(["all", "unread", "read"]).default("all"),
+        type: z.enum([
+          "group_invite", "friend_request", "message", "points_earned", "tier_upgrade",
+          "subscription_expiring", "referral_bonus", "achievement_unlocked",
+          "podcast_new_episode", "payment_received", "system_alert",
+        ]).optional(),
+        sort: z.enum(["newest", "oldest"]).default("newest"),
       })
     )
     .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const readFilter = input.readState === "unread" || (input.readState === "all" && input.unreadOnly)
+        ? eq(notifications.isRead, false)
+        : input.readState === "read"
+          ? eq(notifications.isRead, true)
+          : undefined;
 
       const query = db
         .select()
@@ -62,10 +74,11 @@ export const notificationsRouter = router({
         .where(
           and(
             eq(notifications.userId, ctx.user.id),
-            input.unreadOnly ? eq(notifications.isRead, false) : undefined
+            readFilter,
+            input.type ? eq(notifications.type, input.type) : undefined,
           )
         )
-        .orderBy(desc(notifications.createdAt))
+        .orderBy(input.sort === "oldest" ? asc(notifications.createdAt) : desc(notifications.createdAt))
         .limit(input.limit)
         .offset(input.offset);
 

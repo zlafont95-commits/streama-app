@@ -37,7 +37,7 @@ import { z } from "zod";
 import { protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db";
-import { chatMessages, userFriendships, users } from "../../drizzle/schema";
+import { chatMessages, notifications, userFriendships, users } from "../../drizzle/schema";
 import { eq, and, or, desc } from "drizzle-orm";
 import { realtimeManager } from "../services/realtimeSubscriptions";
 
@@ -87,7 +87,16 @@ export const chatRouter = router({
       });
 
       const messageId = Number((result as { insertId?: number }).insertId);
+      await db.insert(notifications).values({
+        userId: input.recipientId,
+        type: "message",
+        title: "New direct message",
+        message: "You have a new Streama message.",
+        actionUrl: `/messages?userId=${ctx.user.id}`,
+        metadata: JSON.stringify({ source: "direct_message", senderId: ctx.user.id, messageId }),
+      });
       sendChatInvalidation(ctx.user.id, input.recipientId);
+      realtimeManager.sendToUser(String(input.recipientId), { type: "notification", action: "created", data: { source: "direct_message" } });
 
       return { success: true, message: "Message sent", messageId };
     }),

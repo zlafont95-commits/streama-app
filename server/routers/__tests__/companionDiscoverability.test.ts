@@ -9,16 +9,16 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { getVisibleFeatureSections } from "@/lib/featureNavigation";
 
 const dashboard = readFileSync(resolve(import.meta.dirname, "../../../client/src/pages/CompanionDashboard.tsx"), "utf8");
-const navigation = readFileSync(resolve(import.meta.dirname, "../../../client/src/components/YouTubeLayout.tsx"), "utf8");
+const navigation = getVisibleFeatureSections().flatMap(section => section.items);
 const appRuntime = readFileSync(resolve(import.meta.dirname, "../../../client/src/components/AppRuntime.tsx"), "utf8");
 const app = readFileSync(resolve(import.meta.dirname, "../../../client/src/App.tsx"), "utf8");
 
 describe("AI companion discoverability", () => {
   it("keeps a primary sidebar entry and authenticated route for the companion dashboard", () => {
-    expect(navigation).toContain("label: 'My Companion'");
-    expect(navigation).toContain("route: '/companion'");
+    expect(navigation).toContainEqual(expect.objectContaining({ label: "My Companion", route: "/companion" }));
     expect(app).toContain('path="/companion" component={CompanionDashboard}');
   });
 
@@ -32,8 +32,8 @@ describe("AI companion discoverability", () => {
 
   it("keeps the overlay lazily mounted without blocking the main app shell", () => {
     expect(appRuntime).toContain('lazy(() => import("./CompanionExperience"))');
-    expect(appRuntime).toContain('lazy(() => import("./StreamaAssistant"))');
+    expect(appRuntime).not.toContain('lazy(() => import("./StreamaAssistant"))');
     expect(appRuntime).toContain('lazy(() => import("./LegalAcceptanceGate"))');
-    expect(appRuntime).toContain("<Suspense fallback={null}><CompanionExperience /><StreamaAssistant /><LegalAcceptanceGate /></Suspense>");
+    expect(appRuntime).toContain("<Suspense fallback={null}><CompanionExperience /><LegalAcceptanceGate /></Suspense>");
   });
 });

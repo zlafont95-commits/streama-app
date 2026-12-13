@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+    <style>
+      * { margin: 0; padding: 0; }
+      .slide-container {
+        width: 1280px;
+        min-height: 720px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #FFE5EC 0%, #FFF0F5 100%);
+        color: #001233;
+        font-family: 'Georgia', serif;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+      .grain-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+          repeating-linear-gradient(0deg, rgba(0, 18, 51, 0.03) 0px, rgba(0, 18, 51, 0.03) 1px, transparent 1px, transparent 2px),
+          repeating-linear-gradient(90deg, rgba(0, 18, 51, 0.03) 0px, rgba(0, 18, 51, 0.03) 1px, transparent 1px, transparent 2px);
+        pointer-events: none;
+      }
+      .header-section {
+        padding-top: 60px;
+        padding-left: 80px;
+        position: relative;
+        z-index: 1;
+      }
+      .page-title {
+        font-size: 48px;
+        font-weight: bold;
+        color: #FF0054;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 60px;
+        padding-top: 40px;
+        padding-left: 80px;
+        padding-right: 80px;
+        position: relative;
+        z-index: 1;
+      }
+      .column-header {
+        font-size: 28px;
+        font-weight: bold;
+        color: #001233;
+        border-bottom: 3px solid #FF0054;
+        padding-bottom: 15px;
+        margin-bottom: 25px;
+      }
+      .checklist-item {
+        font-size: 22px;
+        padding-top: 20px;
+        display: flex;
+        align-items: center;
+        color: #001233;
+      }
+      .checklist-item i {
+        color: #3A86FF;
+        margin-right: 15px;
+        font-size: 18px;
+      }
+      .rollout-step {
+        padding-top: 25px;
+        border-left: 3px solid #FF0054;
+        padding-left: 30px;
+        position: relative;
+      }
+      .rollout-step::before {
+        content: '';
+        position: absolute;
+        left: -7px;
+        top: 35px;
+        width: 11px;
+        height: 11px;
+        background: #FF0054;
+        border: 2px solid #FFE5EC;
+      }
+      .step-time {
+        font-size: 16px;
+        color: #3A86FF;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      .step-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #001233;
+        padding-top: 5px;
+      }
+      .step-desc {
+        font-size: 18px;
+        color: #555;
+        padding-top: 5px;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="grain-overlay"></div>
+        
+        <div class="header-section">
+            <h1 class="page-title">Deployment Strategy & Rollout Plan</h1>
+        </div>
+        
+        <div class="content-grid">
+            <!-- Left Column: Checklist -->
+            <div class="column">
+                <h2 class="column-header">Pre-Deployment Checklist</h2>
+                <div class="checklist-item"><i class="fas fa-check-square"></i> Database Migration Validation</div>
+                <div class="checklist-item"><i class="fas fa-check-square"></i> Environment Variable Audit</div>
+                <div class="checklist-item"><i class="fas fa-check-square"></i> SSL & Domain Verification</div>
+                <div class="checklist-item"><i class="fas fa-check-square"></i> CDN Cache Warming</div>
+                <div class="checklist-item"><i class="fas fa-check-square"></i> Final Security Patch Review</div>
+            </div>
+
+            <!-- Right Column: Rollout -->
+            <div class="column">
+                <h2 class="column-header">Phased Rollout Approach</h2>
+                
+                <div class="rollout-step">
+                    <div class="step-time">July 26 | 20:00</div>
+                    <div class="step-title">Phase 1: Internal Canary</div>
+                    <div class="step-desc">Deploy to staging/canary environment for final internal QA.</div>
+                </div>
+
+                <div class="rollout-step">
+                    <div class="step-time">July 27 | 08:00</div>
+                    <div class="step-title">Phase 2: Beta Group Access</div>
+                    <div class="step-desc">Enable access for selected beta testers and early adopters.</div>
+                </div>
+
+                <div class="rollout-step">
+                    <div class="step-time">July 27 | 12:00</div>
+                    <div class="step-title">Phase 3: Full Public Launch</div>
+                    <div class="step-desc">DNS switch and global traffic enablement. Birthday Launch!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

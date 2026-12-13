@@ -21,7 +21,7 @@ export const liveStreamsRouter = router({
    */
   listLive: publicProcedure.query(async () => {
     const db = await getDb();
-    if (!db) return [];
+    if (!db) throw new Error("Database not available");
 
     const rows = await db
       .select()
@@ -46,7 +46,7 @@ export const liveStreamsRouter = router({
         playbackUrl: z.string().url(),
         protocol: z.enum(["hls", "webrtc", "direct"]).default("hls"),
         coverArtUrl: z.string().url().optional(),
-        metadata: z.record(z.unknown()).optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -92,7 +92,7 @@ export const liveStreamsRouter = router({
       z.object({
         id: z.string(),
         isLive: z.boolean().optional(),
-        metadata: z.record(z.unknown()).optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
