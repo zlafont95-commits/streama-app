@@ -74,7 +74,8 @@ export function registerOAuthRoutes(app: Express) {
       res.json({ ok: true, user: { openId, name, email } });
     } catch (error) {
       console.error("[LocalAuth] Login failed:", error);
-      res.status(500).json({ error: "Sign in failed. Please try again." });
+      const msg = error instanceof Error ? error.message : String(error);
+      res.status(500).json({ error: `Sign in failed: ${msg}` });
     }
   });
 

@@ -190,7 +190,7 @@ class SDKServer {
   }
 
   private getSessionSecret() {
-    const secret = ENV.cookieSecret;
+    const secret = ENV.cookieSecret || process.env.JWT_SECRET || "streama-default-session-secret-key";
     return new TextEncoder().encode(secret);
   }
 
@@ -206,7 +206,7 @@ class SDKServer {
     return this.signSession(
       {
         openId,
-        appId: ENV.appId,
+        appId: ENV.appId || "streama-app",
         name: options.name || "",
       },
       options
@@ -224,7 +224,7 @@ class SDKServer {
 
     return new SignJWT({
       openId: payload.openId,
-      appId: payload.appId,
+      appId: payload.appId || "streama-app",
       name: payload.name,
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
