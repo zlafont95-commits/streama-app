@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, BookOpen, CalendarDays, Crown, Library, Menu, Search, Sparkles, X } from "lucide-react";
+import { Activity, BookOpen, CalendarDays, Crown, Library, Menu, Radio, Search, Sparkles, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -14,6 +14,7 @@ const publicLinks = [
 const accountLinks = [
   { label: "Library", path: "/library", icon: Library },
   { label: "Creations", path: "/creations", icon: Sparkles },
+  { label: "Live", path: "/live-broadcasts", icon: Radio },
   { label: "Recommendations", path: "/recommendations", icon: Sparkles },
   { label: "Bookmarks", path: "/bookmarks", icon: BookOpen },
   { label: "Metrics", path: "/metrics", icon: Activity },

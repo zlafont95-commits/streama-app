@@ -209,6 +209,7 @@ function Router() {
         {/* Messaging */}
         <Route path="/chat" component={Chat} />
         <Route path="/live-chat" component={LiveChat} />
+      <Route path="/live-broadcasts" component={LiveBroadcasts} />
         <Route path="/video-chat" component={VideoChat} />
         <Route path="/unified-messaging" component={UnifiedMessaging} />
         <Route path="/group-chat" component={GroupChat} />
