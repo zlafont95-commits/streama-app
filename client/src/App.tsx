@@ -85,6 +85,7 @@ const ConnectivityHub = lazy(() => import("@/pages/ConnectivityHub"));
 const MassInvite = lazy(() => import("@/pages/MassInvite"));
 const ConnectivityRewards = lazy(() => import("@/pages/ConnectivityRewards"));
 const LiveChat = lazy(() => import("@/pages/LiveChat"));
+const LiveBroadcasts = lazy(() => import("@/pages/LiveBroadcasts"));
 const VideoChat = lazy(() => import("@/pages/VideoChat"));
 const WatchParty = lazy(() => import("@/pages/WatchParty"));
 const MusicQueue = lazy(() => import("@/pages/MusicQueue"));
