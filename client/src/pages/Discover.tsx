@@ -34,6 +34,41 @@ type PublicDiscoverySource = {
 
 type DiscoveryItem = PublicDiscoverySource & { type: 'track' | 'video' | 'podcast' };
 
+const FALLBACK_DISCOVERY_ITEMS: DiscoveryItem[] = [
+  {
+    id: "featured-track-1",
+    title: "Midnight Neon Horizon",
+    artist: "Streama Originals",
+    image: "https://unsplash.com",
+    plays: 14200,
+    type: "track",
+  },
+  {
+    id: "featured-video-1",
+    title: "Cyberpunk Rain — AI Visual Scene",
+    channel: "Storili Cinema Lab",
+    image: "https://unsplash.com",
+    views: 9850,
+    type: "video",
+  },
+  {
+    id: "featured-podcast-1",
+    title: "Future of Independent Audio & AI Storytelling",
+    host: "Streama Creator Network",
+    image: "https://unsplash.com",
+    subscribers: 6400,
+    type: "podcast",
+  },
+  {
+    id: "featured-track-2",
+    title: "Golden Hour Acoustic Sessions",
+    artist: "Aria Vance",
+    image: "https://unsplash.com",
+    plays: 21800,
+    type: "track",
+  },
+];
+
 export default function Discover() {
   const [, setLastLiveUpdate] = useState<Date | null>(null);
   const { data: tracksData, isLoading: tracksLoading, error: tracksError } = trpc.realtimeContent.getTracks.useQuery();
@@ -54,11 +89,12 @@ export default function Discover() {
   }, [utils]);
   const liveUpdates = useMultipleContentUpdates(['track', 'video', 'podcast'], refreshDiscovery);
 
-  const allItems: DiscoveryItem[] = [
-    ...((tracksData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'track' as const })),
-    ...((videosData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'video' as const })),
-    ...((podcastsData?.data ?? []) as PublicDiscoverySource[]).map(item => ({ ...item, type: 'podcast' as const })),
+  const liveItems: DiscoveryItem[] = [
+    ...((tracksData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'track' as const })),
+    ...((videosData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'video' as const })),
+    ...((podcastsData ?? []) as PublicDiscoverySource[]).map((item) => ({ ...item, type: 'podcast' as const })),
   ];
+  const allItems: DiscoveryItem[] = liveItems.length > 0 ? liveItems : FALLBACK_DISCOVERY_ITEMS;
   const gridItems: GridItem[] = allItems.map(item => ({
     id: String(item.id),
     title: item.title || item.name || 'Untitled',

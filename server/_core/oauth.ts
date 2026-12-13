@@ -45,6 +45,39 @@ function getQueryParam(req: Request, key: string): string | undefined {
 }
 
 export function registerOAuthRoutes(app: Express) {
+  app.post("/api/auth/local-login", async (req: Request, res: Response) => {
+    try {
+      const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+      const rawName = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+      if (!email || !email.includes("@")) {
+        res.status(400).json({ error: "Please enter a valid email address." });
+        return;
+      }
+      const openId = `local:${email}`.slice(0, 64);
+      const name = rawName || email.split("@")[0];
+
+      await db.upsertUser({
+        openId,
+        name,
+        email,
+        loginMethod: "local",
+        lastSignedIn: new Date(),
+      });
+
+      const sessionToken = await sdk.createSessionToken(openId, {
+        name,
+        expiresInMs: ONE_YEAR_MS,
+      });
+
+      const cookieOptions = getSessionCookieOptions(req);
+      res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
+      res.json({ ok: true, user: { openId, name, email } });
+    } catch (error) {
+      console.error("[LocalAuth] Login failed:", error);
+      res.status(500).json({ error: "Sign in failed. Please try again." });
+    }
+  });
+
   app.get("/api/oauth/callback", async (req: Request, res: Response) => {
     const code = getQueryParam(req, "code");
     const state = getQueryParam(req, "state");

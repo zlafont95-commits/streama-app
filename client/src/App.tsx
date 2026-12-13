@@ -1,3 +1,4 @@
+import Login from "./pages/Login";
 /**
  * PROPRIETARY AND CONFIDENTIAL
  *
@@ -259,7 +260,8 @@ function Router() {
         <Route path="/playlist-import" component={PlaylistImport} />
         <Route path="/playlist-library" component={PlaylistLibrary} />
         <Route path="/push-notifications" component={PushNotifications} />
-        <Route path="/oauth/callback" component={OAuthCallback} />
+        <Route path="/login" component={Login} />
+      <Route path="/oauth/callback" component={OAuthCallback} />
         <Route path="/oauth-connections" component={OAuthConnections} />
         <Route path="/connectivity-hub" component={ConnectivityHub} />
         <Route path="/mass-invite" component={MassInvite} />
