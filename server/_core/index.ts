@@ -46,8 +46,71 @@ import { initializeEventEmitters, shutdownEventEmitters } from "../websocket/eve
 import { registerStorageProxy } from "./storageProxy";
 import { registerPaymentWebhookRoutes } from "../paymentWebhooks";
 import { findAvailablePort } from "./ports";
+import path from "path";
+import fs from "fs";
+import { sql } from "drizzle-orm";
+import { migrate } from "drizzle-orm/mysql2/migrator";
+import { getDb } from "../db";
+
+async function runStartupMigrations() {
+  try {
+    const db = await getDb();
+    if (!db) return;
+
+    const migrationsFolder = path.resolve(process.cwd(), "drizzle");
+    try {
+      await migrate(db, { migrationsFolder });
+      console.log("[DB] Drizzle migrations applied cleanly.");
+    } catch (migErr) {
+      console.warn("[DB] Standard migrate skipped/partial, applying idempotent schema sync:", migErr instanceof Error ? migErr.message : migErr);
+    }
+
+    // Ensure all newer columns on users exist even if initial tables predated __drizzle_migrations
+    const userAlters = [
+      "ALTER TABLE `users` ADD COLUMN `avatarUrl` text",
+      "ALTER TABLE `users` ADD COLUMN `avatarStorageKey` varchar(512)",
+      "ALTER TABLE `users` ADD COLUMN `coverImageUrl` text",
+      "ALTER TABLE `users` ADD COLUMN `coverImageStorageKey` varchar(512)",
+      "ALTER TABLE `users` ADD COLUMN `presenceVisibility` enum('everyone','friends','nobody') NOT NULL DEFAULT 'everyone'",
+      "ALTER TABLE `users` ADD COLUMN `lastPresenceAt` timestamp NULL",
+    ];
+    for (const stmt of userAlters) {
+      try {
+        await db.execute(sql.raw(stmt));
+      } catch {}
+    }
+
+    // Apply any CREATE TABLE statements from drizzle/*.sql safely as CREATE TABLE IF NOT EXISTS
+    if (fs.existsSync(migrationsFolder)) {
+      const sqlFiles = fs.readdirSync(migrationsFolder).filter((f) => f.endsWith(".sql")).sort();
+      for (const file of sqlFiles) {
+        const content = fs.readFileSync(path.join(migrationsFolder, file), "utf8");
+        const statements = content.split("--> statement-breakpoint");
+        for (let rawStmt of statements) {
+          const stmt = rawStmt.trim();
+          if (!stmt) continue;
+          if (/^CREATE TABLEs+/i.test(stmt)) {
+            const safeCreate = stmt.replace(/^CREATE TABLEs+(?!IF NOT EXISTS)/i, "CREATE TABLE IF NOT EXISTS ");
+            try {
+              await db.execute(sql.raw(safeCreate));
+            } catch {}
+          } else if (/^ALTER TABLEs+/i.test(stmt)) {
+            try {
+              await db.execute(sql.raw(stmt));
+            } catch {}
+          }
+        }
+      }
+    }
+    console.log("[DB] Startup schema sync complete.");
+  } catch (err) {
+    console.error("[DB] Startup migration error:", err);
+  }
+}
+
 
 async function startServer() {
+  await runStartupMigrations();
   const app = express();
   const server = createServer(app);
   // Managed deployments terminate TLS at a trusted proxy. Keep Express request security
