@@ -43,9 +43,8 @@ export const streamingRouter = router({
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database not available" });
-      const result = await db.insert(streamingGroups).values({ name: input.name, ownerId: ctx.user.id, description: input.description, isPublic: input.isPublic ?? false });
-      // mysql2 returns the insert header at runtime; Drizzle exposes it as a raw result type.
-      const groupId = Number((result as unknown as { insertId: number }).insertId);
+      const [inserted] = await db.insert(streamingGroups).values({ name: input.name, ownerId: ctx.user.id, description: input.description, isPublic: input.isPublic ?? false }).returning({ id: streamingGroups.id });
+        const groupId = inserted.id;
       await db.insert(groupMembers).values({ groupId, userId: ctx.user.id, role: "admin" });
       emitStreamingGroupInvalidation(db, groupId, input.isPublic ?? false);
       return { success: true, groupId, message: "Group created successfully" };
