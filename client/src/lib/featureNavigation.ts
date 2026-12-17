@@ -95,9 +95,9 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
     { id: "listening-activity", label: "Listening Activity", icon: BarChart3, route: "/listening-activity" },
   ] },
   { category: "ENGAGEMENT & REWARDS", items: [
-    { id: "points", label: "Points Dashboard", icon: Zap, Sparkles, route: "/points" },
+    { id: "points", label: "Points Dashboard", icon: Zap, route: "/points" },
     { id: "tasks", label: "Tasks & Rewards", icon: Gift, route: "/tasks" },
-    { id: "points-advanced", label: "Points Advanced", icon: Zap, Sparkles, route: "/points-advanced" },
+    { id: "points-advanced", label: "Points Advanced", icon: Zap, route: "/points-advanced" },
     { id: "gift-points", label: "Gift Points", icon: Gift, route: "/gift-points" },
     { id: "achievements", label: "Achievements", icon: Trophy, route: "/achievements" },
     { id: "companion", label: "My Companion", icon: PawPrint, route: "/companion" },
@@ -144,7 +144,7 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
     { id: "account", label: "My Account", icon: UserRound, route: "/account" },
     { id: "settings", label: "Settings", icon: Settings, route: "/settings" },
     { id: "push-notifications", label: "Push Notifications", icon: Bell, route: "/push-notifications" },
-    { id: "enhanced-features", label: "Enhanced Features", icon: Zap, Sparkles, route: "/enhanced-features" },
+    { id: "enhanced-features", label: "Enhanced Features", icon: Zap, route: "/enhanced-features" },
     { id: "license", label: "License Management", icon: Key, route: "/license", statusLabel: "Unavailable" },
   ] },
   { category: "GUIDES & LEGAL", items: [
