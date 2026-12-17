@@ -340,6 +340,7 @@ export default function StoriliFeaturePage() {
               onClick={() => {
                 if (!storyIdea.trim()) return toast.error("Enter a story idea for Milton first!");
                 miltonMutation.mutate({
+                  storyIdea,
                   formatType,
                   genre,
                   emotionalTone,

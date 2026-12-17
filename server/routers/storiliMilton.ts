@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, publicProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
 import * as db from "../storiliDb";
 import { TRPCError } from "@trpc/server";
 import crypto from "crypto";
@@ -7,7 +7,7 @@ import {
   storiliLoreEntities,
   storiliCommercialExports,
 } from "../../drizzle/storiliVaultExportSchema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 const RESTRICTED_IP = /\b(harry potter|hogwarts|star wars|jedi|sith|marvel|avengers|spider-man|batman|superman|pokemon|pikachu|disney|mickey mouse|nintendo|mario|zelda)\b/i;
 
@@ -28,11 +28,11 @@ async function resolveDb() {
 
 export const storiliMiltonRouter = router({
   // --- LORE VAULT PERSISTENCE (OPTION 1) ---
-  listLoreEntities: publicProcedure.query(async ({ ctx }) => {
+  listLoreEntities: protectedProcedure.query(async ({ ctx }) => {
     try {
       const database = await resolveDb();
       if (!database) return [];
-      const userId = (ctx as any)?.user?.id ?? 1;
+      const userId = ctx.user.id;
       return await database
         .select()
         .from(storiliLoreEntities)
@@ -43,7 +43,7 @@ export const storiliMiltonRouter = router({
     }
   }),
 
-  saveLoreEntity: publicProcedure
+  saveLoreEntity: protectedProcedure
     .input(
       z.object({
         name: z.string().min(1),
@@ -54,7 +54,7 @@ export const storiliMiltonRouter = router({
     .mutation(async ({ ctx, input }) => {
       checkIpCompliance(`${input.name} ${input.lockedTraits}`);
       const database = await resolveDb();
-      const userId = (ctx as any)?.user?.id ?? 1;
+      const userId = ctx.user.id;
 
       if (database) {
         const [inserted] = await database
@@ -78,33 +78,33 @@ export const storiliMiltonRouter = router({
       };
     }),
 
-  toggleLoreEntity: publicProcedure
-    .input(z.object({ id: z.number(), isActive: z.boolean() }))
-    .mutation(async ({ input }) => {
+  toggleLoreEntity: protectedProcedure
+    .input(z.object({ id: z.coerce.number().int().positive(), isActive: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
       const database = await resolveDb();
       if (database) {
         await database
           .update(storiliLoreEntities)
           .set({ isActive: input.isActive })
-          .where(eq(storiliLoreEntities.id, input.id));
+          .where(and(eq(storiliLoreEntities.id, input.id), eq(storiliLoreEntities.userId, ctx.user.id)));
       }
       return { updated: true };
     }),
 
-  deleteLoreEntity: publicProcedure
-    .input(z.object({ id: z.number() }))
-    .mutation(async ({ input }) => {
+  deleteLoreEntity: protectedProcedure
+    .input(z.object({ id: z.coerce.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
       const database = await resolveDb();
       if (database) {
         await database
           .delete(storiliLoreEntities)
-          .where(eq(storiliLoreEntities.id, input.id));
+          .where(and(eq(storiliLoreEntities.id, input.id), eq(storiliLoreEntities.userId, ctx.user.id)));
       }
       return { deleted: true };
     }),
 
   // --- COMMERCIAL EXPORT HISTORY (OPTION 3) ---
-  recordCommercialExport: publicProcedure
+  recordCommercialExport: protectedProcedure
     .input(
       z.object({
         storyTitle: z.string().min(1),
@@ -115,7 +115,7 @@ export const storiliMiltonRouter = router({
     )
     .mutation(async ({ ctx, input }) => {
       const database = await resolveDb();
-      const userId = (ctx as any)?.user?.id ?? 1;
+      const userId = ctx.user.id;
 
       if (database) {
         const [saved] = await database
@@ -134,11 +134,11 @@ export const storiliMiltonRouter = router({
       return { id: Date.now(), ...input };
     }),
 
-  listCommercialExports: publicProcedure.query(async ({ ctx }) => {
+  listCommercialExports: protectedProcedure.query(async ({ ctx }) => {
     try {
       const database = await resolveDb();
       if (!database) return [];
-      const userId = (ctx as any)?.user?.id ?? 1;
+      const userId = ctx.user.id;
       return await database
         .select()
         .from(storiliCommercialExports)
@@ -196,7 +196,7 @@ User Story Idea: "${input.storyIdea}"`;
       if (apiKey) {
         try {
           const res = await fetch(
-            `https://googleapis.com{apiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
