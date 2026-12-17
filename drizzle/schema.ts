@@ -1744,3 +1744,4 @@ export const userLegalAcceptances = pgTable("user_legal_acceptances", {
 });
 export type UserLegalAcceptance = typeof userLegalAcceptances.$inferSelect;
 export * from "./storiliSchema";
+export * from "./storiliVaultExportSchema";

@@ -1,3 +1,4 @@
+import StoriliFeaturePage from "./pages/StoriliFeaturePage";
 import Login from "./pages/Login";
 /**
  * PROPRIETARY AND CONFIDENTIAL
@@ -284,6 +285,7 @@ function Router() {
 
         {/* Enhanced & Special Features */}
         <Route path="/enhanced-features" component={EnhancedFeatures} />
+      <Route path="/storili" component={StoriliFeaturePage} />
         <Route path="/points-advanced" component={PointsProgramAdvanced} />
         <Route path="/casting" component={Casting} />
         <Route path="/hearing-test" component={HearingTest} />
