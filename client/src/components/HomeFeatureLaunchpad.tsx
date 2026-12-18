@@ -1,3 +1,4 @@
+import { usePet } from '../context/PetContext';
 /**
  * PROPRIETARY AND CONFIDENTIAL
  *
@@ -48,7 +49,9 @@ export default function HomeFeatureLaunchpad() {
             <h3 className="text-lg font-bold tracking-tight">Make it a shared moment</h3>
             <p className="mt-2 min-h-16 text-sm leading-6 text-slate-300">Open a watch party or a shared music queue. Check availability and sharing controls before inviting anyone.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link href="/watch-party" className="streama-feature-action streama-home-feature-link inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/10 px-3 py-2 text-sm font-bold text-violet-200 transition hover:bg-violet-300/20">Watch parties <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
+              <Link href="/pet-marketplace" className="streama-feature-action streama-home-feature-link inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-500/15 px-3 py-2 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25">🐾 AI Pet & Armory</Link>
+        <Link href="/pet-arena" className="streama-feature-action streama-home-feature-link inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/15 px-3 py-2 text-sm font-bold text-amber-200 transition hover:bg-amber-500/25">🃏 MemeCards & Arena</Link>
+        <Link href="/watch-party"  className="streama-feature-action streama-home-feature-link inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/10 px-3 py-2 text-sm font-bold text-violet-200 transition hover:bg-violet-300/20">Watch parties <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
               <Link href="/music-queue" className="streama-feature-action streama-home-feature-link inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm font-bold text-violet-200 transition hover:bg-violet-300/10">Shared queue <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></Link>
             </div>
           </article>

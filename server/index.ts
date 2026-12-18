@@ -34,6 +34,8 @@
  */
 
 import express from "express";
+import petRoutes from "./routes/petRoutes";
+
 import { createServer } from "http";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -43,6 +45,8 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+  app.use(express.json());
+  app.use("/api/pet", petRoutes);
   const server = createServer(app);
 
   // Serve static files from dist/public in production

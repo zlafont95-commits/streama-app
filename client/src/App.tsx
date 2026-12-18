@@ -1,3 +1,6 @@
+import { PetProvider } from './context/PetContext';
+import { PetCompanionOverlay } from './components/pet/PetCompanionOverlay';
+import PetMarketplacePage from './pages/PetMarketplacePage';
 import StoriliFeaturePage from "./pages/StoriliFeaturePage";
 import Login from "./pages/Login";
 /**
@@ -308,6 +311,7 @@ function Router() {
         <Route path="/learn/social-streaming" component={SocialStreamingLanding} />
         <Route path="/learn/streama-rewards" component={RewardsLanding} />
 
+        <Route path="/pet-marketplace" component={PetMarketplacePage} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
         </Switch>
@@ -322,7 +326,10 @@ function App() {
       <NavigationProvider>
         <AppRuntime>
           <PageTransition>
-            <Router />
+            <PetProvider>
+              <PetCompanionOverlay />
+              <Router />
+            </PetProvider>
           </PageTransition>
         </AppRuntime>
       </NavigationProvider>

@@ -1137,3 +1137,54 @@ textarea {
 .gradient-yellow {
   @apply bg-gradient-to-br from-yellow-500/30 to-yellow-600/30;
 }
+
+/* === AI Pet Locomotion & Habitat Animations === */
+@keyframes petWalkBob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-3deg); }
+  75% { transform: translateY(-6px) rotate(3deg); }
+}
+
+@keyframes petLegSwingA {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes petLegSwingB {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes petWingFlap {
+  0%, 100% { transform: scaleY(1) rotate(0deg); }
+  50% { transform: scaleY(0.35) rotate(-18deg); }
+}
+
+@keyframes petFlyHover {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+
+@keyframes petSwimGlide {
+  0%, 100% { transform: translateY(0px) rotate(-4deg) scaleX(1); }
+  50% { transform: translateY(-8px) rotate(5deg) scaleX(1.03); }
+}
+
+@keyframes petMouthTalk {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1.1); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.7); opacity: 0.85; }
+  100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+}
+
+.anim-walk-body { animation: petWalkBob 0.55s infinite ease-in-out; }
+.anim-leg-a { transform-origin: 40px 68px; animation: petLegSwingA 0.55s infinite ease-in-out; }
+.anim-leg-b { transform-origin: 60px 68px; animation: petLegSwingB 0.55s infinite ease-in-out; }
+.anim-wing { transform-origin: 48px 50px; animation: petWingFlap 0.35s infinite ease-in-out; }
+.anim-fly-body { animation: petFlyHover 1.4s infinite ease-in-out; }
+.anim-swim-body { animation: petSwimGlide 1.8s infinite ease-in-out; }
+.anim-talk { transform-origin: 50px 61px; animation: petMouthTalk 0.22s infinite ease-in-out; }
+.anim-bubble { animation: bubbleRise 2.2s infinite ease-out; }

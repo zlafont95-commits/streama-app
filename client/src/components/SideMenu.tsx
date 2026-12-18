@@ -84,6 +84,8 @@ const SideMenu: React.FC<SideMenuProps> = ({ activeView = '', onNavigate = () =>
     { name: 'Messages', icon: MessageCircle, path: '/messages' },
     { name: 'Group Chat', icon: Users, path: '/cross-platform-chat' },
     { name: 'Watch Party', icon: Tv, path: '/watch-party' },
+    { name: 'AI Pet & Armory', icon: Award, path: '/pet-marketplace' },
+    { name: 'MemeCards & Arena', icon: TrendingUp, path: '/pet-arena' },
     { name: 'Gift Points', icon: Gift, path: '/gift-points', highlight: true },
   ];
 

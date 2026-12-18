@@ -35,6 +35,8 @@
 
 import "dotenv/config";
 import express from "express";
+import petRoutes from "../routes/petRoutes";
+
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -112,6 +114,8 @@ async function runStartupMigrations() {
 async function startServer() {
   await runStartupMigrations();
   const app = express();
+  app.use(express.json());
+  app.use("/api/pet", petRoutes);
   const server = createServer(app);
   // Managed deployments terminate TLS at a trusted proxy. Keep Express request security
   // semantics aligned with that topology and avoid exposing framework fingerprinting.
