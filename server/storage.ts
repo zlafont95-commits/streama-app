@@ -62,18 +62,24 @@ function buildUploadUrl(baseUrl: string, relKey: string): URL {
 async function buildDownloadUrl(
   baseUrl: string,
   relKey: string,
-  apiKey: string
+  apiKey: string,
+  expiresSeconds?: number
 ): Promise<string> {
-  const downloadApiUrl = new URL(
-    "v1/storage/downloadUrl",
-    ensureTrailingSlash(baseUrl)
-  );
+  const downloadApiUrl = new URL(expiresSeconds ? "v1/storage/presign/get" : "v1/storage/downloadUrl", ensureTrailingSlash(baseUrl));
   downloadApiUrl.searchParams.set("path", normalizeKey(relKey));
+  if (expiresSeconds !== undefined) downloadApiUrl.searchParams.set("expires", String(expiresSeconds));
   const response = await fetch(downloadApiUrl, {
     method: "GET",
     headers: buildAuthHeaders(apiKey),
   });
-  return (await response.json()).url;
+  if (!response.ok) throw new Error("Storage download signing failed");
+  const result = await response.json() as { url?: string };
+  if (!result.url) throw new Error("Storage download signing returned no URL");
+  const signedUrl = new URL(result.url);
+  if (signedUrl.protocol !== "https:" || signedUrl.username || signedUrl.password) {
+    throw new Error("Storage returned an unsupported download URL");
+  }
+  return signedUrl.toString();
 }
 
 function ensureTrailingSlash(value: string): string {
@@ -127,11 +133,14 @@ export async function storagePut(
   return { key, url };
 }
 
-export async function storageGet(relKey: string): Promise<{ key: string; url: string; }> {
+export async function storageGet(relKey: string, expiresSeconds?: number): Promise<{ key: string; url: string; }> {
+  if (expiresSeconds !== undefined && (!Number.isInteger(expiresSeconds) || expiresSeconds < 60 || expiresSeconds > 3600)) {
+    throw new Error("Signed storage URL expiry must be between 60 and 3600 seconds");
+  }
   const { baseUrl, apiKey } = getStorageConfig();
   const key = normalizeKey(relKey);
   return {
     key,
-    url: await buildDownloadUrl(baseUrl, key, apiKey),
+    url: await buildDownloadUrl(baseUrl, key, apiKey, expiresSeconds),
   };
 }
