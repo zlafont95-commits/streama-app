@@ -55,6 +55,8 @@ import { ENV } from "./env";
 
 export type GenerateImageOptions = {
   prompt: string;
+  /** Server-selected private/ key prefix; private results never return a stable public URL. */
+  storageKey?: string;
   originalImages?: Array<{
     url?: string;
     b64Json?: string;
@@ -64,6 +66,8 @@ export type GenerateImageOptions = {
 
 export type GenerateImageResponse = {
   url?: string;
+  key?: string;
+  mimeType?: string;
 };
 
 export async function generateImage(
@@ -107,21 +111,38 @@ export async function generateImage(
   }
 
   const result = (await response.json()) as {
-    image: {
-      b64Json: string;
-      mimeType: string;
-    };
+    image?: { b64Json?: string; url?: string; mimeType?: string };
   };
-  const base64Data = result.image.b64Json;
-  const buffer = Buffer.from(base64Data, "base64");
-
-  // Save to S3
-  const { url } = await storagePut(
-    `generated/${Date.now()}.png`,
-    buffer,
-    result.image.mimeType
-  );
-  return {
-    url,
-  };
+  const image = result.image;
+  if (!image) throw new Error("Image generation returned no image");
+  let mimeType = image.mimeType?.split(";")[0]?.trim().toLowerCase() ?? "";
+  let buffer: Buffer;
+  if (image.b64Json) {
+    if (image.b64Json.length > 14_000_000) throw new Error("Generated image exceeds the private artwork size limit");
+    buffer = Buffer.from(image.b64Json, "base64");
+  } else if (image.url) {
+    const generatedUrl = new URL(image.url);
+    if (generatedUrl.protocol !== "https:" || generatedUrl.username || generatedUrl.password) {
+      throw new Error("Image generation returned an unsupported image URL");
+    }
+    const imageResponse = await fetch(generatedUrl);
+    if (!imageResponse.ok) throw new Error("Generated image could not be retrieved");
+    const contentLength = Number(imageResponse.headers.get("content-length") ?? 0);
+    if (contentLength > 10 * 1024 * 1024) throw new Error("Generated image exceeds the private artwork size limit");
+    mimeType = imageResponse.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() || mimeType;
+    buffer = Buffer.from(await imageResponse.arrayBuffer());
+  } else {
+    throw new Error("Image generation returned no image bytes");
+  }
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) throw new Error("Generated image exceeds the private artwork size limit");
+  if (!["image/png", "image/jpeg", "image/webp"].includes(mimeType)) {
+    throw new Error("Image generation returned an unsupported image format");
+  }
+  if (options.storageKey && !/^private\/[A-Za-z0-9/_-]+$/.test(options.storageKey)) {
+    throw new Error("Private image storage requires a server-controlled private/ key");
+  }
+  const extension = mimeType === "image/jpeg" ? "jpg" : mimeType.split("/")[1];
+  const keyPrefix = options.storageKey ?? `generated/${Date.now()}`;
+  const { key, url } = await storagePut(`${keyPrefix}.${extension}`, buffer, mimeType);
+  return options.storageKey ? { key, mimeType } : { key, url, mimeType };
 }
