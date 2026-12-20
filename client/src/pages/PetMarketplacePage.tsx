@@ -1,3 +1,8 @@
+/*
+ * This file is part of MusicStream (Streama) - a proprietary music streaming platform.
+ * Copyright © 2026 Zachary Lafontaine. All rights reserved.
+ * Proprietary and confidential. Licensing inquiries: zlafont95@gmail.com
+ */
 import React, { useState } from 'react';
 import { usePet, PetGearItem } from '../context/PetContext';
 

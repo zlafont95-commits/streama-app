@@ -1,4 +1,9 @@
-import React, { useState } from 'react';
+/*
+ * This file is part of MusicStream (Streama) - a proprietary music streaming platform.
+ * Copyright © 2026 Zachary Lafontaine. All rights reserved.
+ * Proprietary and confidential. Licensing inquiries: zlafont95@gmail.com
+ */
+import React, { useState, useEffect } from 'react';
 import { usePet } from '../context/PetContext';
 
 interface MemeCardNFT {
@@ -58,6 +63,23 @@ export default function PetArenaStudioPage() {
     setBanner('Connected Streama Web3 Vault (0x71C...9A4E)');
   };
 
+  useEffect(() => {
+    fetch('/api/pet/streama-ledger')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.items?.length) {
+          setMintedCards((prev) => {
+            const ids = new Set(prev.map((c) => c.id));
+            const fresh = data.items
+              .filter((i: any) => !ids.has(i.id))
+              .map((i: any) => ({ ...i, priceETH: 'Streama Native' }));
+            return [...fresh, ...prev];
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleAttackTurn = () => {
     if (enemyHp <= 0 || petHp <= 0) return;
     const dmg = Math.max(12, Math.floor(totalStats.attack * (0.85 + Math.random() * 0.4)));
@@ -92,6 +114,19 @@ export default function PetArenaStudioPage() {
       txHash: `0x${Math.random().toString(16).slice(2, 10)}...4f1a`,
     };
     setMintedCards((prev) => [newCard, ...prev]);
+    fetch('/api/pet/streama-mint', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        petName: pet.name,
+        title: cardTitle,
+        caption: cardCaption,
+        rarity: cardRarity,
+        attack: newCard.attack,
+        defense: newCard.defense,
+        priceSP: newCard.priceSP,
+      }),
+    }).catch(() => {});
     setBanner(`Minted "${cardTitle}" on-chain & listed for sale! (-100 SP)`);
   };
 
