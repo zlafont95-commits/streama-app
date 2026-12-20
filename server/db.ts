@@ -419,3 +419,15 @@ export async function createVideoInvitePricing(pricing: InsertVideoInvitePricing
   await db.insert(videoInvitePricing).values(pricing);
 }
 export * from "./storiliDb";
+
+export async function ensureCreatorCatalogSchema() {
+  const database = await getDb();
+  if (!database) return;
+  try {
+    await database.execute(sql`ALTER TABLE creator_catalog_items ADD COLUMN IF NOT EXISTS "priceCents" integer DEFAULT 0 NOT NULL`);
+    await database.execute(sql`ALTER TABLE creator_catalog_items ADD COLUMN IF NOT EXISTS "collaboratorsJson" text`);
+    await database.execute(sql`ALTER TABLE creator_catalog_items ADD COLUMN IF NOT EXISTS "miltonScreeningJson" text`);
+  } catch (err) {
+    console.warn("[Schema] Creator catalog column check:", err);
+  }
+}

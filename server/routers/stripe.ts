@@ -1,3 +1,5 @@
+import { creatorCatalogItems } from "../../drizzle/schema";
+import { calculateAndValidateSplits, OWNER_EMAIL } from "../creatorApproval";
 /**
  * PROPRIETARY AND CONFIDENTIAL
  *
@@ -367,6 +369,53 @@ export const stripeRouter = router({
       throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Unable to cancel the Stripe subscription." });
     }
   }),
+
+  createCreationCheckout: protectedProcedure
+    .input(z.object({ creationId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable." });
+
+      const [item] = await db
+        .select()
+        .from(creatorCatalogItems)
+        .where(eq(creatorCatalogItems.id, input.creationId))
+        .limit(1);
+
+      if (!item || item.moderationStatus !== "approved" || !item.publishedAt) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Creation is not approved for sale." });
+      }
+      if (!item.priceCents || item.priceCents < 100) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid creation price." });
+      }
+
+      const collaborators = item.collaboratorsJson ? JSON.parse(item.collaboratorsJson) : [];
+      const splits = calculateAndValidateSplits(item.priceCents, collaborators);
+      const origin = getPublicOrigin(ctx.req);
+
+      const session = await createStripeCheckoutSession({
+        userId: ctx.user.id,
+        userEmail: ctx.user.email ?? undefined,
+        productType: "points_package",
+        origin,
+        customAmountCents: item.priceCents,
+        customName: `${item.title} by ${item.creatorName}`,
+        metadata: {
+          purchaseType: "creator_catalog_item",
+          creationId: String(item.id),
+          creatorUserId: String(item.ownerId),
+          ownerEmail: OWNER_EMAIL,
+          ownerCents: String(splits.ownerCents),
+          creatorCents: String(splits.creatorCents),
+          collaboratorPayouts: JSON.stringify(splits.collaboratorPayouts),
+        },
+      } as any);
+
+      return {
+        url: session.url,
+        splits,
+      };
+    }),
 
   getSubscriptionStatus: protectedProcedure.query(async ({ ctx }) => {
     const db = await getDb();

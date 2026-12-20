@@ -487,3 +487,16 @@ export async function getVisualPrefetchMetrics(hours = 24, userId?: number) {
     recent,
   };
 }
+
+export { getDb };
+export const db = getDb;
+
+export async function listBooks() {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(books);
+}
+
+export async function getAllBooks() {
+  return listBooks();
+}

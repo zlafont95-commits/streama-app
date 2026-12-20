@@ -189,6 +189,9 @@ export const creatorCatalogItems = pgTable("creator_catalog_items", {
   reviewedBy: integer("reviewedBy"),
   reviewedAt: timestamp("reviewedAt"),
   publishedAt: timestamp("publishedAt"),
+  priceCents: integer("priceCents").default(0).notNull(),
+  collaboratorsJson: text("collaboratorsJson"),
+  miltonScreeningJson: text("miltonScreeningJson"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
