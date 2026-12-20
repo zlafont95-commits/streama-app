@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Activity, BookOpen, CalendarDays, Crown, Library, Menu, Radio, Search, Sparkles, X } from "lucide-react";
 import { useLocation } from "wouter";
+import { PawPrint, Swords, Zap } from "lucide-react";
+import { usePet } from "../context/PetContext";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -9,6 +11,8 @@ import { isActiveNavPath } from "@/components/navigationUtils";
 const publicLinks = [
   { label: "Discover", path: "/", icon: Search },
   { label: "History", path: "/history", icon: CalendarDays },
+  { label: "AI Pet & Armory", path: "/pet-marketplace", icon: PawPrint },
+  { label: "MemeCards & Arena", path: "/pet-arena", icon: Swords },
 ];
 
 const accountLinks = [
@@ -24,6 +28,7 @@ export function AppHeader() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated, user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pet } = usePet();
   const links = isAuthenticated ? [...publicLinks, ...accountLinks] : publicLinks;
 
   const navigate = (path: string) => {
@@ -56,6 +61,12 @@ export function AppHeader() {
           })}
         </nav>
 
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate("/pet-marketplace")} className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-700 hover:bg-cyan-500/20">
+            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            <span>{pet.streamPoints} SP</span>
+          </button>
+        </div>
         <div className="hidden items-center gap-2 lg:flex">
           {isAuthenticated ? (
             <>
