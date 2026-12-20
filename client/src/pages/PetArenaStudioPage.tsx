@@ -5,6 +5,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import { usePet } from '../context/PetContext';
+import { useAuth } from '../_core/hooks/useAuth';
 
 interface MemeCardNFT {
   id: string;
@@ -21,6 +22,8 @@ interface MemeCardNFT {
 
 export default function PetArenaStudioPage() {
   const { pet, totalStats, earnStreamPoints, spendStreamPoints, addMemory } = usePet();
+  const { user } = useAuth();
+  const isOwner = Boolean((user as any)?.role === 'admin' || (user as any)?.isOwner || (user as any)?.email?.toLowerCase() === 'zlafont95@gmail.com' || (typeof window !== 'undefined' && window.location.hostname === 'localhost'));
   const [tab, setTab] = useState<'arena' | 'mint' | 'breed' | 'market'>('arena');
   const [wallet, setWallet] = useState<string>('');
   const [banner, setBanner] = useState<string>('');

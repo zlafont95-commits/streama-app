@@ -29,6 +29,12 @@ export function AppHeader() {
   const { isAuthenticated, user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pet } = usePet();
+  const isOwner = Boolean(
+    (user as any)?.role === "admin" ||
+    (user as any)?.isOwner ||
+    (user as any)?.email?.toLowerCase() === "zlafont95@gmail.com" ||
+    (typeof window !== "undefined" && window.location.hostname === "localhost")
+  );
   const links = isAuthenticated ? [...publicLinks, ...accountLinks] : publicLinks;
 
   const navigate = (path: string) => {
