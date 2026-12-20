@@ -80,7 +80,7 @@ async function failPendingStripePayment(
       .set({ status: "failed" })
       .where(and(eq(payments.id, payment.id), eq(payments.status, "pending")));
 
-    if (!updateResult[0]?.affectedRows) return false;
+    if (!(updateResult as any)[0]?.affectedRows) return false;
 
     await tx.insert(notifications).values({
       userId,

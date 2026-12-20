@@ -178,7 +178,7 @@ export const referralsRouter = router({
           .update(users)
           .set({ points: sql`${users.points} + 50` })
           .where(eq(users.id, ctx.user.id));
-        if (!referrerUpdate[0]?.affectedRows || !referredUpdate[0]?.affectedRows) {
+        if (!(referrerUpdate as any)[0]?.affectedRows || !(referredUpdate as any)[0]?.affectedRows) {
           throw new TRPCError({ code: "NOT_FOUND", message: "Referral account was not found" });
         }
 

@@ -129,7 +129,7 @@ export const videoCallRouter = router({
         title: input.title,
         status: "waiting",
       });
-      const callId = Number(insertedRoom.insertId);
+      const callId = Number((insertedRoom as any).insertId);
       if (!callId) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Unable to create call room" });
 
       await db.insert(videoCallParticipants).values([

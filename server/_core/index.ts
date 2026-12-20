@@ -51,7 +51,7 @@ import { findAvailablePort } from "./ports";
 import path from "path";
 import fs from "fs";
 import { sql } from "drizzle-orm";
-import { migrate } from "drizzle-orm/mysql2/migrator";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { getDb } from "../db";
 
 async function runStartupMigrations() {

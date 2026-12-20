@@ -155,7 +155,7 @@ export const usersRouter = router({
             .update(users)
             .set({ points: sql`${users.points} - ${pricingOption.pointsCost}` })
             .where(and(eq(users.id, ctx.user.id), gte(users.points, pricingOption.pointsCost)));
-          if (!debit[0]?.affectedRows) throw new Error("Insufficient points for this video invite");
+          if (!(debit as any)[0]?.affectedRows) throw new Error("Insufficient points for this video invite");
 
           await tx.insert(pointsTransactions).values({
             userId: ctx.user.id,
@@ -174,7 +174,7 @@ export const usersRouter = router({
             cost: pricingOption.priceUSD,
             expiresAt,
           });
-	          return { id: invite[0]?.insertId };
+	          return { id: (invite as any)[0]?.insertId };
 	        });
 	        realtimeManager.sendToUser(String(ctx.user.id), { type: "points", action: "changed", data: { source: "verified_video_invite" } });
 

@@ -150,7 +150,7 @@ export const userProfileRouter = router({
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Preference storage is unavailable." });
-      await db.insert(accountPreferences).values({ userId: ctx.user.id, ...input }).onDuplicateKeyUpdate({ set: input });
+      await (db.insert(accountPreferences).values({ userId: ctx.user.id, ...input }) as any).onDuplicateKeyUpdate({ set: input });
       const saved = await db.select().from(accountPreferences).where(eq(accountPreferences.userId, ctx.user.id)).limit(1);
       if (!saved[0]) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Preferences could not be saved." });
       emitSettingsInvalidation(ctx.user.id);
@@ -170,7 +170,7 @@ export const userProfileRouter = router({
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Privacy storage is unavailable." });
-      await db.insert(accountPreferences).values({ userId: ctx.user.id, ...input }).onDuplicateKeyUpdate({ set: input });
+      await (db.insert(accountPreferences).values({ userId: ctx.user.id, ...input }) as any).onDuplicateKeyUpdate({ set: input });
       emitSettingsInvalidation(ctx.user.id);
       return { ...input, persisted: true };
     }),

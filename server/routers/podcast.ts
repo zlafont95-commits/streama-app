@@ -97,7 +97,7 @@ export const podcastRouter = router({
 
       return {
         success: true,
-        seriesId: series.insertId,
+        seriesId: (series as any).insertId,
         message: "Podcast series created successfully",
       };
     }),

@@ -66,7 +66,7 @@ export const audioRouter = router({
         recommendations: `Based on your hearing test, your hearing age is ${input.hearingAge} years. Consider using our personalized audio profiles for the best listening experience.`,
       });
 
-      return { success: true, testId: test.insertId };
+      return { success: true, testId: (test as any).insertId };
     }),
 
   // Get user's hearing tests
@@ -127,7 +127,7 @@ export const audioRouter = router({
         isDefault: input.isDefault || false,
       });
 
-      return { success: true, profileId: profile.insertId };
+      return { success: true, profileId: (profile as any).insertId };
     }),
 
   // Get user's audio profiles

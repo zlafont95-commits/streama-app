@@ -59,7 +59,7 @@ export async function fulfillVerifiedPayment({
       .update(payments)
       .set({ status: "completed" })
       .where(and(eq(payments.id, payment.id), eq(payments.status, "pending")));
-    if (!transition[0]?.affectedRows) {
+    if (!(transition as any)[0]?.affectedRows) {
       const current = await tx.select({ status: payments.status }).from(payments).where(eq(payments.id, payment.id)).limit(1);
       if (current[0]?.status === "completed") return { alreadyProcessed: true, success: true };
       throw new Error("Payment is not pending fulfillment.");
@@ -71,7 +71,7 @@ export async function fulfillVerifiedPayment({
         .update(users)
         .set({ points: sql`${users.points} + ${pointsAwarded}` })
         .where(eq(users.id, userId));
-      if (!userUpdate[0]?.affectedRows) throw new Error("Payment owner was not found.");
+      if (!(userUpdate as any)[0]?.affectedRows) throw new Error("Payment owner was not found.");
 
       await tx.insert(pointsTransactions).values({
         userId,
@@ -89,7 +89,7 @@ export async function fulfillVerifiedPayment({
       .update(users)
       .set({ subscriptionTier: product.tier, subscriptionStatus: "active" })
       .where(eq(users.id, userId));
-    if (!userUpdate[0]?.affectedRows) throw new Error("Payment owner was not found.");
+    if (!(userUpdate as any)[0]?.affectedRows) throw new Error("Payment owner was not found.");
     await tx.insert(notifications).values(createSubscriptionStatusNotification({ userId, status: "active", source: "verified_provider" }));
 
     return { subscriptionTier: product.tier, success: true, type: "subscription" as const };

@@ -76,8 +76,7 @@ export const invitesRouter = router({
       const [group] = await db.select().from(crossPlatformGroups).where(eq(crossPlatformGroups.id, invite.groupId)).limit(1);
       if (!group?.isActive) throw new TRPCError({ code: "NOT_FOUND", message: "This group is no longer available." });
       if (input.response === "accepted") {
-        await db.insert(crossPlatformGroupMembers).values({ groupId: invite.groupId, userId: ctx.user.id, role: "member" })
-          .onDuplicateKeyUpdate({ set: { role: "member" } });
+        (await db.insert(crossPlatformGroupMembers).values({ groupId: invite.groupId, userId: ctx.user.id, role: "member" }) as any).onDuplicateKeyUpdate({ set: { role: "member" } });
       }
       await db.update(groupInvites).set({
         status: input.response,

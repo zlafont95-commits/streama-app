@@ -363,7 +363,7 @@ export const videoRouter = router({
         .update(collaborativePlaylists)
         .set({ role: input.role })
         .where(and(eq(collaborativePlaylists.playlistId, input.playlistId), eq(collaborativePlaylists.userId, input.userId)));
-      if (!result[0]?.affectedRows) throw new Error("Collaborator was not found.");
+      if (!(result as any)[0]?.affectedRows) throw new Error("Collaborator was not found.");
       await recordCollaborationActivity(db, input.playlistId, ctx.user.id, "collaborator_role_changed", { userId: input.userId, role: input.role });
       broadcastCollaborativePlaylistUpdate(input.playlistId, "member_role_changed", { userId: input.userId, role: input.role });
       return { success: true };

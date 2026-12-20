@@ -23,6 +23,7 @@ export interface PetState {
   level: number;
   xp: number;
   coins: number;
+  streamPoints: number;
   stats: {
     attack: number;
     defense: number;
@@ -50,6 +51,8 @@ interface PetContextType {
   buyAndEquipItem: (item: PetGearItem) => boolean;
   addMemory: (memory: string) => void;
   totalStats: PetState['stats'];
+  earnStreamPoints: (amount: number, reason?: string) => void;
+  spendStreamPoints: (amount: number, reason?: string) => boolean;
 }
 
 const DEFAULT_PET: PetState = {
@@ -60,6 +63,7 @@ const DEFAULT_PET: PetState = {
   level: 1,
   xp: 0,
   coins: 500,
+  streamPoints: 500,
   stats: { attack: 18, defense: 14, speed: 22, iq: 25 },
   equipped: {},
   inventory: [],
@@ -140,6 +144,24 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   };
 
+  const earnStreamPoints = (amount: number, reason?: string) => {
+    setPet((prev) => ({
+      ...prev,
+      streamPoints: (prev.streamPoints ?? 0) + amount,
+      memories: reason ? [...prev.memories.slice(-9), reason] : prev.memories,
+    }));
+  };
+
+  const spendStreamPoints = (amount: number, reason?: string) => {
+    if ((pet.streamPoints ?? 0) < amount) return false;
+    setPet((prev) => ({
+      ...prev,
+      streamPoints: (prev.streamPoints ?? 0) - amount,
+      memories: reason ? [...prev.memories.slice(-9), reason] : prev.memories,
+    }));
+    return true;
+  };
+
   const equippedList = Object.values(pet.equipped).filter(Boolean) as PetGearItem[];
   const totalStats = {
     attack: pet.stats.attack + equippedList.reduce((acc, i) => acc + i.atkBonus, 0),
@@ -150,7 +172,7 @@ export const PetProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <PetContext.Provider
-      value={{ pet, setHabitat, equipItem, unequipSlot, applyPowerUpgrade, buyAndEquipItem, addMemory, totalStats }}
+      value={{ pet, setHabitat, equipItem, unequipSlot, applyPowerUpgrade, buyAndEquipItem, addMemory, totalStats, earnStreamPoints, spendStreamPoints }}
     >
       {children}
     </PetContext.Provider>

@@ -41,8 +41,15 @@ export function registerStorageProxy(app: Express) {
         return;
       }
 
-      res.set("Cache-Control", "no-store");
-      res.redirect(307, url);
+      const upstream = await fetch(url);
+    if (!upstream.ok) {
+      res.status(502).send("Failed to stream storage object");
+      return;
+    }
+    const contentType = upstream.headers.get("content-type");
+    if (contentType) res.set("Content-Type", contentType);
+    res.set("Cache-Control", "no-store");
+    res.send(Buffer.from(await upstream.arrayBuffer()));
     } catch (error) {
       console.error("[StorageProxy] Request failed:", error);
       res.status(502).send("Storage proxy error");

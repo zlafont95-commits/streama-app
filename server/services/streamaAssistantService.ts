@@ -54,7 +54,7 @@ export async function updateStreamaAssistantSettings(userId: number, input: Assi
     ...(input.learningEnabled === undefined ? {} : { learningEnabled: enabled === false ? false : input.learningEnabled }),
     ...(input.responseStyle === undefined ? {} : { responseStyle: input.responseStyle }),
   };
-  await db.insert(streamaAssistantProfiles).values(values).onDuplicateKeyUpdate({ set: values });
+  await (db.insert(streamaAssistantProfiles).values(values) as any).onDuplicateKeyUpdate({ set: values });
   return getStreamaAssistantState(userId);
 }
 

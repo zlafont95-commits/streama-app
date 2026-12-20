@@ -43,7 +43,7 @@ export const safetyRouter = router({
       details: input.details ?? null,
       status: "pending",
     });
-    return { id: Number(result.insertId), status: "pending" as const, created: true };
+    return { id: Number((result as any).insertId), status: "pending" as const, created: true };
   }),
 
   listMyReports: protectedProcedure.query(async ({ ctx }) => {

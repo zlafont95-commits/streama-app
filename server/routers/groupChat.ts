@@ -60,7 +60,7 @@ export const groupChatRouter = router({
     const db = await getDb();
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable." });
     const [result] = await db.insert(crossPlatformGroups).values({ groupName: input.name, groupDescription: input.description || null, createdBy: ctx.user.id, platforms: JSON.stringify(input.platforms), isActive: true });
-    const groupId = Number(result.insertId);
+    const groupId = Number((result as any).insertId);
     await db.insert(crossPlatformGroupMembers).values({ groupId, userId: ctx.user.id, role: "owner" });
     return { id: groupId, name: input.name, description: input.description || null, platforms: input.platforms, role: "owner" as const };
   }),
@@ -79,7 +79,7 @@ export const groupChatRouter = router({
     await requireGroupAccess(db, ctx.user.id, input.groupId);
     const [result] = await db.insert(groupChatMessages).values({ groupId: input.groupId, senderUserId: ctx.user.id, messageContent: input.content, platformSource: "streama" });
     realtimeManager.broadcast(`group:${input.groupId}`, { type: "chat:message", message: { groupId: input.groupId } });
-    return { id: Number(result.insertId), groupId: input.groupId, senderUserId: ctx.user.id, senderName: ctx.user.name ?? "Name unavailable", content: input.content, createdAt: new Date() };
+    return { id: Number((result as any).insertId), groupId: input.groupId, senderUserId: ctx.user.id, senderName: ctx.user.name ?? "Name unavailable", content: input.content, createdAt: new Date() };
   }),
 
   inviteMember: protectedProcedure.input(groupIdSchema.extend({ userId: z.number().int().positive(), message: z.string().trim().max(280).optional() })).mutation(async ({ ctx, input }) => {
@@ -96,7 +96,7 @@ export const groupChatRouter = router({
     ))).limit(1);
     if (blocked) throw new TRPCError({ code: "FORBIDDEN", message: "This group invitation is unavailable." });
     const [result] = await db.insert(groupInvites).values({ groupId: input.groupId, fromUserId: ctx.user.id, toUserIdentifier: String(input.userId), targetPlatforms: JSON.stringify(["streama"]), inviteMessage: input.message || null, status: "pending" });
-    const inviteId = Number(result.insertId);
+    const inviteId = Number((result as any).insertId);
     await db.insert(notifications).values({ userId: input.userId, type: "group_invite", title: "New group invitation", message: "You have a pending Streama group invitation.", actionUrl: "/group-chat", metadata: JSON.stringify({ groupInviteId: inviteId, groupId: input.groupId }) });
     realtimeManager.sendToUser(String(input.userId), { type: "notification", action: "created", data: { source: "group_invite" } });
     return { id: inviteId, status: "pending" as const };
@@ -120,7 +120,7 @@ export const groupChatRouter = router({
     if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable." });
     const [invite] = await db.select().from(groupInvites).where(eq(groupInvites.id, input.inviteId)).limit(1);
     if (!invite || invite.toUserIdentifier !== String(ctx.user.id) || invite.status !== "pending") throw new TRPCError({ code: "NOT_FOUND", message: "Pending invite not found." });
-    if (input.accept) await db.insert(crossPlatformGroupMembers).values({ groupId: invite.groupId, userId: ctx.user.id, role: "member" }).onDuplicateKeyUpdate({ set: { role: "member" } });
+    if (input.accept) await (db.insert(crossPlatformGroupMembers).values({ groupId: invite.groupId, userId: ctx.user.id, role: "member" }) as any).onDuplicateKeyUpdate({ set: { role: "member" } });
     await db.update(groupInvites).set({ status: input.accept ? "accepted" : "declined", acceptedAt: input.accept ? new Date() : null }).where(eq(groupInvites.id, invite.id));
     return { accepted: input.accept, groupId: invite.groupId };
   }),

@@ -58,7 +58,7 @@ export const creatorCatalogRouter = router({
       moderationStatus: "submitted",
     });
     await notifyOwner({ title: "Creator catalog submission", content: `A ${input.mediaType} submission from ${input.creatorName} is awaiting rights review.` });
-    return { id: Number(result[0].insertId), status: "submitted" as const };
+    return { id: Number((result as any)[0].insertId), status: "submitted" as const };
   }),
 
   uploadAndSubmit: protectedProcedure.input(creatorUploadInput).mutation(async ({ ctx, input }) => {
@@ -84,7 +84,7 @@ export const creatorCatalogRouter = router({
       moderationStatus: "submitted",
     });
     await notifyOwner({ title: "Creator catalog submission", content: `A ${input.mediaType} submission from ${input.creatorName} is awaiting rights review.` });
-    return { id: Number(result[0].insertId), status: "submitted" as const };
+    return { id: Number((result as any)[0].insertId), status: "submitted" as const };
   }),
 
   getPlaybackUrl: protectedProcedure.input(z.object({ id: z.number().int().positive() })).query(async ({ input }) => {

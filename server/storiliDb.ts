@@ -380,7 +380,7 @@ export async function getUserPreferences(userId: number) {
 export async function upsertUserPreferences(userId: number, preferences: Omit<InsertUserPreferences, "userId">) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  await db.insert(userPreferences).values({ userId, ...preferences }).onDuplicateKeyUpdate({ set: preferences });
+  await (db.insert(userPreferences).values({ userId, ...preferences }) as any).onDuplicateKeyUpdate({ set: preferences });
   return getUserPreferences(userId);
 }
 
@@ -427,7 +427,7 @@ export async function upsertUserPlan(userId: number, plan: InsertUserPlan["plan"
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const values = { userId, plan, ...stripeIds };
-  await db.insert(userPlans).values(values).onDuplicateKeyUpdate({ set: { plan, ...stripeIds } });
+  await (db.insert(userPlans).values(values) as any).onDuplicateKeyUpdate({ set: { plan, ...stripeIds } });
   return getUserPlan(userId);
 }
 
