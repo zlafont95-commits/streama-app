@@ -178,7 +178,7 @@ importers:
         version: 4.1.0
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(mysql2@3.24.5(@types/node@24.7.0))(postgres@4.3.0)
+        version: 0.45.2(mysql2@3.27.0(@types/node@24.7.0))(postgres@4.3.0)
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.2.0)
@@ -204,8 +204,8 @@ importers:
         specifier: ^0.453.0
         version: 0.453.0(react@19.2.0)
       mysql2:
-        specifier: ^3.22.0
-        version: 3.24.5(@types/node@24.7.0)
+        specifier: ^3.25.0
+        version: 3.27.0(@types/node@24.7.0)
       nanoid:
         specifier: ^5.1.5
         version: 5.1.16
@@ -330,6 +330,9 @@ importers:
       jsdom:
         specifier: ^30.1.3
         version: 30.1.3(@noble/hashes@2.2.0)
+      lightningcss-wasm:
+        specifier: 1.30.1
+        version: 1.30.1
       pnpm:
         specifier: ^10.15.1
         version: 10.34.5
@@ -3770,6 +3773,12 @@ packages:
     os: [linux]
     libc: [musl]
 
+  lightningcss-wasm@1.30.1:
+    resolution: {integrity: sha512-KJTnKEn0REV6DoJzxG0m5EKVEFA1CVE1isDYpXjsuqWXwLKFPJtA9Z9BSzPZJwAZFN2KaUzy+IWGP59p5bm2sA==}
+    engines: {node: '>= 12.0.0'}
+    bundledDependencies:
+      - napi-wasm
+
   lightningcss-win32-arm64-msvc@1.30.1:
     resolution: {integrity: sha512-mSL4rqPi4iXq5YVqzSsJgMVFENoa4nGTT/GjO2c0Yl9OuQfPsIfncvLrEW6RbbB24WtZ3xP/2CCmI3tNkNV4oA==}
     engines: {node: '>= 12.0.0'}
@@ -4083,15 +4092,11 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  mysql2@3.24.5:
-    resolution: {integrity: sha512-X6Ujsr2QSkkLpkQGjxzpKRAPn9nu4axpR63ntBzquFVEvPOArgbUQ1sJjFKI7hnaYtiVZxa17Z7q18KSubW0IQ==}
+  mysql2@3.27.0:
+    resolution: {integrity: sha512-KpQtTHxL5zxnAgkxeTGxqD7IJozLIXleWLXw814ic07jY/+1N6r2CFjdvzdwGmN8hmKRbkFzWSPigEhpubliLw==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
-
-  named-placeholders@1.1.6:
-    resolution: {integrity: sha512-Tz09sEL2EEuv5fFowm419c1+a/jSMiBjI9gHxVLrVdbUkkNUUfjsVYs9pVZu5oCon/kmRh9TfLEObFtkVxmY0w==}
-    engines: {node: '>=8.0.0'}
 
   nanoid@3.3.18:
     resolution: {integrity: sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==}
@@ -4578,8 +4583,8 @@ packages:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
 
-  sql-escaper@1.5.2:
-    resolution: {integrity: sha512-6CKD38c31SENivxOADeMNLdukOnUxUcflKtzVWzace7Riv1v7cAEym5Cx9Q7gYZ3ezIJI7ZpqecQq8cqNeSSFg==}
+  sql-escaper@1.10.5:
+    resolution: {integrity: sha512-DotNgN3M23/3vqZnryYwphKRx5gzKLgc/9jVQ73ZaD3JkgTvqLJh2dc+pXH//EbLbvORU9ibedWFbKUN389EFg==}
     engines: {bun: '>=1.0.0', deno: '>=2.0.0', node: '>=12.0.0'}
 
   stackback@0.0.2:
@@ -7659,9 +7664,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.45.2(mysql2@3.24.5(@types/node@24.7.0))(postgres@4.3.0):
+  drizzle-orm@0.45.2(mysql2@3.27.0(@types/node@24.7.0))(postgres@4.3.0):
     optionalDependencies:
-      mysql2: 3.24.5(@types/node@24.7.0)
+      mysql2: 3.27.0(@types/node@24.7.0)
       postgres: 4.3.0
 
   dunder-proto@1.0.1:
@@ -8356,6 +8361,8 @@ snapshots:
   lightningcss-linux-x64-musl@1.30.1:
     optional: true
 
+  lightningcss-wasm@1.30.1: {}
+
   lightningcss-win32-arm64-msvc@1.30.1:
     optional: true
 
@@ -8871,7 +8878,7 @@ snapshots:
 
   ms@2.1.3: {}
 
-  mysql2@3.24.5(@types/node@24.7.0):
+  mysql2@3.27.0(@types/node@24.7.0):
     dependencies:
       '@types/node': 24.7.0
       aws-ssl-profiles: 1.1.2
@@ -8879,12 +8886,7 @@ snapshots:
       iconv-lite: 0.7.3
       long: 5.3.2
       lru.min: 1.1.5
-      named-placeholders: 1.1.6
-      sql-escaper: 1.5.2
-
-  named-placeholders@1.1.6:
-    dependencies:
-      lru.min: 1.1.5
+      sql-escaper: 1.10.5
 
   nanoid@3.3.18: {}
 
@@ -9445,7 +9447,7 @@ snapshots:
 
   split2@4.2.0: {}
 
-  sql-escaper@1.5.2: {}
+  sql-escaper@1.10.5: {}
 
   stackback@0.0.2: {}
 
