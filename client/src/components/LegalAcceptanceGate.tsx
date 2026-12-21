@@ -1,25 +1,216 @@
-/** PROPRIETARY AND CONFIDENTIAL — Streama © 2026 Zachary Lafontaine. */
-import { useState } from "react";
-import { FileCheck2, Loader2, Scale, ShieldCheck } from "lucide-react";
-import { Link, useLocation } from "wouter";
-import { toast } from "sonner";
+// Copyright (c) 2026 Streama. All Rights Reserved.
+import React, { useEffect, useState } from "react";
+import { Bell, Globe, ShieldCheck, CheckCircle2, Settings } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { trpc } from "@/lib/trpc";
 
-export default function LegalAcceptanceGate() {
-  const { isAuthenticated, loading } = useAuth();
-  const [location] = useLocation();
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const utils = trpc.useUtils();
-  const canShow = isAuthenticated && !["/terms", "/privacy-policy"].includes(location);
-  const status = trpc.legal.status.useQuery(undefined, { enabled: canShow, retry: false });
-  const accept = trpc.legal.accept.useMutation({
-    onSuccess: async () => { await utils.legal.status.invalidate(); toast.success("Your Streama legal acknowledgement has been recorded."); },
-    onError: error => toast.error(error.message || "Your acknowledgement could not be recorded."),
-  });
-  const requiresMaterialUpdateAcceptance = Boolean(status.data?.acceptance && !status.data?.accepted);
-  if (loading || !canShow || status.isLoading || status.data?.accepted) return null;
-  if (status.error) return <div className="fixed inset-x-4 bottom-4 z-[80] mx-auto max-w-xl rounded-2xl border border-rose-300/25 bg-slate-950 p-5 text-sm text-slate-300"><p className="font-bold text-rose-100">Legal acknowledgement is temporarily unavailable.</p><p className="mt-2">Refresh before continuing with authenticated Streama services.</p></div>;
-  return <div role="dialog" aria-modal="true" aria-labelledby="legal-acceptance-title" className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"><section className="w-full max-w-2xl rounded-3xl border border-fuchsia-200/25 bg-slate-950 p-6 shadow-2xl sm:p-8"><p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.15em] text-fuchsia-200"><FileCheck2 className="h-4 w-4" /> {requiresMaterialUpdateAcceptance ? "Terms updated" : "Before you continue"}</p><h2 id="legal-acceptance-title" className="mt-3 text-2xl font-black text-slate-100">{requiresMaterialUpdateAcceptance ? "Review the updated Streama terms." : "Review and accept Streama’s current terms."}</h2><p className="mt-3 text-sm leading-6 text-slate-300">{requiresMaterialUpdateAcceptance ? "A material policy version changed since your last acknowledgement. Review both documents and agree again before affected Streama services continue." : "These are versioned product drafts for the Streama services you choose to use, including AI, companion, payment, and Pet MemeCard features. Provider-gated marketplace, payout, print, and grading services remain unavailable until separately verified."}</p><div className="mt-5 space-y-3"><label className="flex cursor-pointer gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-300"><input checked={termsAccepted} onChange={event => setTermsAccepted(event.target.checked)} type="checkbox" className="mt-1 h-4 w-4 accent-fuchsia-200" /><span><Scale className="mr-1 inline h-4 w-4 text-fuchsia-200" />I have read and agree to the <Link href="/terms" className="font-bold text-fuchsia-100 underline">Terms & Conditions</Link>.</span></label><label className="flex cursor-pointer gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-slate-300"><input checked={privacyAccepted} onChange={event => setPrivacyAccepted(event.target.checked)} type="checkbox" className="mt-1 h-4 w-4 accent-fuchsia-200" /><span><ShieldCheck className="mr-1 inline h-4 w-4 text-fuchsia-200" />I have read the <Link href="/privacy-policy" className="font-bold text-fuchsia-100 underline">Privacy Policy</Link> and understand my available controls.</span></label></div><button onClick={() => accept.mutate({ acceptTerms: true, acceptPrivacy: true })} disabled={!termsAccepted || !privacyAccepted || accept.isPending} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-fuchsia-200 px-5 py-3 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50">{accept.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileCheck2 className="h-4 w-4" />} {requiresMaterialUpdateAcceptance ? "Agree to updates and continue" : "Agree and continue"}</button></section></div>;
+interface GeoLegalNotice {
+  regionLabel: string;
+  privacyFramework: string;
+  taxAndCommerceNotice: string;
 }
+
+function detectGeoLegalNotice(): GeoLegalNotice {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const lang = navigator.language || "en-CA";
+
+  if (tz.includes("Vancouver") || tz.includes("Toronto") || tz.includes("Edmonton") || lang.endsWith("-CA")) {
+    return {
+      regionLabel: "Canada (British Columbia / Federal)",
+      privacyFramework: "Governed by BC PIPA & Canadian PIPEDA data protection standards.",
+      taxAndCommerceNotice:
+        "Applicable Canadian GST/PST/HST digital goods rules apply at checkout. Streama retains 8% (native) or 12% (external/device, min $0.35 CAD/USD equivalent).",
+    };
+  }
+  if (tz.startsWith("Europe/") || tz.includes("London")) {
+    return {
+      regionLabel: "European Economic Area / United Kingdom",
+      privacyFramework: "Protected under EU/UK GDPR with full right of access, portability, and erasure.",
+      taxAndCommerceNotice:
+        "Digital VAT rules and 14-day digital content waiver disclosures apply at Streama checkout.",
+    };
+  }
+  if (tz.includes("Los_Angeles") || lang.endsWith("-US")) {
+    return {
+      regionLabel: "United States (CCPA / CPRA Compliant)",
+      privacyFramework: "Protected under CCPA/CPRA consumer privacy rights. Streama does not sell personal data.",
+      taxAndCommerceNotice:
+        "State digital sales tax and 1099-K creator payout reporting thresholds apply where required by law.",
+    };
+  }
+  return {
+    regionLabel: "International Jurisdiction",
+    privacyFramework: "Protected under Streama Global Privacy & Encrypted Media Vault Standards.",
+    taxAndCommerceNotice:
+      "Local digital commerce laws and mandatory Streama checkout finalization apply to all sales.",
+  };
+}
+
+export function LegalAcceptanceGate({ children }: { children?: React.ReactNode }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [acceptedGeoLegal, setAcceptedGeoLegal] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(true);
+  const [geoNotice, setGeoNotice] = useState<GeoLegalNotice>(() => detectGeoLegalNotice());
+
+  useEffect(() => {
+    setGeoNotice(detectGeoLegalNotice());
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setOpen(false);
+      return;
+    }
+    const storageKey = `streama_legal_push_verified_${user.id || user.email || "member"}`;
+    const alreadyAccepted = localStorage.getItem(storageKey) === "true";
+    const justVerified = sessionStorage.getItem("streama_just_verified") === "true";
+
+    if (!alreadyAccepted || justVerified) {
+      setOpen(true);
+    }
+  }, [user]);
+
+  const handleAuthorizeAll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!acceptedTerms || !acceptedPrivacy || !acceptedGeoLegal) return;
+
+    if (pushEnabled && typeof window !== "undefined" && "Notification" in window) {
+      try {
+        if (Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+      } catch {
+        // Browser blocked or unsupported; continue gracefully
+      }
+    }
+
+    const storageKey = `streama_legal_push_verified_${user?.id || user?.email || "member"}`;
+    localStorage.setItem(storageKey, "true");
+    localStorage.setItem("streama_push_pref", pushEnabled ? "enabled" : "disabled");
+    localStorage.setItem("streama_geo_region", geoNotice.regionLabel);
+    sessionStorage.removeItem("streama_just_verified");
+    setOpen(false);
+  };
+
+  return (
+    <>
+      {children}
+      {open && user && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+          <form
+            onSubmit={handleAuthorizeAll}
+            className="streama-rich-card w-full max-w-lg rounded-3xl p-6 md:p-7 space-y-5 text-[#eef2f8] my-auto"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#f4c96b]" />
+                <h2 className="text-lg font-bold tracking-tight">
+                  Account Agreements, Notifications & Regional Licenses
+                </h2>
+              </div>
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#5ce1e6]/10 text-[#5ce1e6] border border-[#5ce1e6]/25">
+                Step 2 of 2
+              </span>
+            </div>
+
+            {/* Geolocation Legal & Tax Disclosure Box */}
+            <div className="p-3.5 rounded-2xl bg-[#0b0e14]/90 border border-[#f4c96b]/25 space-y-1.5 text-xs">
+              <div className="flex items-center gap-1.5 text-[#f4c96b] font-semibold">
+                <Globe className="w-3.5 h-3.5" />
+                <span>Detected Jurisdiction: {geoNotice.regionLabel}</span>
+              </div>
+              <p className="text-[#9aa7bd]">{geoNotice.privacyFramework}</p>
+              <p className="text-[#9aa7bd]">{geoNotice.taxAndCommerceNotice}</p>
+            </div>
+
+            {/* Required Agreements */}
+            <div className="space-y-3 text-xs">
+              <label className="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  className="mt-0.5 rounded border-white/20 accent-[#f4c96b]"
+                />
+                <span className="text-[#eef2f8]">
+                  I agree to the <strong>Streama Terms of Service & Creator License</strong> (including mandatory Streama checkout finalization, $0.35 min fee floor, and original-creator copyright rules).
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedPrivacy}
+                  onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+                  className="mt-0.5 rounded border-white/20 accent-[#f4c96b]"
+                />
+                <span className="text-[#eef2f8]">
+                  I accept the <strong>Streama Privacy Policy & Data Security Notice</strong> governing encrypted sessions, media vaults, and payout routing.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition">
+                <input
+                  type="checkbox"
+                  required
+                  checked={acceptedGeoLegal}
+                  onChange={(e) => setAcceptedGeoLegal(e.target.checked)}
+                  className="mt-0.5 rounded border-white/20 accent-[#f4c96b]"
+                />
+                <span className="text-[#eef2f8]">
+                  I acknowledge the <strong>Regional Legal, Tax & Security Disclosures</strong> applicable to my location ({geoNotice.regionLabel}).
+                </span>
+              </label>
+            </div>
+
+            {/* Push Notifications & Settings Authorization */}
+            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <Bell className="w-4 h-4 text-[#5ce1e6] mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-xs font-semibold text-[#eef2f8]">
+                    Push Notifications & Live Screening Alerts
+                  </p>
+                  <p className="text-[11px] text-[#9aa7bd]">
+                    Receive instant alerts when Owner or Agent Milton approves your creations, or when sales finalize.
+                  </p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={pushEnabled}
+                onChange={(e) => setPushEnabled(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#5ce1e6]"
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <a
+                href="/external-service-settings"
+                className="inline-flex items-center gap-1.5 text-xs text-[#9aa7bd] hover:text-[#f4c96b] transition"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Manage Settings</span>
+              </a>
+
+              <button
+                type="submit"
+                disabled={!acceptedTerms || !acceptedPrivacy || !acceptedGeoLegal}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#f4c96b] to-[#eab308] text-[#0b0e14] font-bold text-xs inline-flex items-center gap-1.5 shadow-lg shadow-amber-500/15 hover:brightness-105 transition disabled:opacity-40"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Authorize & Enter Streama</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default LegalAcceptanceGate;

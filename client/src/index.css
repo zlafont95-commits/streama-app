@@ -1209,3 +1209,87 @@ textarea {
 .streama-studio-orb {
   animation: streama-orb-float 2.8s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   Streama Eye-Comfort Rich Obsidian & Warm Satin Polish
+   ========================================================================== */
+:root {
+  --streama-bg-deep: #0b0e14;
+  --streama-surface: #121722;
+  --streama-surface-elevated: #182030;
+  --streama-text-primary: #eef2f8;
+  --streama-text-muted: #9aa7bd;
+  --streama-accent-warm: #f4c96b;
+  --streama-accent-cool: #5ce1e6;
+}
+
+html,
+body {
+  background-color: var(--streama-bg-deep);
+  color: var(--streama-text-primary);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Soft ambient eye-comfort radial glow (zero harsh glare) */
+.streama-eye-comfort-canvas {
+  background:
+    radial-gradient(900px circle at 15% -10%, rgba(92, 225, 230, 0.06), transparent 60%),
+    radial-gradient(800px circle at 85% 0%, rgba(244, 201, 107, 0.055), transparent 55%),
+    linear-gradient(180deg, #0b0e14 0%, #0e131c 50%, #0b0e14 100%);
+}
+
+/* Rich satin glass card with subtle specular rim */
+.streama-rich-card {
+  background: linear-gradient(145deg, rgba(24, 32, 48, 0.78), rgba(15, 20, 31, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 32px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.streama-rich-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(244, 201, 107, 0.28);
+  box-shadow:
+    0 18px 40px -12px rgba(0, 0, 0, 0.75),
+    0 0 24px -6px rgba(244, 201, 107, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Silky page-to-page transition */
+@keyframes streama-page-glide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.streama-main-frame > * {
+  animation: streama-page-glide 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle custom scrollbar for long listening/viewing sessions */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0e14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(154, 167, 189, 0.24);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 201, 107, 0.45);
+}
