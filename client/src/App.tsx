@@ -175,6 +175,9 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 const BookDetail = lazy(() => import("@/pages/BookDetail"));
 const Library = lazy(() => import("@/pages/Library"));
 const CreationsHistory = lazy(() => import("@/pages/CreationsHistory"));
+const StreamStudioPage = lazy(() => import("@/pages/StreamStudioPage"));
+const StoriliFeaturePage = lazy(() => import("@/pages/StoriliFeaturePage"));
+const PetArenaStudioPage = lazy(() => import("@/pages/PetArenaStudioPage"));
 const Recommendations = lazy(() => import("@/pages/Recommendations"));
 const HistorySearch = lazy(() => import("@/pages/HistorySearch"));
 const Bookmarks = lazy(() => import("@/pages/Bookmarks"));
@@ -311,6 +314,12 @@ function Router() {
         <Route path="/learn/social-streaming" component={SocialStreamingLanding} />
         <Route path="/learn/streama-rewards" component={RewardsLanding} />
 
+        <Route path="/stream-studio" component={StreamStudioPage} />
+        <Route path="/storili" component={StoriliFeaturePage} />
+        <Route path="/literature-storyteller" component={StoriliFeaturePage} />
+        <Route path="/ai-book-creator" component={StoriliFeaturePage} />
+        <Route path="/agent-milton" component={StoriliFeaturePage} />
+        <Route path="/pet-arena-studio" component={PetArenaStudioPage} />
         <Route path="/pet-marketplace" component={PetMarketplacePage} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
