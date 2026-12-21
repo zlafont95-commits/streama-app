@@ -228,3 +228,92 @@ export function isSuccessfulCheckoutSession(session: Stripe.Checkout.Session): b
 export function isSuccessfulPaymentIntent(intent: Stripe.PaymentIntent): boolean {
   return intent.status === "succeeded";
 }
+
+import { calculateCreationSplit, type CreationOrigin, type PayoutDestinationType } from "../shared/creatorPricing";
+
+export interface CreateCreatorSaleCheckoutParams {
+  creationId: string;
+  title: string;
+  origin: CreationOrigin;
+  grossPriceCents: number;
+  buyerUserId: string | number;
+  buyerEmail?: string | null;
+  creatorId: string;
+  payoutDestination: PayoutDestinationType;
+  payoutTarget?: string;
+  successUrl: string;
+  cancelUrl: string;
+}
+
+/**
+ * Create a hosted Stripe Checkout session for an approved Streama creator sale.
+ * - Enforces $0.35 (35¢) minimum Streama fee floor on $2.00+ sales.
+ * - Splits 88% Creator / 12% Streama for external/device creations, or 92% Creator / 8% Streama for Streama-native creations.
+ * - Leaves all existing STRIPE_PRODUCT_CATALOG subscriptions, video calls, and marketplace pricing unchanged.
+ */
+export async function createCreatorSaleCheckoutSession(params: CreateCreatorSaleCheckoutParams) {
+  const stripe = getStripeClient();
+  const split = calculateCreationSplit(params.origin, params.grossPriceCents);
+
+  if (split.grossPriceCents < 200) {
+    throw new Error("Minimum sale price for Streama creator checkout is $2.00 USD.");
+  }
+
+  const metadata: Record<string, string> = {
+    saleType: "streama_creator_creation",
+    creationId: params.creationId,
+    origin: params.origin,
+    buyerUserId: String(params.buyerUserId),
+    creatorId: params.creatorId,
+    payoutDestination: params.payoutDestination,
+    payoutTarget: params.payoutTarget || "",
+    grossPriceCents: String(split.grossPriceCents),
+    streamaCutCents: String(split.streamaCutCents),
+    creatorPayoutCents: String(split.creatorPayoutCents),
+    streamaFeePercent: String(split.streamaFeePercent),
+    creatorSharePercent: String(split.creatorSharePercent),
+  };
+
+  const isStripeConnectAccount =
+    params.payoutDestination === "bank_account" &&
+    typeof params.payoutTarget === "string" &&
+    params.payoutTarget.startsWith("acct_");
+
+  const session = await stripe.checkout.sessions.create({
+    allow_promotion_codes: false,
+    cancel_url: params.cancelUrl,
+    client_reference_id: String(params.buyerUserId),
+    customer_email: params.buyerEmail ?? undefined,
+    line_items: [
+      {
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: params.title,
+            description: `Original Streama Creator Release (${split.creatorSharePercent}% Creator / ${split.streamaFeePercent}% Streama)`,
+          },
+          unit_amount: split.grossPriceCents,
+        },
+        quantity: 1,
+      },
+    ],
+    metadata,
+    mode: "payment",
+    payment_intent_data: isStripeConnectAccount
+      ? {
+          application_fee_amount: split.streamaCutCents,
+          transfer_data: {
+            destination: params.payoutTarget!,
+          },
+          metadata,
+        }
+      : { metadata },
+    success_url: params.successUrl,
+  });
+
+  if (!session.url) {
+    throw new Error("Stripe did not return a hosted checkout URL.");
+  }
+
+  return { session, split };
+}

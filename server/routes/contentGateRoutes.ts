@@ -1,3 +1,4 @@
+import { createCreatorSaleCheckoutSession } from "../stripe";
 // Copyright (c) 2026 Streama. All Rights Reserved.
 import { Router } from "express";
 
@@ -56,6 +57,55 @@ router.post("/import", async (req, res) => {
     visibility: visibility === "public" ? "public" : "personal",
     checkoutRedirect,
   });
+});
+
+
+// 5. Finalize a creator sale via Stripe Checkout (enforces $0.35 min Streama cut & 88%/92% creator split)
+router.post("/checkout/:id", async (req, res) => {
+  const user = (req as any).user;
+  if (!user) {
+    return res.status(401).json({ error: "Authenticated user ingress required to purchase." });
+  }
+
+  const record = screeningQueue.get(req.params.id);
+  if (!record) {
+    return res.status(404).json({ error: "Creation not found." });
+  }
+  if (record.status !== "approved") {
+    return res.status(403).json({
+      error: "This creation has not yet been approved by Owner or Agent Milton.",
+    });
+  }
+  if (!record.forSale || record.priceCents < 200) {
+    return res.status(400).json({ error: "This creation is not listed for paid checkout." });
+  }
+
+  try {
+    const originHeader = req.headers.origin || "https://streampointapp.com";
+    const { session, split } = await createCreatorSaleCheckoutSession({
+      creationId: record.id,
+      title: record.title,
+      origin: record.origin,
+      grossPriceCents: record.priceCents,
+      buyerUserId: user.id,
+      buyerEmail: user.email,
+      creatorId: record.creatorId,
+      payoutDestination: record.payoutDestination,
+      payoutTarget: record.payoutTarget,
+      successUrl: `${originHeader}/checkout?status=success&creationId=${encodeURIComponent(record.id)}`,
+      cancelUrl: `${originHeader}/checkout?status=cancelled&creationId=${encodeURIComponent(record.id)}`,
+    });
+
+    return res.json({
+      checkoutUrl: session.url,
+      sessionId: session.id,
+      split,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || "Unable to initialize Streama creator checkout session.",
+    });
+  }
 });
 
 export default router;
