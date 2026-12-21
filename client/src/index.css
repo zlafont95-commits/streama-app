@@ -1188,3 +1188,24 @@ textarea {
 .anim-swim-body { animation: petSwimGlide 1.8s infinite ease-in-out; }
 .anim-talk { transform-origin: 50px 61px; animation: petMouthTalk 0.22s infinite ease-in-out; }
 .anim-bubble { animation: bubbleRise 2.2s infinite ease-out; }
+
+/* Futuristic Stream Studio Center Orb Animations */
+@keyframes streama-orb-spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes streama-orb-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.streama-studio-halo {
+  background: conic-gradient(from 0deg, #06b6d4, #a855f7, #ec4899, #facc15, #06b6d4);
+  animation: streama-orb-spin 3.6s linear infinite;
+}
+
+.streama-studio-orb {
+  animation: streama-orb-float 2.8s ease-in-out infinite;
+}

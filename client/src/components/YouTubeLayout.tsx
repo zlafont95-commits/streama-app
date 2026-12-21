@@ -39,7 +39,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Menu, Search, Mic, Home, Compass, Music, Users, LogOut, Layers, Bell, ChevronDown, ChevronRight, X, Star } from 'lucide-react';
+import { Menu, Search, Mic, Home, Compass, Sparkles, Music, Users, LogOut, Layers, Bell, ChevronDown, ChevronRight, X, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/_core/hooks/useAuth';
@@ -526,7 +526,48 @@ export default function YouTubeLayout({ children }: YouTubeLayoutProps) {
 
       {/* Bottom Navigation (Mobile) */}
       <nav aria-label="Mobile navigation" className="glass-nav fixed bottom-0 left-0 right-0 z-40 border-t h-[calc(5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] md:hidden flex items-center justify-around px-2">
-        {MOBILE_PRIMARY_DESTINATIONS.map((item) => {
+        {MOBILE_PRIMARY_DESTINATIONS.slice(0, 2).map((item) => {
+            const Icon = { home: Home, discover: Compass, library: Layers, together: Users }[item.id];
+            const isActive = item.activePaths.some(path => path === location);
+
+            return (
+              <Link
+                key={item.id}
+                href={item.route}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={navigateFromFeatureMenu}
+                className={`glass-nav-item flex min-h-12 min-w-14 flex-col items-center gap-1 rounded-xl p-2 transition-colors ${
+                  isActive
+                    ? 'bg-yellow-400/10 text-yellow-300'
+                    : 'text-slate-300 hover:text-yellow-300'
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-5 w-5" />
+                <span className="text-[11px] font-semibold">{item.label}</span>
+              </Link>
+            );
+          })}
+
+          {/* Center Vibrant Futuristic Animated Studio Creation Button */}
+          <Link
+            href="/stream-studio"
+            aria-label="Stream Studio"
+            aria-current={location === "/stream-studio" ? "page" : undefined}
+            onClick={navigateFromFeatureMenu}
+            className="streama-studio-orb relative -mt-6 flex flex-col items-center justify-center group focus:outline-none"
+          >
+            <span className="relative flex h-14 w-14 items-center justify-center rounded-full p-[2.5px] shadow-[0_0_24px_rgba(168,85,247,0.75)] transition-transform duration-300 group-hover:scale-110 group-active:scale-95">
+              <span aria-hidden="true" className="streama-studio-halo absolute inset-0 rounded-full opacity-95 blur-[1px]" />
+              <span className="relative flex h-full w-full items-center justify-center rounded-full bg-slate-950/90 backdrop-blur-md border border-white/20">
+                <Sparkles aria-hidden="true" className="h-6 w-6 text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.9)] animate-pulse" />
+              </span>
+            </span>
+            <span className="mt-0.5 text-[10px] font-extrabold tracking-wider uppercase bg-gradient-to-r from-cyan-300 via-fuchsia-300 to-yellow-300 bg-clip-text text-transparent">
+              Studio
+            </span>
+          </Link>
+
+          {MOBILE_PRIMARY_DESTINATIONS.slice(2, 3).map((item) => {
           const Icon = { home: Home, discover: Compass, library: Layers, together: Users }[item.id];
           const isActive = item.activePaths.some(path => path === location);
 
