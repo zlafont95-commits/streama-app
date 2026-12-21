@@ -1,3 +1,5 @@
+import { streamaAccessGate } from "../middleware/streamaAccessGate";
+import contentGateRoutes from "../routes/contentGateRoutes";
 /**
  * PROPRIETARY AND CONFIDENTIAL
  * 
@@ -145,6 +147,10 @@ async function startServer() {
   registerStorageProxy(app);
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  // Enforce Streama user ingress/egress, content creation/import, and sale finalization gate
+  app.use(streamaAccessGate);
+  app.use("/api/content", contentGateRoutes);
+
   // tRPC API
   app.use(
     "/api/trpc",
