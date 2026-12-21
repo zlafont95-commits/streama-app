@@ -83,7 +83,7 @@ export async function streamaAccessGate(req: Request, res: Response, next: NextF
 
   // 3. Decode real session cookie via Streama SDK
   let user = (req as any).user || null;
-  if (!user) {
+  if (!user && req.headers.cookie) {
     try {
       user = await sdk.authenticateRequest(req);
       if (user) {
