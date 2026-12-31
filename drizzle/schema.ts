@@ -44,7 +44,8 @@ import {
   json,
   uniqueIndex,
   index,
-  serial
+  serial,
+  uuid
 } from "drizzle-orm/pg-core";
 
 export const roleEnum_1 = pgEnum("role_enum_1", ["user", "admin"]);
@@ -1772,3 +1773,16 @@ export const userContentPageItems = pgTable("user_content_page_items", {
   isRepostedDisplay: boolean("is_reposted_display").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/** Cost-control ledger for bounded, cross-instance Sidecar video generations. */
+export const sidecarVideoGenerationJobs = pgTable("sidecar_video_generation_jobs", {
+  id: uuid("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  status: varchar("status", { length: 16 }).default("running").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, table => ({
+  ownerStartedIndex: index("sidecar_video_jobs_owner_started_idx").on(table.userId, table.startedAt),
+  statusStartedIndex: index("sidecar_video_jobs_status_started_idx").on(table.status, table.startedAt),
+  startedAtIndex: index("sidecar_video_jobs_started_idx").on(table.startedAt),
+}));

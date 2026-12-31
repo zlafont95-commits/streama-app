@@ -33,7 +33,7 @@
  * Last Updated: April 17, 2026
  */
 
-import { eq, and, desc, gt, or } from "drizzle-orm";
+import { eq, and, desc, gt, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { 
@@ -56,7 +56,7 @@ let _db: ReturnType<typeof drizzle> | null = null;
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      const client = postgres(process.env.DATABASE_URL, { prepare: false });
+      const client = postgres(process.env.DATABASE_URL, { prepare: false, connect_timeout: 5 });
       _db = drizzle(client);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);

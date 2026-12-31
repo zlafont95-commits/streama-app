@@ -14,6 +14,7 @@ describe("sidecarCreative router boundaries", () => {
     const status = await makeCaller().capabilities();
     expect(status).toHaveProperty("writing.available");
     expect(status).toHaveProperty("video.available");
+    expect(status).toHaveProperty("video.quotaTrackingConfigured");
     expect(JSON.stringify(status)).not.toContain("test-gemini-key");
     expect(JSON.stringify(status)).not.toContain("test-storage-key");
   });

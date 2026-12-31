@@ -84,21 +84,27 @@ async function runStartupMigrations() {
       } catch {}
     }
 
-    // Apply any CREATE TABLE statements from drizzle/*.sql safely as CREATE TABLE IF NOT EXISTS
-    if (fs.existsSync(migrationsFolder)) {
-      const sqlFiles = fs.readdirSync(migrationsFolder).filter((f) => f.endsWith(".sql")).sort();
+    // Apply idempotent table and index statements from both legacy and nested SQL migrations.
+    const migrationSources = [migrationsFolder, path.join(migrationsFolder, "migrations")]
+      .filter((directory) => fs.existsSync(directory));
+    for (const sourceDirectory of migrationSources) {
+      const sqlFiles = fs.readdirSync(sourceDirectory).filter((f) => f.endsWith(".sql")).sort();
       for (const file of sqlFiles) {
-        const content = fs.readFileSync(path.join(migrationsFolder, file), "utf8");
+        const content = fs.readFileSync(path.join(sourceDirectory, file), "utf8");
         const statements = content.split("--> statement-breakpoint");
         for (let rawStmt of statements) {
           const stmt = rawStmt.trim();
           if (!stmt) continue;
-          if (/^CREATE TABLEs+/i.test(stmt)) {
-            const safeCreate = stmt.replace(/^CREATE TABLEs+(?!IF NOT EXISTS)/i, "CREATE TABLE IF NOT EXISTS ");
+          if (/^CREATE TABLE\s+/i.test(stmt)) {
+            const safeCreate = stmt.replace(/^CREATE TABLE\s+(?!IF NOT EXISTS)/i, "CREATE TABLE IF NOT EXISTS ");
             try {
               await db.execute(sql.raw(safeCreate));
             } catch {}
-          } else if (/^ALTER TABLEs+/i.test(stmt)) {
+          } else if (/^CREATE (?:UNIQUE\s+)?INDEX\s+/i.test(stmt)) {
+            try {
+              await db.execute(sql.raw(stmt));
+            } catch {}
+          } else if (/^ALTER TABLE\s+/i.test(stmt)) {
             try {
               await db.execute(sql.raw(stmt));
             } catch {}
