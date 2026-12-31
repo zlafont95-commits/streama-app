@@ -1,5 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import { getDb } from "./db";
+import { getDb as getDatabase } from "./db";
 import {
   users,
   books,
@@ -34,7 +34,7 @@ import {
 } from "../drizzle/schema";
 
 export async function searchBooks(query: string, limit: number = 20) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return [];
 
   const results = await db
@@ -49,7 +49,7 @@ export async function searchBooks(query: string, limit: number = 20) {
 }
 
 export async function getBookById(bookId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return undefined;
 
   const result = await db.select().from(books).where(eq(books.id, bookId)).limit(1);
@@ -57,7 +57,7 @@ export async function getBookById(bookId: number) {
 }
 
 export async function getBookBySource(source: string, sourceId: string) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return undefined;
 
   const result = await db
@@ -69,7 +69,7 @@ export async function getBookBySource(source: string, sourceId: string) {
 }
 
 export async function createBook(book: InsertBook) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(books).values(book);
@@ -78,7 +78,7 @@ export async function createBook(book: InsertBook) {
 
 // Audio files queries
 export async function getAudioFilesByBookId(bookId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return [];
 
   const results = await db
@@ -90,7 +90,7 @@ export async function getAudioFilesByBookId(bookId: number) {
 }
 
 export async function createAudioFile(audio: InsertAudioFile) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(audioFiles).values(audio);
@@ -99,7 +99,7 @@ export async function createAudioFile(audio: InsertAudioFile) {
 
 // User library queries
 export async function getUserLibrary(userId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return [];
 
   const results = await db
@@ -111,7 +111,7 @@ export async function getUserLibrary(userId: number) {
 }
 
 export async function addToUserLibrary(entry: InsertUserLibraryEntry) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(userLibrary).values(entry);
@@ -123,7 +123,7 @@ export async function updateUserLibraryProgress(
   bookId: number,
   progress: { currentPosition?: number; readingProgress?: number; currentChapter?: number }
 ) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db
@@ -141,7 +141,7 @@ export async function updateUserLibraryProgress(
 
 // Audio sessions queries
 export async function createAudioSession(session: InsertAudioSession) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(audioSessions).values(session);
@@ -152,7 +152,7 @@ export async function updateAudioSession(
   sessionId: number,
   updates: { positionSeconds?: number; endedAt?: Date; isCompleted?: "true" | "false" }
 ) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.update(audioSessions).set(updates).where(eq(audioSessions.id, sessionId));
@@ -162,7 +162,7 @@ export async function updateAudioSession(
 
 // User creations queries
 export async function createUserCreation(creation: InsertUserCreation) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(userCreations).values(creation);
@@ -175,7 +175,7 @@ export async function createUserCreation(creation: InsertUserCreation) {
 }
 
 export async function getUserCreations(userId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return [];
 
   const results = await db
@@ -188,7 +188,7 @@ export async function getUserCreations(userId: number) {
 }
 
 export async function getUserCreationById(creationId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return undefined;
 
   const result = await db
@@ -201,7 +201,7 @@ export async function getUserCreationById(creationId: number) {
 }
 
 export async function deleteUserCreation(creationId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.delete(userCreations).where(eq(userCreations.id, creationId));
@@ -210,7 +210,7 @@ export async function deleteUserCreation(creationId: number) {
 
 // Voice analysis queries
 export async function createVoiceAnalysis(analysis: InsertVoiceAnalysis) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(voiceAnalysis).values(analysis);
@@ -218,7 +218,7 @@ export async function createVoiceAnalysis(analysis: InsertVoiceAnalysis) {
 }
 
 export async function getVoiceAnalysisByCreationId(creationId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return undefined;
 
   const result = await db
@@ -234,7 +234,7 @@ export async function getVoiceAnalysisByCreationId(creationId: number) {
 export async function createHistoricalContent(
   content: InsertHistoricalContent
 ): Promise<void> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot create historical content: database not available");
     return;
@@ -251,7 +251,7 @@ export async function createHistoricalContent(
 export async function getHistoricalContentById(
   id: number
 ): Promise<HistoricalContent | undefined> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot get historical content: database not available");
     return undefined;
@@ -275,7 +275,7 @@ export async function getHistoricalContentByPeriod(
   period: string,
   limit: number = 20
 ): Promise<HistoricalContent[]> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot get historical content: database not available");
     return [];
@@ -296,7 +296,7 @@ export async function getHistoricalContentByPeriod(
 export async function createHistoricalVisuals(
   visuals: InsertHistoricalVisual[]
 ): Promise<void> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot create historical visuals: database not available");
     return;
@@ -313,7 +313,7 @@ export async function createHistoricalVisuals(
 export async function getHistoricalVisuals(
   historicalContentId: number
 ): Promise<HistoricalVisual[]> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot get historical visuals: database not available");
     return [];
@@ -333,7 +333,7 @@ export async function getHistoricalVisuals(
 export async function createHistoricalTimelines(
   timelines: InsertHistoricalTimeline[]
 ): Promise<void> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot create historical timelines: database not available");
     return;
@@ -350,7 +350,7 @@ export async function createHistoricalTimelines(
 export async function getHistoricalTimelines(
   historicalContentId: number
 ): Promise<HistoricalTimeline[]> {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) {
     console.warn("[Database] Cannot get historical timelines: database not available");
     return [];
@@ -371,14 +371,14 @@ export async function getHistoricalTimelines(
 
 // Playback preferences
 export async function getUserPreferences(userId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return undefined;
   const result = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId)).limit(1);
   return result[0];
 }
 
 export async function upsertUserPreferences(userId: number, preferences: Omit<InsertUserPreferences, "userId">) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
   await (db.insert(userPreferences).values({ userId, ...preferences }) as any).onDuplicateKeyUpdate({ set: preferences });
   return getUserPreferences(userId);
@@ -386,7 +386,7 @@ export async function upsertUserPreferences(userId: number, preferences: Omit<In
 
 // Bookmarks and notes
 export async function getUserBookmarks(userId: number, bookId?: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return [];
   const filters = bookId === undefined
     ? eq(userBookmarks.userId, userId)
@@ -395,7 +395,7 @@ export async function getUserBookmarks(userId: number, bookId?: number) {
 }
 
 export async function createUserBookmark(bookmark: InsertUserBookmark) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
   const result = await db.insert(userBookmarks).values(bookmark);
   const insertedId = (result as any).insertId;
@@ -403,28 +403,28 @@ export async function createUserBookmark(bookmark: InsertUserBookmark) {
 }
 
 export async function updateUserBookmark(userId: number, bookmarkId: number, updates: Pick<InsertUserBookmark, "label" | "note" | "positionSeconds">) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
   await db.update(userBookmarks).set(updates).where(and(eq(userBookmarks.id, bookmarkId), eq(userBookmarks.userId, userId)));
   return (await db.select().from(userBookmarks).where(and(eq(userBookmarks.id, bookmarkId), eq(userBookmarks.userId, userId))).limit(1))[0];
 }
 
 export async function deleteUserBookmark(userId: number, bookmarkId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
   return db.delete(userBookmarks).where(and(eq(userBookmarks.id, bookmarkId), eq(userBookmarks.userId, userId)));
 }
 
 // Freemium plan access. Stripe IDs are persisted; plan status remains the only local business decision.
 export async function getUserPlan(userId: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return { plan: "free" as const, stripeCustomerId: null, stripeSubscriptionId: null };
   const result = await db.select().from(userPlans).where(eq(userPlans.userId, userId)).limit(1);
   return result[0] ?? { plan: "free" as const, stripeCustomerId: null, stripeSubscriptionId: null };
 }
 
 export async function upsertUserPlan(userId: number, plan: InsertUserPlan["plan"], stripeIds?: Pick<InsertUserPlan, "stripeCustomerId" | "stripeSubscriptionId">) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) throw new Error("Database not available");
   const values = { userId, plan, ...stripeIds };
   await (db.insert(userPlans).values(values) as any).onDuplicateKeyUpdate({ set: { plan, ...stripeIds } });
@@ -433,7 +433,7 @@ export async function upsertUserPlan(userId: number, plan: InsertUserPlan["plan"
 
 // Visual prefetch metrics
 export async function recordVisualPrefetchMetric(metric: InsertVisualPrefetchMetric) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return;
   try {
     await db.insert(visualPrefetchMetrics).values(metric);
@@ -444,7 +444,7 @@ export async function recordVisualPrefetchMetric(metric: InsertVisualPrefetchMet
 }
 
 export async function getVisualPrefetchMetrics(hours = 24, userId?: number) {
-  const db = await getDb();
+  const db = await getDatabase();
   if (!db) return { summary: { total: 0, cacheHits: 0, cacheMisses: 0, errors: 0, cacheHitRate: 0, averageGenerationMs: 0, averagePrefetchMs: 0 }, timeline: [], recent: [] };
   const since = new Date(Date.now() - Math.max(1, Math.min(hours, 24 * 30)) * 60 * 60 * 1000);
   const where = userId === undefined
@@ -488,11 +488,8 @@ export async function getVisualPrefetchMetrics(hours = 24, userId?: number) {
   };
 }
 
-export { getDb };
-export const db = getDb;
-
 export async function listBooks() {
-  const database = await getDb();
+  const database = await getDatabase();
   if (!database) return [];
   return database.select().from(books);
 }
