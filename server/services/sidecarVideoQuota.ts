@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { drizzle } from "drizzle-orm/postgres-js";
 import { and, count, eq, gt, gte, inArray, lte, lt, or, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
+import type { Sql, TransactionSql } from "postgres";
 import { sidecarVideoGenerationJobs } from "../../drizzle/schema";
 import { getDb } from "../db";
 
@@ -10,25 +12,90 @@ export const SIDECAR_VIDEO_MAX_CONCURRENT_GLOBAL = 2;
 
 const JOB_RETENTION_MS = 31 * 24 * 60 * 60 * 1000;
 const FINALIZATION_TIMEOUT_MS = 2_000;
+const QUOTA_JANITOR_INTERVAL_MS = 30_000;
+
+type QuotaDatabase = NonNullable<Awaited<ReturnType<typeof getDb>>>;
+type QuotaTransactionDatabase = ReturnType<typeof drizzle>;
 
 function deadlineError() {
   return new TRPCError({ code: "TIMEOUT", message: "Video generation exceeded its four-minute request deadline." });
 }
 
-function withDeadline<T>(operation: Promise<T>, deadlineAt: number): Promise<T> {
+function withCancelableTransaction<T>(
+  database: QuotaDatabase,
+  deadlineAt: number,
+  run: (tx: QuotaTransactionDatabase) => Promise<T>,
+): Promise<T> {
   const remaining = deadlineAt - Date.now();
   if (remaining <= 0) return Promise.reject(deadlineError());
+
+  const controller = new AbortController();
+  let activeTransaction: TransactionSql | undefined;
+  let rejectAborted!: (error: Error) => void;
+  let timedOut = false;
   let timer: ReturnType<typeof setTimeout>;
+  const aborted = new Promise<never>((_resolve, reject) => { rejectAborted = reject; });
+  const rollbackActiveTransaction = () => {
+    rejectAborted(deadlineError());
+    if (activeTransaction) void activeTransaction.rollback().catch(() => undefined);
+  };
+  controller.signal.addEventListener("abort", rollbackActiveTransaction, { once: true });
+
+  const transaction = database.$client.begin(async rawTransaction => {
+    activeTransaction = rawTransaction;
+    const tx = drizzle(rawTransaction as unknown as Sql);
+    const work = Promise.resolve().then(() => run(tx));
+    work.catch(() => undefined);
+    return Promise.race([work, aborted]);
+  }).signal(controller.signal);
+
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(deadlineError()), remaining);
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(deadlineError());
+    }, remaining);
   });
-  return Promise.race([operation, timeout]).finally(() => clearTimeout(timer));
+
+  return Promise.race([transaction, timeout])
+    .then(result => {
+      if (Date.now() >= deadlineAt) {
+        timedOut = true;
+        controller.abort();
+        throw deadlineError();
+      }
+      return result;
+    })
+    .catch(async error => {
+      if (timedOut) {
+        // Wait for postgres-js to finish the rollback before returning; it must not commit later.
+        await transaction.catch(() => undefined);
+        throw deadlineError();
+      }
+      throw error;
+    })
+    .finally(() => {
+      clearTimeout(timer);
+      controller.signal.removeEventListener("abort", rollbackActiveTransaction);
+    });
 }
 
 function unavailableQuotaError() {
   return new TRPCError({
     code: "PRECONDITION_FAILED",
     message: "Video generation is temporarily unavailable because safe usage limits could not be checked.",
+  });
+}
+
+async function deleteTimedOutReservation(database: QuotaDatabase, jobId: string): Promise<void> {
+  const cleanupDeadlineAt = Date.now() + FINALIZATION_TIMEOUT_MS;
+  await withCancelableTransaction(database, cleanupDeadlineAt, async tx => {
+    const statementTimeoutMs = Math.max(1, Math.floor(cleanupDeadlineAt - Date.now()));
+    await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${statementTimeoutMs}ms'`));
+    await tx.delete(sidecarVideoGenerationJobs).where(and(
+      eq(sidecarVideoGenerationJobs.id, jobId),
+      eq(sidecarVideoGenerationJobs.status, "running"),
+    ));
   });
 }
 
@@ -60,7 +127,7 @@ export async function reserveSidecarVideoGeneration(
   const retentionBefore = new Date(now.getTime() - JOB_RETENTION_MS);
 
   try {
-    const transaction = database.transaction(async tx => {
+    await withCancelableTransaction(database, deadlineAt, async tx => {
       // Bound lock acquisition and each short ledger query; provider work runs after commit.
       const statementTimeoutMs = Math.max(1, Math.min(5_000, Math.floor(deadlineAt - Date.now())));
       const lockTimeoutMs = Math.max(1, Math.min(2_000, statementTimeoutMs));
@@ -122,9 +189,15 @@ export async function reserveSidecarVideoGeneration(
         expiresAt: new Date(deadlineAt),
       });
     });
-    await withDeadline(transaction, deadlineAt);
     if (deadlineAt <= Date.now()) throw deadlineError();
   } catch (error) {
+    if (!(error instanceof TRPCError) || error.code === "TIMEOUT") {
+      try {
+        await deleteTimedOutReservation(database, jobId);
+      } catch (cleanupError) {
+        console.error("[SidecarVideoQuota] Could not remove a timed-out reservation:", cleanupError);
+      }
+    }
     if (error instanceof TRPCError) throw error;
     throw unavailableQuotaError();
   }
@@ -132,7 +205,7 @@ export async function reserveSidecarVideoGeneration(
   return jobId;
 }
 
-/** Mark a reservation terminal in a cleanup window independent of the provider request deadline. */
+/** Mark a reservation terminal, or remove its expired lease, in a bounded cleanup transaction. */
 export async function finishSidecarVideoGeneration(
   jobId: string,
   status: "completed" | "failed",
@@ -142,18 +215,53 @@ export async function finishSidecarVideoGeneration(
     const database = await getDb();
     if (!database) return;
     const finishDeadlineAt = Date.now() + FINALIZATION_TIMEOUT_MS;
-    const transaction = database.transaction(async tx => {
+    await withCancelableTransaction(database, finishDeadlineAt, async tx => {
       const statementTimeoutMs = Math.max(1, Math.floor(finishDeadlineAt - Date.now()));
       await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${statementTimeoutMs}ms'`));
+      await tx.delete(sidecarVideoGenerationJobs).where(and(
+        eq(sidecarVideoGenerationJobs.id, jobId),
+        eq(sidecarVideoGenerationJobs.status, "running"),
+        lte(sidecarVideoGenerationJobs.expiresAt, now),
+      ));
       await tx.update(sidecarVideoGenerationJobs)
         .set({ status, finishedAt: now })
         .where(and(
           eq(sidecarVideoGenerationJobs.id, jobId),
           eq(sidecarVideoGenerationJobs.status, "running"),
+          gt(sidecarVideoGenerationJobs.expiresAt, now),
         ));
     });
-    await withDeadline(transaction, finishDeadlineAt);
   } catch (error) {
     console.error("[SidecarVideoQuota] Could not finalize a generation reservation:", error);
   }
+}
+
+/** Remove expired leases even when no new generation request arrives. */
+export async function cleanupExpiredSidecarVideoReservations(now = new Date()): Promise<void> {
+  try {
+    const database = await getDb();
+    if (!database) return;
+    const cleanupDeadlineAt = Date.now() + FINALIZATION_TIMEOUT_MS;
+    await withCancelableTransaction(database, cleanupDeadlineAt, async tx => {
+      const statementTimeoutMs = Math.max(1, Math.floor(cleanupDeadlineAt - Date.now()));
+      await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${statementTimeoutMs}ms'`));
+      await tx.delete(sidecarVideoGenerationJobs).where(and(
+        eq(sidecarVideoGenerationJobs.status, "running"),
+        lte(sidecarVideoGenerationJobs.expiresAt, now),
+      ));
+    });
+  } catch (error) {
+    console.error("[SidecarVideoQuota] Could not clean expired reservations:", error);
+  }
+}
+
+let quotaJanitorTimer: ReturnType<typeof setInterval> | undefined;
+
+export function startSidecarVideoQuotaJanitor(): void {
+  if (quotaJanitorTimer) return;
+  void cleanupExpiredSidecarVideoReservations();
+  quotaJanitorTimer = setInterval(() => {
+    void cleanupExpiredSidecarVideoReservations();
+  }, QUOTA_JANITOR_INTERVAL_MS);
+  quotaJanitorTimer.unref?.();
 }

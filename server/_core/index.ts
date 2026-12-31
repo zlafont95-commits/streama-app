@@ -55,6 +55,11 @@ import fs from "fs";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { getDb } from "../db";
+import { startSidecarVideoQuotaJanitor } from "../services/sidecarVideoQuota";
+import {
+  applySidecarVideoLeaseMigrationFallback,
+  RequiredStartupMigrationError,
+} from "./startupMigrationFallback";
 
 async function runStartupMigrations() {
   try {
@@ -91,6 +96,12 @@ async function runStartupMigrations() {
       const sqlFiles = fs.readdirSync(sourceDirectory).filter((f) => f.endsWith(".sql")).sort();
       for (const file of sqlFiles) {
         const content = fs.readFileSync(path.join(sourceDirectory, file), "utf8");
+        if (file === "0040_sidecar_video_reservation_leases.sql") {
+          await applySidecarVideoLeaseMigrationFallback(content, async statement => {
+            await db.execute(sql.raw(statement));
+          });
+          continue;
+        }
         const statements = content.split("--> statement-breakpoint");
         for (let rawStmt of statements) {
           const stmt = rawStmt.trim();
@@ -115,12 +126,14 @@ async function runStartupMigrations() {
     console.log("[DB] Startup schema sync complete.");
   } catch (err) {
     console.error("[DB] Startup migration error:", err);
+    if (err instanceof RequiredStartupMigrationError) throw err;
   }
 }
 
 
 async function startServer() {
   await runStartupMigrations();
+  startSidecarVideoQuotaJanitor();
   const app = express();
   app.use(express.json());
   app.use("/api/pet", petRoutes);
