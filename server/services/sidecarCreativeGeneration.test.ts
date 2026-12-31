@@ -250,6 +250,29 @@ describe("Sidecar creative video generation", () => {
     expectFinalized("failed");
   });
 
+  it.each([
+    { label: "loopback", target: "https://127.0.0.1:8443/video.mp4" },
+    { label: "link-local metadata", target: "https://169.254.169.254/latest/meta-data/" },
+  ])("rejects private redirect target $label without contacting it", async ({ target }) => {
+    const uri = "https://generativelanguage.googleapis.com/v1beta/files/private_redirect:download?alt=media";
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response(completedPayload({ uri }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ name: "files/private_redirect", state: "ACTIVE" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, {
+        status: 302,
+        headers: { location: target },
+      }));
+
+    await expect(generateSidecarVideo(input)).rejects.toMatchObject({ code: "BAD_GATEWAY" });
+
+    const fetchedUrls = vi.mocked(fetch).mock.calls.map(([calledUrl]) => String(calledUrl));
+    expect(fetchedUrls).toHaveLength(3);
+    expect(fetchedUrls.every(value => new URL(value).origin === "https://generativelanguage.googleapis.com")).toBe(true);
+    expect(fetchedUrls).not.toContain(target);
+    expect(mocks.storagePut).not.toHaveBeenCalled();
+    expectFinalized("failed");
+  });
+
   it("fails closed if managed storage cannot save the provider result", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(new Response(completedPayload({ data: validMp4.toString("base64") }), { status: 200 }));
     mocks.storagePut.mockRejectedValueOnce(new Error("storage unavailable"));
