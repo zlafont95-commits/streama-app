@@ -1,13 +1,18 @@
 import crypto from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env";
-import { storageGet, storagePut } from "../storage";
+import {
+  createSidecarVideoProxyUrl,
+  hasStorageProxySigningSecret,
+  SIDECAR_VIDEO_PROXY_TTL_SECONDS,
+} from "../_core/storageProxyCapability";
+import { storagePut } from "../storage";
 
 const GOOGLE_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const GOOGLE_API_ORIGIN = "https://generativelanguage.googleapis.com";
 const MAX_PROVIDER_JSON_BYTES = 160 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 120 * 1024 * 1024;
-const SIGNED_URL_SECONDS = 900;
+const SIGNED_URL_SECONDS = SIDECAR_VIDEO_PROXY_TTL_SECONDS;
 const REQUEST_TIMEOUT_MS = 150_000;
 
 export type SidecarCreativeCapabilities = {
@@ -22,7 +27,8 @@ export type SidecarCreativeCapabilities = {
     provider: "Google Gemini API";
     model: string;
     storageAvailable: boolean;
-    reason?: "configure_gemini_api_key" | "configure_managed_storage";
+    privateSigningAvailable: boolean;
+    reason?: "configure_gemini_api_key" | "configure_managed_storage" | "configure_storage_signing_secret";
   };
 };
 
@@ -32,7 +38,6 @@ export type GeneratedSidecarVideo = {
   provider: "Google Gemini API";
   model: string;
   mediaType: "video/mp4";
-  storageKey: string;
   videoUrl: string;
   signedUrlExpiresInSeconds: number;
   requestedDurationSeconds: number;
@@ -47,6 +52,7 @@ function hasManagedStorageConfig() {
 export function getSidecarCreativeCapabilities(): SidecarCreativeCapabilities {
   const hasGeminiKey = Boolean(ENV.geminiApiKey);
   const storageAvailable = hasManagedStorageConfig();
+  const privateSigningAvailable = hasStorageProxySigningSecret();
   const model = ENV.sidecarVideoModel || "gemini-omni-1.2-flash";
   return {
     writing: {
@@ -56,14 +62,17 @@ export function getSidecarCreativeCapabilities(): SidecarCreativeCapabilities {
       ...(hasGeminiKey ? {} : { reason: "configure_gemini_api_key" as const }),
     },
     video: {
-      available: hasGeminiKey && storageAvailable,
+      available: hasGeminiKey && storageAvailable && privateSigningAvailable,
       provider: "Google Gemini API",
       model,
       storageAvailable,
+      privateSigningAvailable,
       ...(!hasGeminiKey
         ? { reason: "configure_gemini_api_key" as const }
         : !storageAvailable
           ? { reason: "configure_managed_storage" as const }
+          : !privateSigningAvailable
+            ? { reason: "configure_storage_signing_secret" as const }
           : {}),
     },
   };
@@ -158,6 +167,9 @@ export async function generateSidecarVideo(input: {
   if (!hasManagedStorageConfig()) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Video generation needs managed storage configured on the server." });
   }
+  if (!hasStorageProxySigningSecret()) {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Video playback needs a JWT_SECRET of at least 32 bytes for private storage signing." });
+  }
 
   const model = ENV.sidecarVideoModel || "gemini-omni-1.2-flash";
   const prompt = `${input.prompt.trim()}\n\nCreate a short cinematic video, approximately ${input.requestedDurationSeconds} seconds long. This is a requested target; the provider controls the final duration.`;
@@ -210,16 +222,14 @@ export async function generateSidecarVideo(input: {
   try {
     const stored = await storagePut(storageKey, videoBytes, "video/mp4");
     if (stored.key !== storageKey) throw new Error("Storage returned a different media key");
-    const signed = await storageGet(storageKey, SIGNED_URL_SECONDS);
-    if (signed.key !== storageKey) throw new Error("Storage signed a different media key");
+    const videoUrl = createSidecarVideoProxyUrl(storageKey, input.userId, SIGNED_URL_SECONDS);
     return {
       status: "generated",
       source: "live_provider",
       provider: "Google Gemini API",
       model,
       mediaType: "video/mp4",
-      storageKey,
-      videoUrl: signed.url,
+      videoUrl,
       signedUrlExpiresInSeconds: SIGNED_URL_SECONDS,
       requestedDurationSeconds: input.requestedDurationSeconds,
       byteLength: videoBytes.length,

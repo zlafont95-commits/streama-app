@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   env: {
+    cookieSecret: "test-session-secret-with-at-least-32-bytes",
     geminiApiKey: "test-gemini-key",
     sidecarWritingModel: "gemini-3.8-flash",
     sidecarVideoModel: "gemini-omni-1.2-flash",
@@ -25,6 +26,7 @@ describe("Sidecar creative video generation", () => {
   beforeEach(() => {
     Object.assign(mocks.env, {
       geminiApiKey: "test-gemini-key",
+      cookieSecret: "test-session-secret-with-at-least-32-bytes",
       sidecarWritingModel: "gemini-3.8-flash",
       sidecarVideoModel: "gemini-omni-1.2-flash",
       forgeApiUrl: "https://storage.example.test/",
@@ -45,6 +47,7 @@ describe("Sidecar creative video generation", () => {
         provider: "Google Gemini API",
         model: "gemini-omni-1.2-flash",
         storageAvailable: true,
+        privateSigningAvailable: true,
       },
     });
   });
@@ -80,13 +83,14 @@ describe("Sidecar creative video generation", () => {
       provider: "Google Gemini API",
       model: "gemini-omni-1.2-flash",
       mediaType: "video/mp4",
-      videoUrl: "https://signed.example.test/video?token=private",
       byteLength: mp4.length,
     });
-    expect(result.storageKey).toMatch(/^sidecar\/7\/video\/[0-9a-f-]+\.mp4$/);
+    expect(result.videoUrl).toMatch(/^\/manus-storage\/sidecar%2F7%2Fvideo%2F[0-9a-f-]+\.mp4\?expires=\d{10}&signature=[a-f0-9]{64}$/);
+    expect(result).not.toHaveProperty("storageKey");
+    const storedKey = decodeURIComponent(new URL(result.videoUrl, "https://streama.example.test").pathname.split("/manus-storage/")[1]);
     expect(mocks.storagePut).toHaveBeenCalledOnce();
-    expect(mocks.storagePut).toHaveBeenCalledWith(result.storageKey, mp4, "video/mp4");
-    expect(mocks.storageGet).toHaveBeenCalledWith(result.storageKey, 900);
+    expect(mocks.storagePut).toHaveBeenCalledWith(storedKey, mp4, "video/mp4");
+    expect(mocks.storageGet).not.toHaveBeenCalled();
     const [url, request] = vi.mocked(fetch).mock.calls[0];
     expect(String(url)).toBe("https://generativelanguage.googleapis.com/v1beta/interactions");
     expect(new Headers(request?.headers).get("x-goog-api-key")).toBe("test-gemini-key");
@@ -104,7 +108,7 @@ describe("Sidecar creative video generation", () => {
 
     const result = await generateSidecarVideo({ userId: 5, prompt: "A quiet forest path lit by warm lanterns at dusk", requestedDurationSeconds: 8 });
     expect(result.source).toBe("live_provider");
-    expect(mocks.storagePut).toHaveBeenCalledWith(result.storageKey, mp4, "video/mp4");
+    expect(mocks.storagePut).toHaveBeenCalledWith(expect.stringMatching(/^sidecar\/5\/video\/[0-9a-f-]+\.mp4$/), mp4, "video/mp4");
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2);
     expect(new Headers(vi.mocked(fetch).mock.calls[1][1]?.headers).get("x-goog-api-key")).toBe("test-gemini-key");
   });
@@ -130,7 +134,6 @@ describe("Sidecar creative video generation", () => {
     await expect(generateSidecarVideo({ userId: 4, prompt: "A slow camera move across a sunlit forest clearing", requestedDurationSeconds: 8 }))
       .rejects.toMatchObject({ code: "BAD_GATEWAY" });
     expect(mocks.storagePut).not.toHaveBeenCalled();
-    expect(mocks.storageGet).not.toHaveBeenCalled();
   });
 
   it("surfaces provider failures without fabricating a video", async () => {
@@ -140,13 +143,27 @@ describe("Sidecar creative video generation", () => {
     expect(mocks.storagePut).not.toHaveBeenCalled();
   });
 
-  it("fails closed if storage cannot save or sign the provider result", async () => {
+  it("fails closed if managed storage cannot save the provider result", async () => {
     const mp4 = Buffer.concat([Buffer.from("0000ftypisom"), Buffer.alloc(128)]);
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ output_video: { data: mp4.toString("base64") } }), { status: 200 }));
-    mocks.storageGet.mockRejectedValueOnce(new Error("storage unavailable"));
+    mocks.storagePut.mockRejectedValueOnce(new Error("storage unavailable"));
 
     await expect(generateSidecarVideo({ userId: 9, prompt: "An illuminated train passing through a snowy mountain at night", requestedDurationSeconds: 12 }))
       .rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+  });
+
+  it("requires a strong server signing secret before generating or storing video", async () => {
+    mocks.env.cookieSecret = "too-short";
+    expect(getSidecarCreativeCapabilities().video).toMatchObject({
+      available: false,
+      reason: "configure_storage_signing_secret",
+      privateSigningAvailable: false,
+    });
+
+    await expect(generateSidecarVideo({ userId: 3, prompt: "A light-filled greenhouse under a silver moon", requestedDurationSeconds: 8 }))
+      .rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+    expect(mocks.storagePut).not.toHaveBeenCalled();
   });
 
   it("throws a typed provider setup error when storage is not configured", async () => {
