@@ -113,14 +113,13 @@ export class ActivityEventEmitter extends EventEmitter {
  */
 export class PresenceEventEmitter extends EventEmitter {
   /**
-   * Emit user online status
+   * Emit user online status to in-process listeners only.
+   *
+   * Public presence updates are consent-scoped invalidations emitted by the
+   * presence router. This legacy emitter has no visibility context, so it must
+   * not publish a user's ID or status on the public presence channel.
    */
   public emitUserOnline(userId: number, status: 'online' | 'offline' | 'idle') {
-    const wsManager = getWebSocketManager();
-    if (wsManager) {
-      wsManager.broadcast('presence', { userId, status });
-    }
-
     this.emit('presence', { userId, status });
   }
 
