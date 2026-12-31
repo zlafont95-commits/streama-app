@@ -58,10 +58,11 @@ function reachableRoutes(access: FeatureAccess) {
 }
 
 describe("feature navigation route coverage", () => {
-  it("classifies all 100 explicit App routes exactly once with no stale entries", () => {
+  it("classifies all 110 unique mounted App routes exactly once with no stale entries", () => {
     const groups = [items.map(item => item.route), Object.keys(FEATURE_CONTEXTUAL_ROUTES), Object.keys(FEATURE_ROUTE_ALIASES), [...excluded]];
     const classified = groups.flat();
-    expect(routes).toHaveLength(100);
+    expect(routes).toHaveLength(110);
+    expect(routeSet.size).toBe(routes.length);
     expect(classified).toHaveLength(new Set(classified).size);
     expect(new Set(classified)).toEqual(routeSet);
     routes.forEach(route => expect(classifyFeatureRoute(route), route).toBeDefined());
@@ -76,10 +77,10 @@ describe("feature navigation route coverage", () => {
     });
   });
 
-  it("keeps the 78 ordinary, 9 admin and 1 owner-only direct destinations distinct", () => {
+  it("keeps the 84 ordinary, 9 admin and 1 owner-only direct destinations distinct", () => {
     const ordinaryRoutes = new Set(getFeatureCatalogRoutes(ordinary));
-    expect(ordinaryRoutes.size).toBe(78);
-    expect(getFeatureCatalogRoutes(both)).toHaveLength(88);
+    expect(ordinaryRoutes.size).toBe(84);
+    expect(getFeatureCatalogRoutes(both)).toHaveLength(94);
     expect(ADMIN_FEATURE_ROUTES).toHaveLength(9);
     expect(OWNER_FEATURE_ROUTES).toHaveLength(1);
     ADMIN_FEATURE_ROUTES.forEach(route => {
@@ -114,7 +115,7 @@ describe("feature navigation route coverage", () => {
 
   it("cannot resurrect hidden routes through search or saved favorites after losing a role", () => {
     const favorites = new Set(items.map(item => item.id));
-    expect(getFeatureFavoriteItems(both, favorites)).toHaveLength(88);
+    expect(getFeatureFavoriteItems(both, favorites)).toHaveLength(94);
     [NO_FEATURE_ACCESS, ordinary].forEach(access => {
       expect(getFeatureFavoriteItems(access, favorites).some(item => restricted.has(item.route))).toBe(false);
       ["", "admin", "owner", ...items.filter(item => restricted.has(item.route)).flatMap(item => [item.id, item.label, item.route])].forEach(query => {
@@ -144,13 +145,13 @@ describe("feature navigation route coverage", () => {
   });
 
   it("proves aliases are the same mounted page and retains canonical active/search navigation", () => {
-    expect(Object.keys(FEATURE_ROUTE_ALIASES)).toHaveLength(3);
+    expect(Object.keys(FEATURE_ROUTE_ALIASES)).toHaveLength(6);
     Object.entries(FEATURE_ROUTE_ALIASES).forEach(([alias, target]) => {
       expect(routeComponents.get(alias), alias).toBe(routeComponents.get(target));
       expect(isFeatureRouteActive(target, alias)).toBe(true);
       expect(getFeatureSearchResults(ordinary, alias).map(item => item.route)).toContain(target);
     });
-    expect(Object.keys(FEATURE_FLOW_ERROR_EXCLUSIONS)).toEqual(["/oauth/callback", "/payment/success", "/404"]);
+    expect(Object.keys(FEATURE_FLOW_ERROR_EXCLUSIONS)).toEqual(["/login", "/oauth/callback", "/payment/success", "/404"]);
     Object.values(FEATURE_FLOW_ERROR_EXCLUSIONS).forEach(reason => expect(reason.length).toBeGreaterThan(15));
   });
 
