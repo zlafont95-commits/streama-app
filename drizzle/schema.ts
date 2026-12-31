@@ -1780,9 +1780,11 @@ export const sidecarVideoGenerationJobs = pgTable("sidecar_video_generation_jobs
   userId: integer("user_id").notNull(),
   status: varchar("status", { length: 16 }).default("running").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 }, table => ({
   ownerStartedIndex: index("sidecar_video_jobs_owner_started_idx").on(table.userId, table.startedAt),
   statusStartedIndex: index("sidecar_video_jobs_status_started_idx").on(table.status, table.startedAt),
+  statusExpiresIndex: index("sidecar_video_jobs_status_expires_idx").on(table.status, table.expiresAt),
   startedAtIndex: index("sidecar_video_jobs_started_idx").on(table.startedAt),
 }));

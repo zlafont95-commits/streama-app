@@ -42,7 +42,7 @@ function completedPayload(video: { data?: string; uri?: string }) {
 }
 
 function expectFinalized(status: "completed" | "failed") {
-  expect(mocks.finishVideo).toHaveBeenCalledWith("reservation-1", status, expect.any(Date), expect.any(Number));
+  expect(mocks.finishVideo).toHaveBeenCalledWith("reservation-1", status, expect.any(Date));
 }
 
 describe("Sidecar creative video generation", () => {

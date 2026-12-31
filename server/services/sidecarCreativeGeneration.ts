@@ -440,6 +440,6 @@ export async function generateSidecarVideo(input: {
     finalStatus = "completed";
     return result;
   } finally {
-    await finishSidecarVideoGeneration(reservationId, finalStatus, new Date(), deadlineAt);
+    await finishSidecarVideoGeneration(reservationId, finalStatus, new Date());
   }
 }

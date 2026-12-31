@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, count, eq, gte, lt, sql } from "drizzle-orm";
+import { and, count, eq, gt, gte, inArray, lte, lt, or, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { sidecarVideoGenerationJobs } from "../../drizzle/schema";
 import { getDb } from "../db";
@@ -8,8 +8,8 @@ export const SIDECAR_VIDEO_DAILY_LIMIT = 5;
 export const SIDECAR_VIDEO_MAX_CONCURRENT_PER_USER = 1;
 export const SIDECAR_VIDEO_MAX_CONCURRENT_GLOBAL = 2;
 
-const ACTIVE_JOB_STALE_AFTER_MS = 5 * 60 * 1000;
 const JOB_RETENTION_MS = 31 * 24 * 60 * 60 * 1000;
+const FINALIZATION_TIMEOUT_MS = 2_000;
 
 function deadlineError() {
   return new TRPCError({ code: "TIMEOUT", message: "Video generation exceeded its four-minute request deadline." });
@@ -45,6 +45,7 @@ export async function reserveSidecarVideoGeneration(
   if (!Number.isSafeInteger(userId) || userId <= 0) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "A valid signed-in account is required." });
   }
+  if (deadlineAt <= Date.now()) throw deadlineError();
 
   let database: Awaited<ReturnType<typeof getDb>>;
   try {
@@ -55,7 +56,6 @@ export async function reserveSidecarVideoGeneration(
   if (!database) throw unavailableQuotaError();
 
   const jobId = randomUUID();
-  const staleBefore = new Date(now.getTime() - ACTIVE_JOB_STALE_AFTER_MS);
   const dailyBefore = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const retentionBefore = new Date(now.getTime() - JOB_RETENTION_MS);
 
@@ -68,18 +68,23 @@ export async function reserveSidecarVideoGeneration(
       await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${statementTimeoutMs}ms'`));
       await tx.execute(sql`SELECT pg_advisory_xact_lock(31877, 902)`);
       await tx.delete(sidecarVideoGenerationJobs).where(lt(sidecarVideoGenerationJobs.startedAt, retentionBefore));
-      await tx.update(sidecarVideoGenerationJobs)
-        .set({ status: "failed", finishedAt: now })
-        .where(and(
-          eq(sidecarVideoGenerationJobs.status, "running"),
-          lt(sidecarVideoGenerationJobs.startedAt, staleBefore),
-        ));
+      await tx.delete(sidecarVideoGenerationJobs).where(and(
+        eq(sidecarVideoGenerationJobs.status, "running"),
+        lte(sidecarVideoGenerationJobs.expiresAt, now),
+      ));
 
       const [usage] = await tx.select({ count: count() })
         .from(sidecarVideoGenerationJobs)
         .where(and(
           eq(sidecarVideoGenerationJobs.userId, userId),
           gte(sidecarVideoGenerationJobs.startedAt, dailyBefore),
+          or(
+            inArray(sidecarVideoGenerationJobs.status, ["completed", "failed"]),
+            and(
+              eq(sidecarVideoGenerationJobs.status, "running"),
+              gt(sidecarVideoGenerationJobs.expiresAt, now),
+            ),
+          ),
         ));
       if ((usage?.count ?? 0) >= SIDECAR_VIDEO_DAILY_LIMIT) {
         throw new TRPCError({
@@ -92,14 +97,14 @@ export async function reserveSidecarVideoGeneration(
         .from(sidecarVideoGenerationJobs)
         .where(and(
           eq(sidecarVideoGenerationJobs.status, "running"),
-          gte(sidecarVideoGenerationJobs.startedAt, staleBefore),
+          gt(sidecarVideoGenerationJobs.expiresAt, now),
         ));
       const [userActive] = await tx.select({ count: count() })
         .from(sidecarVideoGenerationJobs)
         .where(and(
           eq(sidecarVideoGenerationJobs.userId, userId),
           eq(sidecarVideoGenerationJobs.status, "running"),
-          gte(sidecarVideoGenerationJobs.startedAt, staleBefore),
+          gt(sidecarVideoGenerationJobs.expiresAt, now),
         ));
 
       if ((userActive?.count ?? 0) >= SIDECAR_VIDEO_MAX_CONCURRENT_PER_USER) {
@@ -114,9 +119,11 @@ export async function reserveSidecarVideoGeneration(
         userId,
         status: "running",
         startedAt: now,
+        expiresAt: new Date(deadlineAt),
       });
     });
     await withDeadline(transaction, deadlineAt);
+    if (deadlineAt <= Date.now()) throw deadlineError();
   } catch (error) {
     if (error instanceof TRPCError) throw error;
     throw unavailableQuotaError();
@@ -125,24 +132,25 @@ export async function reserveSidecarVideoGeneration(
   return jobId;
 }
 
-/** Mark a reservation terminal without discarding a successfully saved result if the ledger update fails. */
+/** Mark a reservation terminal in a cleanup window independent of the provider request deadline. */
 export async function finishSidecarVideoGeneration(
   jobId: string,
   status: "completed" | "failed",
   now = new Date(),
-  requestDeadlineAt?: number,
 ): Promise<void> {
   try {
-    if (requestDeadlineAt !== undefined && requestDeadlineAt <= Date.now()) return;
     const database = await getDb();
     if (!database) return;
-    const finishDeadlineAt = Math.min(requestDeadlineAt ?? Number.POSITIVE_INFINITY, Date.now() + 2_000);
+    const finishDeadlineAt = Date.now() + FINALIZATION_TIMEOUT_MS;
     const transaction = database.transaction(async tx => {
       const statementTimeoutMs = Math.max(1, Math.floor(finishDeadlineAt - Date.now()));
       await tx.execute(sql.raw(`SET LOCAL statement_timeout = '${statementTimeoutMs}ms'`));
       await tx.update(sidecarVideoGenerationJobs)
         .set({ status, finishedAt: now })
-        .where(eq(sidecarVideoGenerationJobs.id, jobId));
+        .where(and(
+          eq(sidecarVideoGenerationJobs.id, jobId),
+          eq(sidecarVideoGenerationJobs.status, "running"),
+        ));
     });
     await withDeadline(transaction, finishDeadlineAt);
   } catch (error) {
