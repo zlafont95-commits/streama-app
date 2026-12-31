@@ -111,6 +111,7 @@ import { streamaAssistantRouter } from "./routers/streamaAssistant";
 import { petMemeCardRouter } from "./routers/petMemeCard";
 import { legalRouter } from "./routers/legal";
 import { externalServiceAdminRouter } from "./routers/externalServiceAdmin";
+import { sidecarCreativeRouter } from "./routers/sidecarCreative";
 
 
 export const appRouter = router({
@@ -208,6 +209,7 @@ export const appRouter = router({
   petMemeCard: petMemeCardRouter,
   legal: legalRouter,
   externalServiceAdmin: externalServiceAdminRouter,
+  sidecarCreative: sidecarCreativeRouter,
   liveStreams: liveStreamsRouter,
   ...storiliRest,
   storiliAudio,

@@ -14,6 +14,15 @@ export type SidecarSocialDraft = {
   hashtags: string;
 };
 
+export type SidecarStoryDraft = {
+  storyTitle: string;
+  logline: string;
+  source: "live_provider" | "template_fallback";
+  provider: string | null;
+  model: string | null;
+  beats: Array<{ title: string; text: string; visualCue: string }>;
+};
+
 const clean = (value: string) => value.trim();
 
 export function formatProductDraft(draft: SidecarProductDraft): string {
@@ -48,6 +57,25 @@ export function formatSocialDraft(draft: SidecarSocialDraft): string {
   ]
     .filter((line, index, lines) => line || (index > 0 && index < lines.length - 1))
     .join("\n");
+}
+
+export function formatStoryDraft(draft: SidecarStoryDraft): string {
+  const source = draft.source === "live_provider"
+    ? `LIVE PROVIDER OUTPUT — ${draft.provider ?? "provider"} (${draft.model ?? "model not reported"})`
+    : "TEMPLATE PREVIEW — NOT AI-GENERATED";
+  return [
+    `STORY: ${clean(draft.storyTitle) || "Untitled story"}`,
+    `LOGLINE: ${clean(draft.logline) || "—"}`,
+    `SOURCE: ${source}`,
+    ...draft.beats.flatMap((beat, index) => [
+      "",
+      `${index + 1}. ${clean(beat.title) || `Act ${index + 1}`}`,
+      clean(beat.text),
+      clean(beat.visualCue) ? `VISUAL CUE: ${clean(beat.visualCue)}` : "",
+    ]),
+    "",
+    "REVIEW BEFORE USE — NOT PUBLISHED",
+  ].filter(Boolean).join("\n");
 }
 
 export function clampBenefitCount(benefits: string[], count: number): string[] {

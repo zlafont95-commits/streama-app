@@ -42,6 +42,9 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  geminiApiKey: process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "",
+  sidecarWritingModel: process.env.SIDECAR_WRITING_MODEL ?? "gemini-3.8-flash",
+  sidecarVideoModel: process.env.SIDECAR_VIDEO_MODEL ?? "gemini-omni-1.2-flash",
   elevenLabsApiKey: process.env.ELEVENLABS_API_KEY ?? "",
   pinataJwt: process.env.PINATA_JWT ?? "",
 };

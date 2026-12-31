@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
 import * as db from "../storiliDb";
+import { getDb } from "../db";
 import { TRPCError } from "@trpc/server";
 import crypto from "crypto";
 import {
@@ -21,9 +22,20 @@ function checkIpCompliance(text: string) {
   }
 }
 
+const generatedStorySchema = z.object({
+  storyTitle: z.string().trim().min(1).max(160),
+  logline: z.string().trim().min(1).max(600),
+  beats: z.array(z.object({
+    title: z.string().trim().min(1).max(160),
+    emotionalArc: z.string().trim().min(1).max(240),
+    hookLine: z.string().trim().min(1).max(400),
+    text: z.string().trim().min(1).max(4000),
+    visualCue: z.string().trim().min(1).max(1000),
+  })).length(4),
+});
+
 async function resolveDb() {
-  const getDbFn = (db as any).getDb || (db as any).db;
-  return typeof getDbFn === "function" ? await getDbFn() : getDbFn;
+  return getDb();
 }
 
 export const storiliMiltonRouter = router({
@@ -153,12 +165,12 @@ export const storiliMiltonRouter = router({
   miltonCraftStory: publicProcedure
     .input(
       z.object({
-        storyIdea: z.string().min(4),
+        storyIdea: z.string().trim().min(4).max(1_000),
         formatType: z.enum(["visual_novel", "audio_drama", "short_vertical", "print_book"]),
-        genre: z.string().default("Inspirational Drama"),
+        genre: z.string().trim().min(1).max(80).default("Inspirational Drama"),
         emotionalTone: z.enum(["uplifting_triumph", "deep_catharsis", "gritty_resilience", "wonder_awe"]),
         motivationalIntensity: z.number().min(1).max(10).default(9),
-        artMedium: z.string().default("Cinematic Oil & Light"),
+        artMedium: z.string().trim().min(1).max(80).default("Cinematic Oil & Light"),
         pacing: z.enum(["slow_burn", "balanced", "fast_thriller"]).default("fast_thriller"),
         filterToggles: z.object({
           cliffhangerHooks: z.boolean(),
@@ -168,9 +180,16 @@ export const storiliMiltonRouter = router({
         }),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       checkIpCompliance(input.storyIdea);
       const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+      const model = process.env.SIDECAR_WRITING_MODEL || "gemini-3.8-flash";
+      if (apiKey && !ctx.user) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in before using the configured external writing provider." });
+      }
+      let fallbackReason: "not_configured" | "request_failed" | "invalid_response" = apiKey
+        ? "request_failed"
+        : "not_configured";
 
       const prompt = `You are Milton, Streama's master AI storyteller. Turn this story idea into an unforgettable, deeply emotional, motivational, and captivating 4-act narrated experience that keeps listeners and viewers hooked from the first second to the final line.
 Genre: ${input.genre} | Format: ${input.formatType} | Tone: ${input.emotionalTone} | Motivational Intensity: ${input.motivationalIntensity}/10 | Pacing: ${input.pacing} | Visual Style: ${input.artMedium}
@@ -196,48 +215,64 @@ User Story Idea: "${input.storyIdea}"`;
       if (apiKey) {
         try {
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
             {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
               body: JSON.stringify({
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: "application/json", temperature: 0.9 },
+                generationConfig: { responseMimeType: "application/json", temperature: 0.9, maxOutputTokens: 3_000 },
               }),
+              signal: AbortSignal.timeout(60_000),
             }
           );
           if (res.ok) {
             const data = await res.json();
             const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (raw) {
-              const parsed = JSON.parse(raw);
-              const beats = (parsed.beats || []).map((b: any, i: number) => ({
-                index: i,
-                title: b.title || `Act ${i + 1}`,
-                emotionalArc: b.emotionalArc || "Rising Momentum",
-                hookLine: b.hookLine || "",
-                text: b.text || "",
-                visualCue: b.visualCue || "",
-                durationSec: Math.max(10, Math.ceil((b.text || "").split(/\s+/).length / 2.3)),
-              }));
-              if (beats.length > 0) {
+            if (typeof raw === "string") {
+              let parsed: unknown;
+              try {
+                parsed = JSON.parse(raw);
+              } catch {
+                parsed = null;
+              }
+              const valid = generatedStorySchema.safeParse(parsed);
+              if (valid.success) {
+                const beats = valid.data.beats.map((beat, index) => ({
+                  ...beat,
+                  index,
+                  durationSec: Math.max(10, Math.ceil(beat.text.split(/\s+/).length / 2.3)),
+                }));
                 return {
                   agent: "Milton AI",
-                  storyTitle: parsed.storyTitle || "Milton Original",
-                  logline: parsed.logline || input.storyIdea,
+                  source: "live_provider" as const,
+                  provider: "Google Gemini API" as const,
+                  model,
+                  fallbackReason: null,
+                  generatedAt: new Date().toISOString(),
+                  storyTitle: valid.data.storyTitle,
+                  logline: valid.data.logline,
                   beats,
                 };
               }
+              fallbackReason = "invalid_response";
+            } else {
+              fallbackReason = "invalid_response";
             }
           }
-        } catch (e) {
-          console.error("[Milton AI] Fallback engaged:", e);
+        } catch {
+          fallbackReason = "request_failed";
         }
       }
 
       const idea = input.storyIdea.trim();
       return {
-        agent: "Milton AI",
+        agent: "Milton Story Template",
+        source: "template_fallback" as const,
+        provider: null,
+        model: null,
+        fallbackReason,
+        generatedAt: new Date().toISOString(),
         storyTitle: `Beyond the Horizon: ${idea.slice(0, 38)}`,
         logline: `An emotional, motivational journey born from "${idea}".`,
         beats: [

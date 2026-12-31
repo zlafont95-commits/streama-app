@@ -13,10 +13,9 @@ export interface StoryMotionClip {
 }
 
 /**
- * The production fallback timeline uses the generated atmospheric clip with
- * different source offsets until a book has its own uploaded clip sequence.
- * The players treat this as a normal clip timeline, so per-book URLs can be
- * swapped in without changing playback or synchronization logic.
+ * The story stage uses a shared static atmospheric clip with different source
+ * offsets as a visual fallback. It is not generated for a particular book or
+ * story. Per-book URLs can replace it without changing playback logic.
  */
 export const STORY_MOTION_CLIPS: StoryMotionClip[] = [
   {

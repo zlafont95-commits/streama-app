@@ -416,7 +416,7 @@ export default function BookDetail() {
                         Real-Time Visual Experience
                       </CardTitle>
                       <CardDescription>
-                        Immersive visuals that evolve with the narration
+                        Visual frames evolve with narration; background motion uses shared static clips, not per-book video generation.
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
