@@ -33,42 +33,6 @@ export const DetailedCompanionRig: React.FC<DetailedCompanionRigProps> = ({
   return (
     <div
       style={{ width: size, height: size }}
-cat << 'EOF' > client/src/components/pet/DetailedCompanionRig.tsx
-import React, { useEffect, useState } from "react";
-import { getArchetypeById, UserMood } from "@shared/petCatalog";
-
-interface Props {
-  archetypeId: string;
-  mood?: UserMood;
-  isSpeaking?: boolean;
-  size?: number;
-  equippedLoadout?: Record<string, string>;
-}
-
-export const DetailedCompanionRig: React.FC<Props> = ({
-  archetypeId,
-  mood = "calm",
-  isSpeaking = false,
-  size = 128,
-  equippedLoadout = {},
-}) => {
-  const arch = getArchetypeById(archetypeId);
-  const [blink, setBlink] = useState(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setBlink(true);
-      setTimeout(() => setBlink(false), 160);
-    }, 3800);
-    return () => clearInterval(timer);
-  }, []);
-
-  const eyeScaleY = blink ? 0.08 : mood === "cozy" || mood === "calm" ? 0.85 : 1;
-  const mouthOpen = isSpeaking ? 5 : mood === "hyped" || mood === "playful" ? 3.5 : 1.2;
-
-  return (
-    <div
-      style={{ width: size, height: size }}
       className="relative select-none flex items-center justify-center transition-transform duration-500"
     >
       <div

@@ -178,4 +178,7 @@ router.post("/mood", async (req: Request, res: Response) => {
       .sendData(`pet-agent-${userId}`, payload, 1 /* RELIABLE */)
       .catch(() => {});
   }
+  return res.json({ mood: resolvedMood, companion: updated ?? null });
+});
 
+export default router;
