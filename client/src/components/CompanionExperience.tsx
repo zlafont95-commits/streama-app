@@ -67,7 +67,7 @@ function CompanionOrb({
     <CompanionArtwork
       petType={petType}
       imageUrl={visual.avatar}
-      className={`h-14 w-14 shadow-lg shadow-black/30 ${quiet ? "" : visual.motionClass} ${className}`}
+      className={`h-14 w-14 bg-gradient-to-br ${visual.tint} shadow-lg shadow-black/30 ${quiet ? "" : visual.motionClass} ${className}`}
     />
   );
 }
