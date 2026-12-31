@@ -184,19 +184,9 @@ function parseGoogleDownloadUri(uri: string): { fileId: string; downloadUrl: URL
 
 const GOOGLE_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const MAX_GOOGLE_REDIRECTS = 5;
-const CROSS_ORIGIN_SENSITIVE_HEADERS = [
-  "authorization",
-  "proxy-authorization",
-  "cookie",
-  "x-api-key",
-  "x-goog-api-key",
-];
+const TRUSTED_GOOGLE_REDIRECT_ORIGINS = new Set([GOOGLE_API_ORIGIN]);
 
-async function fetchGoogleApi(
-  url: string | URL,
-  init: RequestInit,
-  options: { allowCrossOriginRedirect?: boolean } = {},
-): Promise<Response> {
+async function fetchGoogleApi(url: string | URL, init: RequestInit): Promise<Response> {
   let currentUrl = new URL(url);
   if (currentUrl.protocol !== "https:" || currentUrl.origin !== GOOGLE_API_ORIGIN) {
     throw new Error("Google API requests must start at the trusted HTTPS origin");
@@ -205,7 +195,6 @@ async function fetchGoogleApi(
   let method = (init.method ?? "GET").toUpperCase();
   let body = init.body;
   const headers = new Headers(init.headers);
-  let credentialsStripped = false;
 
   for (let redirectCount = 0; ; redirectCount += 1) {
     const requestHeaders = new Headers(headers);
@@ -237,18 +226,9 @@ async function fetchGoogleApi(
       throw new Error("Google API returned an unsupported redirect URL");
     }
 
-    const crossOrigin = nextUrl.origin !== currentUrl.origin;
-    if (crossOrigin) {
-      const safeCrossOriginGet = options.allowCrossOriginRedirect && (method === "GET" || method === "HEAD");
-      if (!safeCrossOriginGet) {
-        await response.body?.cancel().catch(() => undefined);
-        throw new Error("Google API credentialed requests cannot redirect off-origin");
-      }
-      for (const header of CROSS_ORIGIN_SENSITIVE_HEADERS) headers.delete(header);
-      credentialsStripped = true;
-    }
-    if (credentialsStripped) {
-      for (const header of CROSS_ORIGIN_SENSITIVE_HEADERS) headers.delete(header);
+    if (!TRUSTED_GOOGLE_REDIRECT_ORIGINS.has(nextUrl.origin)) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new Error("Google API redirect origin is not approved");
     }
 
     if (
@@ -322,7 +302,7 @@ async function downloadProviderVideo(uri: string, signal: AbortSignal, deadlineA
     method: "GET",
     headers: { "x-goog-api-key": ENV.geminiApiKey },
     signal,
-  }, { allowCrossOriginRedirect: true });
+  });
   if (!response.ok) throw new Error("Provider video download failed");
   return readResponseLimited(response, MAX_VIDEO_BYTES, deadlineAt);
 }

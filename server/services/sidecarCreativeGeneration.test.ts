@@ -205,14 +205,14 @@ describe("Sidecar creative video generation", () => {
     expectFinalized("failed");
   });
 
-  it("strips the Google API key before following a cross-origin media 302", async () => {
+  it("follows a same-origin Google media 302", async () => {
     const uri = "https://generativelanguage.googleapis.com/v1beta/files/video_redirect:download?alt=media";
     vi.mocked(fetch)
       .mockResolvedValueOnce(new Response(completedPayload({ uri }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ name: "files/video_redirect", state: "ACTIVE" }), { status: 200 }))
       .mockResolvedValueOnce(new Response(null, {
         status: 302,
-        headers: { location: "https://cdn.example.test/video.mp4?token=signed" },
+        headers: { location: "https://generativelanguage.googleapis.com/v1beta/files/video_redirect:download?alt=media" },
       }))
       .mockResolvedValueOnce(new Response(validMp4, { status: 200, headers: { "content-type": "video/mp4" } }));
 
@@ -220,16 +220,34 @@ describe("Sidecar creative video generation", () => {
 
     expect(result.source).toBe("live_provider");
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(4);
-    const [googleDownloadUrl, googleDownloadRequest] = vi.mocked(fetch).mock.calls[2];
-    expect(String(googleDownloadUrl)).toBe("https://generativelanguage.googleapis.com/v1beta/files/video_redirect:download?alt=media");
-    expect(new Headers(googleDownloadRequest?.headers).get("x-goog-api-key")).toBe("test-gemini-key");
-    expect(googleDownloadRequest?.redirect).toBe("manual");
-    const [redirectUrl, redirectRequest] = vi.mocked(fetch).mock.calls[3];
-    expect(String(redirectUrl)).toBe("https://cdn.example.test/video.mp4?token=signed");
-    expect(redirectRequest?.redirect).toBe("manual");
-    expect(new Headers(redirectRequest?.headers).get("x-goog-api-key")).toBeNull();
+    for (const [url, request] of vi.mocked(fetch).mock.calls) {
+      expect(new URL(String(url)).origin).toBe("https://generativelanguage.googleapis.com");
+      expect(request?.redirect).toBe("manual");
+    }
     expect(mocks.storagePut).toHaveBeenCalledOnce();
     expectFinalized("completed");
+  });
+
+  it("rejects media redirects to an unapproved Google Storage origin", async () => {
+    const uri = "https://generativelanguage.googleapis.com/v1beta/files/video_redirect:download?alt=media";
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response(completedPayload({ uri }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ name: "files/video_redirect", state: "ACTIVE" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, {
+        status: 302,
+        headers: { location: "https://storage.googleapis.com/gemini-video-bucket/video.mp4?X-Goog-Signature=test" },
+      }));
+
+    await expect(generateSidecarVideo(input)).rejects.toMatchObject({ code: "BAD_GATEWAY" });
+
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(3);
+    const [url, request] = vi.mocked(fetch).mock.calls[2];
+    expect(String(url)).toBe("https://generativelanguage.googleapis.com/v1beta/files/video_redirect:download?alt=media");
+    expect(request?.redirect).toBe("manual");
+    expect(new Headers(request?.headers).get("x-goog-api-key")).toBe("test-gemini-key");
+    expect(vi.mocked(fetch).mock.calls.some(([calledUrl]) => new URL(String(calledUrl)).origin === "https://storage.googleapis.com")).toBe(false);
+    expect(mocks.storagePut).not.toHaveBeenCalled();
+    expectFinalized("failed");
   });
 
   it("fails closed if managed storage cannot save the provider result", async () => {
