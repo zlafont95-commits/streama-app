@@ -45,6 +45,9 @@ export const FEATURE_ROUTE_ALIASES: Readonly<Record<string, string>> = {
   "/history": "/listening-history",
   "/friends": "/friend-sync",
   "/points-dashboard": "/points",
+  "/literature-storyteller": "/storili",
+  "/ai-book-creator": "/storili",
+  "/agent-milton": "/storili",
 };
 
 /** Navigation never authorizes a capability or bypasses a page/provider gate. */
@@ -81,6 +84,7 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
     { id: "messages", label: "Messages", icon: MessageCircle, route: "/messages" },
     { id: "chat", label: "Chat", icon: MessageCircle, route: "/chat" },
     { id: "live-chat", label: "Live Chat", icon: MessageCircle, route: "/live-chat" },
+    { id: "live-broadcasts", label: "Live Broadcasts", icon: Radio, route: "/live-broadcasts" },
     { id: "video-chat", label: "Video Chat", icon: Video, route: "/video-chat" },
     { id: "unified-messaging", label: "Unified Messaging", icon: MessageCircle, route: "/unified-messaging" },
     { id: "group-chat", label: "Group Chat", icon: Users, route: "/group-chat" },
@@ -100,10 +104,12 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
     { id: "points-advanced", label: "Points Advanced", icon: Zap, route: "/points-advanced" },
     { id: "gift-points", label: "Gift Points", icon: Gift, route: "/gift-points" },
     { id: "achievements", label: "Achievements", icon: Trophy, route: "/achievements" },
-    { id: "companion", label: "My Companion", icon: PawPrint, route: "/pet-marketplace" },
-    { id: "companion-multiplayer", label: "Companion Arena", icon: Swords, route: "/pet-arena" },
-    { id: "memecards", label: "Pet MemeCards", icon: Star, route: "/pet-arena" },
-    { id: "companion-marketplace", label: "Pet Marketplace", icon: Store, route: "/pet-marketplace", keywords: ["apparel", "customization", "add-ons", "MemeCards", "minting", "pet exchange", "pet trading", "trading", "transfer", "breeding", "demo", "gated"], statusLabel: "Demo · gated" },
+    { id: "companion", label: "My Companion", icon: PawPrint, route: "/companion" },
+    { id: "companion-multiplayer", label: "Companion Arena", icon: Swords, route: "/companion/multiplayer" },
+    { id: "memecards", label: "Pet MemeCards", icon: Star, route: "/memecards" },
+    { id: "companion-marketplace", label: "Pet Marketplace", icon: Store, route: "/companion/marketplace", keywords: ["apparel", "customization", "add-ons", "MemeCards", "minting", "pet exchange", "pet trading", "trading", "transfer", "breeding", "demo", "gated"], statusLabel: "Demo · gated" },
+    { id: "pet-armory", label: "Pet Armory & Upgrades", icon: Swords, route: "/pet-marketplace", keywords: ["gear", "coins", "stats", "equipment"], statusLabel: "In-app coins" },
+    { id: "pet-arena-studio", label: "Pet Arena Studio", icon: Sparkles, route: "/pet-arena-studio" },
     { id: "referrals", label: "Referrals", icon: Share2, route: "/referrals" },
     { id: "notifications", label: "Notifications", icon: Bell, route: "/notifications" },
   ] },
@@ -122,6 +128,7 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
   ] },
   { category: "INTEGRATIONS", items: [
     { id: "integrations", label: "Integrations", icon: Layers, route: "/integrations" },
+    { id: "sidecar-studio", label: "Sidecar Studio", icon: Store, route: "/sidecar", keywords: ["Shopify", "creator", "publishing", "storefront"], statusLabel: "Setup gated" },
     { id: "api-keys", label: "API Keys", icon: Key, route: "/api-keys" },
     { id: "oauth-connections", label: "OAuth Connections", icon: Lock, route: "/oauth-connections" },
     { id: "connectivity-hub", label: "Connectivity Hub", icon: Globe, route: "/connectivity-hub" },
@@ -131,6 +138,8 @@ export const FEATURE_NAVIGATION: readonly FeatureNavigationSection[] = [
   ] },
   { category: "CONTENT MANAGEMENT", items: [
     { id: "creator-catalog", label: "Creator Catalog", icon: Upload, route: "/creator-catalog" },
+    { id: "stream-studio", label: "Stream Studio", icon: Sparkles, route: "/stream-studio" },
+    { id: "storili-studio", label: "Storili Studio", icon: BookOpen, route: "/storili" },
     { id: "playlist-import", label: "Playlist Import", icon: Download, route: "/playlist-import" },
     { id: "mass-invite", label: "Mass Invite", icon: UserPlus, route: "/mass-invite" },
     { id: "rewards", label: "Connectivity Rewards", icon: Gift, route: "/rewards" },

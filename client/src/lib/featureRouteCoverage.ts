@@ -33,6 +33,7 @@ export const FEATURE_CONTEXTUAL_ROUTES = {
 
 /** These are context-dependent endpoints, not standalone feature entry points. */
 export const FEATURE_FLOW_ERROR_EXCLUSIONS = {
+  "/login": "Authentication entry flow; sign-in is not a feature navigation destination",
   "/oauth/callback": "Requires provider callback context; connections are managed from /oauth-connections",
   "/payment/success": "Requires payment-result verification; must not imply an unverified payment succeeded",
   "/404": "Error-only not-found boundary, not a feature",

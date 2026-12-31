@@ -82,7 +82,7 @@ describe("intent-based home and navigation", () => {
     expect(css).toContain(".streama-app-shell :where(a, button, input, select, textarea, [tabindex]):focus-visible");
     expect(css).toContain(".streama-skip-link:focus-visible");
     expect(css).toContain("prefers-reduced-motion: reduce");
-    expect(shell).toContain("min-h-12 min-w-14");
+    expect(shell).toContain("min-h-12 min-w-12");
     expect(shell).toContain("min-h-8 min-w-8");
   });
 

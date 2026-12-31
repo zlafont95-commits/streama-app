@@ -1,7 +1,6 @@
 import { PetProvider } from './context/PetContext';
 import { PetCompanionOverlay } from './components/pet/PetCompanionOverlay';
 import PetMarketplacePage from './pages/PetMarketplacePage';
-import StoriliFeaturePage from "./pages/StoriliFeaturePage";
 import Login from "./pages/Login";
 /**
  * PROPRIETARY AND CONFIDENTIAL
@@ -80,6 +79,7 @@ const SubscriptionManager = lazy(() => import("@/pages/SubscriptionManager"));
 const PaymentAnalyticsDashboard = lazy(() => import("@/pages/PaymentAnalyticsDashboard"));
 const LiveMetrics = lazy(() => import("@/pages/LiveMetrics"));
 const Integrations = lazy(() => import("@/pages/Integrations"));
+const SidecarStudio = lazy(() => import("@/pages/SidecarStudio"));
 const ApiKeys = lazy(() => import("@/pages/ApiKeys"));
 const PlaylistImport = lazy(() => import("@/pages/PlaylistImport"));
 const PlaylistLibrary = lazy(() => import("@/pages/PlaylistLibrary"));
@@ -263,6 +263,7 @@ function Router() {
 
         {/* Integrations */}
         <Route path="/integrations" component={Integrations} />
+        <Route path="/sidecar" component={SidecarStudio} />
         <Route path="/api-keys" component={ApiKeys} />
         <Route path="/playlist-import" component={PlaylistImport} />
         <Route path="/playlist-library" component={PlaylistLibrary} />
@@ -291,7 +292,6 @@ function Router() {
 
         {/* Enhanced & Special Features */}
         <Route path="/enhanced-features" component={EnhancedFeatures} />
-      <Route path="/storili" component={StoriliFeaturePage} />
         <Route path="/points-advanced" component={PointsProgramAdvanced} />
         <Route path="/casting" component={Casting} />
         <Route path="/hearing-test" component={HearingTest} />

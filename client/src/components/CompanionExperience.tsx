@@ -17,6 +17,7 @@ import {
   isGlobalAiOverlaySensitiveRoute,
   isCompanionType,
 } from "@/lib/companionPresence";
+import { CompanionArtwork } from "@/components/CompanionArtwork";
 import { BrainCircuit, EyeOff, MessageCircle, PawPrint, RefreshCw, Send, Sparkles, Trash2, VolumeX, X } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -63,13 +64,11 @@ function CompanionOrb({
 }) {
   const visual = COMPANION_PRESENCE_VISUALS[petType];
   return (
-    <span
-      aria-hidden="true"
-      data-pet-type={petType}
-      className={`relative grid h-14 w-14 place-items-center overflow-hidden rounded-[42%_58%_52%_48%/55%_45%_55%_45%] bg-gradient-to-br ${visual.tint} shadow-lg shadow-black/30 ${quiet ? "" : visual.motionClass} ${className}`}
-    >
-      <img src={visual.avatar} alt="" className="h-full w-full object-contain" />
-    </span>
+    <CompanionArtwork
+      petType={petType}
+      imageUrl={visual.avatar}
+      className={`h-14 w-14 shadow-lg shadow-black/30 ${quiet ? "" : visual.motionClass} ${className}`}
+    />
   );
 }
 
