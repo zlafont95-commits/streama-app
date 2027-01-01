@@ -95,7 +95,7 @@ export async function streamaAccessGate(req: Request, res: Response, next: NextF
   }
 
   // 4. Owner bypass
-  if (user?.email === OWNER_EMAIL || user?.role === "owner") {
+  if (user?.email === OWNER_EMAIL || user?.role === "owner" || (Boolean(process.env.OWNER_OPEN_ID) && user?.openId === process.env.OWNER_OPEN_ID)) {
     return next();
   }
 

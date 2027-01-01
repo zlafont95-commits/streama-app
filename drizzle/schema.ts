@@ -1748,3 +1748,27 @@ export const userLegalAcceptances = pgTable("user_legal_acceptances", {
 export type UserLegalAcceptance = typeof userLegalAcceptances.$inferSelect;
 export * from "./storiliSchema";
 export * from "./storiliVaultExportSchema";
+
+
+// --- Streama Public Presence, Invite-Only Content Pages & Economy ---
+export const profilePageInvites = pgTable("profile_page_invites", {
+  id: serial("id").primaryKey(),
+  ownerUserId: varchar("owner_user_id", { length: 128 }).notNull(),
+  invitedUserId: varchar("invited_user_id", { length: 128 }).notNull(),
+  status: varchar("status", { length: 32 }).default("invited").notNull(),
+  canRepostFromOwner: boolean("can_repost_from_owner").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const userContentPageItems = pgTable("user_content_page_items", {
+  id: serial("id").primaryKey(),
+  pageOwnerId: varchar("page_owner_id", { length: 128 }).notNull(),
+  originalCreatorId: varchar("original_creator_id", { length: 128 }).notNull(),
+  itemType: varchar("item_type", { length: 40 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  mediaUrl: text("media_url"),
+  priceCents: integer("price_cents").default(0).notNull(),
+  isRepostedDisplay: boolean("is_reposted_display").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

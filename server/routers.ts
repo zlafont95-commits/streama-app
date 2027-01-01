@@ -1,3 +1,5 @@
+import { contentPageRouter } from "./routers/contentPageRouter";
+import { economyRouter } from "./routers/economyRouter";
 import { storiliRouters } from "./routers/storili";
 const { system: _sSys, auth: _sAuth, audio: storiliAudio, history: storiliHistory,
   subscription: storiliSubscription,
@@ -112,6 +114,8 @@ import { externalServiceAdminRouter } from "./routers/externalServiceAdmin";
 
 
 export const appRouter = router({
+  contentPage: contentPageRouter,
+  economy: economyRouter,
   system: systemRouter,
 
   auth: router({
