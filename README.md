@@ -12,7 +12,7 @@ All code, features, files, and intellectual property are proprietary and confide
 
 **For licensing inquiries, contact:** 
 zlafont95@gmail.com 
-Phone-6727559323
+Phone-+16727559323
 
 ---
 
